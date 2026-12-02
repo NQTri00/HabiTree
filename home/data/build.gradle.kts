@@ -20,5 +20,6 @@ kotlin {
 dependencies {
     implementation(project(":home:domain"))
     implementation(project(":shared"))
+    implementation(libs.androidx.datastore.preferences)
     implementation(libs.koin.core)
 }

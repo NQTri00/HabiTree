@@ -50,7 +50,7 @@ import java.util.*
     val service = remember { BackupService(context.applicationContext, storage, BuildConfig.VERSION_NAME) }
     val ui =
         rememberSaveable(saver = BioController.Saver) {
-            BioController().apply { homeTreeState.selectedId = homeSelection.savedId() }
+            BioController()
         }
     var world by remember {
         mutableStateOf(loadingNativeWorld(reference))
@@ -69,6 +69,7 @@ import java.util.*
                 nativeWorld(storage, reference, garden) to
                     BackupDisplay((service.sizeBytes() / 1024).coerceAtMost(Int.MAX_VALUE.toLong()).toInt(), service.hasSafety())
             }
+        if (world.loading) ui.homeTreeState.selectedId = homeSelection.savedId()
         world = snapshot
         backupModel.dispatch(BackupAction.MetadataLoaded(backup))
         ui.homeTreeState.reconcile(homeSelection, world.treeIds)

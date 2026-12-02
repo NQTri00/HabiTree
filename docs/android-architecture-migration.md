@@ -4,7 +4,7 @@ The [migration checklist](android-migration-plan.md) records the active Android 
 
 ## Latest published checkpoint
 
-Revision `755c435` separates Android reminder scheduling from the shell display model. It passed 32 host and unit tests, 34 app tests, and 128 SQLite tests. Its evidence archive contains 522 Compose renders and the hierarchy of all 1,679 tracked paths across 46 owners. The exact revision also passed independent app and Catalog builds against 790 verified files in temporary Maven storage. [Verified checkpoint and APK](https://github.com/NQTri00/HabiTree/releases/tag/android-migration-local-755c435f)
+Revision `77deaa4` aligns dialog header spacing and corners with the approved web capture. It passed 32 host and unit tests, 34 app tests, and 128 SQLite tests. Its evidence includes all 522 Compose renders and the hierarchy of 1,679 tracked paths across 46 owners. The independent build of all 19 source exports was verified at `755c435`. [Verified checkpoint and APK](https://github.com/NQTri00/HabiTree/releases/tag/android-migration-local-77deaa41)
 
 The current route and popup ownership is recorded in the [live MVI inventory](android-live-mvi-inventory.md). The [migration checklist](android-migration-plan.md) tracks the remaining work on feature ownership, visual parity, independent publication and production verification.
 

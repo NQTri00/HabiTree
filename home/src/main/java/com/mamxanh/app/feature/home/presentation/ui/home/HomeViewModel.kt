@@ -11,6 +11,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 class HomeViewModel(
@@ -21,6 +23,7 @@ class HomeViewModel(
     ) {
     private var dismissedRewardDate = ""
     private var refreshJob: Job? = null
+    private val selectionLock = Mutex()
     val uiState get() = state
     val effects get() = events
 
@@ -36,11 +39,7 @@ class HomeViewModel(
                 if (state.value.dashboard.canClaimReward) viewModelScope.launch { emitEvent(HomeEvent.ClaimReward) }
             }
             HomeAction.ChooseTree -> viewModelScope.launch { emitEvent(HomeEvent.ChooseTree) }
-            is HomeAction.SelectTree -> {
-                treeSelection.save(intent.id)
-                mutableState.value = state.value.copy(selectedTreeId = intent.id)
-                viewModelScope.launch { emitEvent(HomeEvent.TreeSelected(intent.id)) }
-            }
+            is HomeAction.SelectTree -> selectTree(intent.id)
             is HomeAction.OpenTask -> viewModelScope.launch { emitEvent(HomeEvent.OpenTask(intent.id, intent.startTimer)) }
             is HomeAction.CompleteTask -> viewModelScope.launch { emitEvent(HomeEvent.CompleteTask(intent.id)) }
             is HomeAction.DecorateTree -> viewModelScope.launch { emitEvent(HomeEvent.DecorateTree(intent.id)) }
@@ -58,20 +57,39 @@ class HomeViewModel(
         }
     }
 
+    private fun selectTree(id: String) {
+        viewModelScope.launch {
+            try {
+                selectionLock.withLock {
+                    treeSelection.save(id)
+                    mutableState.value = state.value.copy(selectedTreeId = id)
+                    emitEvent(HomeEvent.TreeSelected(id))
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                emitEvent(HomeEvent.Feedback(AppText.text(TextKey.CopyChuaTheCapNhatVuiLongThuLai42c8ac)))
+            }
+        }
+    }
+
     private fun refresh() {
         refreshJob?.cancel()
         refreshJob =
             viewModelScope.launch {
                 try {
                     val dashboard = withContext(Dispatchers.IO) { LoadHomeDashboard(repository)() }
-                    mutableState.value =
-                        state.value.copy(
-                            dashboard = dashboard,
-                            selectedTreeId = treeSelection.resolve(treeSelection.savedId(), dashboard.trees.map { it.id.toString() }),
-                            isLoading = false,
-                            isDailyClearVisible =
-                                dashboard.dailyRewardDate.isNotBlank() && dashboard.dailyRewardDate != dismissedRewardDate,
-                        )
+                    selectionLock.withLock {
+                        val selectedId = treeSelection.resolve(treeSelection.savedId(), dashboard.trees.map { it.id.toString() })
+                        mutableState.value =
+                            state.value.copy(
+                                dashboard = dashboard,
+                                selectedTreeId = selectedId,
+                                isLoading = false,
+                                isDailyClearVisible =
+                                    dashboard.dailyRewardDate.isNotBlank() && dashboard.dailyRewardDate != dismissedRewardDate,
+                            )
+                    }
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (_: Exception) {

@@ -1,17 +1,17 @@
 package com.mamxanh.app.feature.home.domain.usecase
 
 interface HomeTreeSelectionRepository {
-    fun read(): Long
+    suspend fun read(): Long
 
-    fun write(treeId: Long)
+    suspend fun write(treeId: Long)
 }
 
 class HomeTreeSelection(
     private val repository: HomeTreeSelectionRepository,
 ) {
-    fun savedId(): String = repository.read().toString()
+    suspend fun savedId(): String = repository.read().toString()
 
-    fun save(id: String) {
+    suspend fun save(id: String) {
         repository.write(id.toLongOrNull() ?: 0L)
     }
 
