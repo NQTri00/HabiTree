@@ -171,6 +171,8 @@ The completed build and test entries below describe historical checkpoints. The 
 
 - [ ] **Release and closure.** Generate and verify a directory tree and owner pages accounting for every tracked file against the exact final Git SHA. For Kotlin, document declarations, ownership, callers, data flow and verification. For XML, document declarations, qualifiers and consumers. Include build scripts, tests, assets, generated files and generators, workflows, and docs. Publish the matching APK, checksums, graphs or inventories and image evidence to GitHub. Match asset digests and reconcile every checkbox before closing the goal.
 
+  The published `0831f08` checkpoint includes the signed APK, all 522 verified Compose PNGs, the exact 1,680-file hierarchy, local device evidence and independent Maven consumer logs. GitHub asset digests match the three local uploads and the release tag resolves to the build commit. [Checkpoint release](https://github.com/NQTri00/HabiTree/releases/tag/android-migration-local-0831f08)
+
 ## Domain, data, and delivery boundaries
 
 - [x] **M01 · Canonical domain ownership.** Replace Android feature-domain aliases to `shared` with canonical platform-independent contracts and models. Update repositories, bindings, and callers, preserving stored names and IDs. Verify one definition per type and no Android dependencies in domain.
