@@ -28,6 +28,7 @@ import com.mamxanh.app.core.components.GardenFontFamily
     centered: Boolean = false,
     error: String = "",
     accessibilityLabel: String = label,
+    enabled: Boolean = true,
 ) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp7)) {
         if (label.isNotBlank())Bt(label, size = AppTypography.SIZE_12)
@@ -54,6 +55,7 @@ import com.mamxanh.app.core.components.GardenFontFamily
                     }
                     ;if (error.isNotBlank())error(error)
                 }.padding(AppDimensions.Dp12),
+            enabled = enabled,
             singleLine = !multiline,
             textStyle =
                 TextStyle(

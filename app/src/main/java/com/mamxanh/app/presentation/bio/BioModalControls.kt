@@ -90,6 +90,7 @@ internal fun BioPurchaseQuantity(
             number = true,
             centered = true,
             accessibilityLabel = stringResource(R.string.shop_purchase_quantity),
+            enabled = !busy,
         )
         Spacer(Modifier.width(AppDimensions.Dp25))
         BioIconButton(
