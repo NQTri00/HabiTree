@@ -15,10 +15,8 @@ import androidx.compose.ui.unit.*
 import com.mamxanh.app.core.components.design.*
 import com.mamxanh.app.feature.settings.presentation.navigation.BackupRouteContent
 import com.mamxanh.app.feature.settings.presentation.navigation.SettingsRouteContent
-import com.mamxanh.app.feature.settings.presentation.ui.backup.BackupAction
 import com.mamxanh.app.feature.settings.presentation.ui.backup.BackupDisplay
 import com.mamxanh.app.feature.settings.presentation.ui.backup.BackupScreenAction
-import com.mamxanh.app.feature.settings.presentation.ui.backup.BackupViewModel
 import com.mamxanh.app.feature.settings.presentation.ui.settings.SettingsDisplay
 import com.mamxanh.app.feature.settings.presentation.ui.settings.SettingsLink
 import com.mamxanh.app.feature.tasks.presentation.navigation.FocusRouteContent
@@ -248,24 +246,18 @@ internal fun settingsRouteContent(
     )
 }
 
-internal fun backupRouteContent(
+internal fun previewBackupRouteContent(
     world: BioWorld,
     ui: BioController,
-    model: BackupViewModel? = null,
-    display: BackupDisplay? = null,
 ): BackupRouteContent =
-    BackupRouteContent(display ?: BackupDisplay(world.state.i("bytes", 3072) / 1024, world.state.b("safety"))) { action ->
-        if (model != null) {
-            model.dispatch(BackupAction.Screen(action))
-        } else {
-            when (action) {
-                BackupScreenAction.Export -> Unit
-                BackupScreenAction.Import -> Unit
-                BackupScreenAction.Recover -> ui.show("recover")
-                BackupScreenAction.Clear -> ui.show("clear")
-                BackupScreenAction.License -> ui.show("license")
-                BackupScreenAction.Diagnostics -> Unit
-            }
+    BackupRouteContent(BackupDisplay(world.state.i("bytes", 3072) / 1024, world.state.b("safety"))) { action ->
+        when (action) {
+            BackupScreenAction.Export -> Unit
+            BackupScreenAction.Import -> Unit
+            BackupScreenAction.Recover -> ui.show("recover")
+            BackupScreenAction.Clear -> ui.show("clear")
+            BackupScreenAction.License -> ui.show("license")
+            BackupScreenAction.Diagnostics -> Unit
         }
     }
 

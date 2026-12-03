@@ -24,8 +24,10 @@ import com.mamxanh.app.feature.home.presentation.ui.home.HomeAction
 import com.mamxanh.app.feature.home.presentation.ui.home.HomeState
 import com.mamxanh.app.feature.home.presentation.ui.home.HomeViewModel
 import com.mamxanh.app.feature.inventory.presentation.navigation.LocalInventoryRouteContent
+import com.mamxanh.app.feature.settings.presentation.navigation.BackupRouteContent
 import com.mamxanh.app.feature.settings.presentation.navigation.LocalBackupRouteContent
 import com.mamxanh.app.feature.settings.presentation.navigation.LocalSettingsRouteContent
+import com.mamxanh.app.feature.settings.presentation.ui.backup.BackupAction
 import com.mamxanh.app.feature.shop.presentation.navigation.LocalShopRouteContent
 import com.mamxanh.app.feature.stats.presentation.navigation.LocalAchievementsRouteContent
 import com.mamxanh.app.feature.stats.presentation.navigation.LocalStatisticsRouteContent
@@ -131,14 +133,26 @@ import com.mamxanh.shared.localization.TextKey
                     if (world.native) liveGardenRouteContent(liveDataVersion, ui) else gardenRouteContent(world, ui)
                 },
                 LocalEncyclopediaRouteContent provides { encyclopediaRouteContent(world, ui, liveCatalog) },
-                LocalSpeciesRouteContent provides { argument -> speciesRouteContent(world, ui, argument, liveCatalog) },
+                LocalSpeciesRouteContent provides { argument ->
+                    if (liveCatalog ==
+                        null
+                    ) {
+                        previewSpeciesRouteContent(world, ui, argument)
+                    } else {
+                        liveSpeciesRouteContent(argument, liveCatalog)
+                    }
+                },
                 LocalSettingsRouteContent provides {
                     if (world.native) liveSettingsRouteContent(ui) else settingsRouteContent(world, ui)
                 },
                 LocalBackupRouteContent provides {
-                    val model = if (world.native) backupViewModel() else null
-                    val backup = model?.state?.collectAsStateWithLifecycle()?.value
-                    backupRouteContent(world, ui, model, backup?.display)
+                    if (world.native) {
+                        val model = backupViewModel()
+                        val backup by model.state.collectAsStateWithLifecycle()
+                        BackupRouteContent(backup.display) { model.dispatch(BackupAction.Screen(it)) }
+                    } else {
+                        previewBackupRouteContent(world, ui)
+                    }
                 },
                 LocalRestRouteContent provides {
                     restRouteContent(world, ui, if (world.native) bindLiveRest(liveDataVersion, ui) else null)

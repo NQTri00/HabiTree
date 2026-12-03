@@ -61,26 +61,54 @@ internal fun encyclopediaRouteContent(
     )
 }
 
-internal fun speciesRouteContent(
+internal fun previewSpeciesRouteContent(
     world: BioWorld,
     ui: BioController,
     argument: String,
-    live: LiveCatalog? = null,
 ): SpeciesRouteContent {
-    val reference = if (live == null) world.species(argument) else org.json.JSONObject()
-    val species = if (live == null) null else catalog.let { entries -> entries.firstOrNull { it.id == argument } ?: entries.first() }
-    val id = species?.id ?: reference.s("id")
-    val record = if (live == null) world.record(id) else org.json.JSONObject()
-    val collected = live?.state?.species(id)
+    val reference = world.species(argument)
+    val id = reference.s("id")
+    val record = world.record(id)
+    val noRecord = AppText.text(TextKey.CopyChuaGhiNhanF7654d)
     val trees =
-        if (live == null) {
-            world.trees.filter { it.s("species") == id }.map {
-                SpeciesTreeDisplay(it.s("id"), it.s("name"), living = it.s("state") != "dead", stage = it.i("stage"))
-            }
-        } else {
-            live.state.trees.takeIf { live.state.treeSpeciesId == id }.orEmpty().map {
-                SpeciesTreeDisplay(it.id.toString(), it.name, living = it.living, stage = it.stage)
-            }
+        world.trees.filter { it.s("species") == id }.map {
+            SpeciesTreeDisplay(it.s("id"), it.s("name"), living = it.s("state") != "dead", stage = it.i("stage"))
+        }
+    return SpeciesRouteContent(
+        state =
+            speciesDisplay(
+                id = id,
+                name = reference.s("name"),
+                description = reference.s("description"),
+                tier = bioTier(reference.s("tier")),
+                status = record.s("status", AppText.text(TextKey.CopyChuaKhamPhaC0b0cb)),
+                discovered = record.b("discovered"),
+                highest = record.i("highest"),
+                stages = reference.i("stages"),
+                planted = record.i("planted"),
+                owned = world.count(id),
+                firstPlanted = record.s("firstPlanted", noRecord),
+                firstMatured = record.s("firstMatured", noRecord),
+                trees = trees,
+                collection = null,
+            ),
+        onTree = { ui.go("tree", it) },
+        onShop = {
+            ui.preview.shopSelection.shopTab = "seeds"
+            ui.go("shop")
+        },
+    )
+}
+
+internal fun liveSpeciesRouteContent(
+    argument: String,
+    live: LiveCatalog,
+): SpeciesRouteContent {
+    val species = catalog.firstOrNull { it.id == argument } ?: catalog.first()
+    val collected = live.state.species(species.id)
+    val trees =
+        live.state.trees.takeIf { live.state.treeSpeciesId == species.id }.orEmpty().map {
+            SpeciesTreeDisplay(it.id.toString(), it.name, living = it.living, stage = it.stage)
         }
     val noRecord = AppText.text(TextKey.CopyChuaGhiNhanF7654d)
 
@@ -91,29 +119,22 @@ internal fun speciesRouteContent(
     return SpeciesRouteContent(
         state =
             speciesDisplay(
-                id = id,
-                name = species?.name ?: reference.s("name"),
-                description = species?.description ?: reference.s("description"),
-                tier = bioTier(species?.tier ?: reference.s("tier")),
-                status = record.s("status", AppText.text(TextKey.CopyChuaKhamPhaC0b0cb)),
-                discovered = record.b("discovered"),
-                highest = record.i("highest"),
-                stages = species?.formCount ?: reference.i("stages"),
-                planted = record.i("planted"),
-                owned = if (live == null) world.count(id) else collected?.ownedSeeds ?: 0,
-                firstPlanted = if (live == null) record.s("firstPlanted", noRecord) else recordDate(collected?.firstPlanted),
-                firstMatured = if (live == null) record.s("firstMatured", noRecord) else recordDate(collected?.firstMatured),
+                id = species.id,
+                name = species.name,
+                description = species.description,
+                tier = bioTier(species.tier),
+                status = AppText.text(TextKey.CopyChuaKhamPhaC0b0cb),
+                discovered = false,
+                highest = 0,
+                stages = species.formCount,
+                planted = 0,
+                owned = collected?.ownedSeeds ?: 0,
+                firstPlanted = recordDate(collected?.firstPlanted),
+                firstMatured = recordDate(collected?.firstMatured),
                 trees = trees,
                 collection = collected,
             ),
-        onTree = { if (live == null) ui.go("tree", it) else live.openTree(it) },
-        onShop = {
-            if (live == null) {
-                ui.preview.shopSelection.shopTab = "seeds"
-                ui.go("shop")
-            } else {
-                live.openSeeds()
-            }
-        },
+        onTree = live::openTree,
+        onShop = live::openSeeds,
     )
 }
