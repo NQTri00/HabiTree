@@ -169,7 +169,11 @@ import org.koin.androidx.compose.koinViewModel
                         quantity = quantity,
                         quantityBusy = ui.busy || world.native && (shop?.state?.isLoading != false || shop.state.isPurchasing),
                         onQuantity = { value ->
-                            if (world.native) shop?.setQuantity(value) else ui.preview.shopSelection.updateQuantity(value)
+                            if (!world.native) {
+                                ui.preview.shopSelection.updateQuantity(value)
+                            } else if (ui.modal == "purchase" && ui.modalId == id) {
+                                shop?.setQuantity(id, value)
+                            }
                         },
                     )
                 "accessory" -> BioAccessoryBody(id, ui, price, owned, purchase, accessoryTrees, living, target, accessory, coins)
@@ -275,7 +279,14 @@ import org.koin.androidx.compose.koinViewModel
                             }
                         },
                     insightsBusy = insightsBusy,
-                    buy = shop?.let { live -> { live.buy(id, quantity) } },
+                    confirmCheckout =
+                        shop?.let { live ->
+                            { action ->
+                                if (ui.modal == "purchase" && ui.modalId == id) {
+                                    live.confirmCheckout(id, action, ui.preferredPlantingPlot)
+                                }
+                            }
+                        },
                     shopBuying = shop?.state?.isPurchasing == true,
                     pendingPurchase = if (world.native) shop?.state?.pendingAction else ui.preview.purchase,
                     quantity = quantity,
@@ -291,12 +302,6 @@ import org.koin.androidx.compose.koinViewModel
                                     else -> Unit
                                 }
                             }
-                        },
-                    buyAndEquip = shop?.let { live -> { live.buyAndEquip(id, quantity) } },
-                    equip = shop?.let { live -> { live.equip(id) } },
-                    buyAndPlant =
-                        shop?.let { live ->
-                            { live.buyAndPlant(id, quantity, ui.preferredPlantingPlot) }
                         },
                 )
             }

@@ -19,6 +19,7 @@ sealed interface ShopAction : UiAction {
     ) : ShopAction
 
     data class SetQuantity(
+        val id: String,
         val quantity: Int,
     ) : ShopAction
 
@@ -42,15 +43,10 @@ sealed interface ShopAction : UiAction {
         val key: String,
     ) : ShopAction
 
-    data class BuyAndEquip(
+    data class ConfirmCheckout(
         val id: String,
-        val quantity: Int,
-    ) : ShopAction
-
-    data class BuyAndPlant(
-        val id: String,
-        val quantity: Int,
-        val preferredPlot: Int?,
+        val action: ShopPendingAction,
+        val preferredPlot: Int? = null,
     ) : ShopAction
 
     data object BuyFertilizer : ShopAction

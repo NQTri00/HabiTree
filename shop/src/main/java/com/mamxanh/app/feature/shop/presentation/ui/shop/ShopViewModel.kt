@@ -45,7 +45,10 @@ class ShopViewModel(
                 if (state.value.purchaseId != intent.id) updatePurchase(intent.id, 1)
             }
             is ShopAction.SetQuantity -> {
-                if (!state.value.isPurchasing) updatePurchase(state.value.purchaseId, intent.quantity)
+                val current = state.value
+                if (!current.isPurchasing && intent.id.isNotBlank() && intent.id == current.purchaseId) {
+                    updatePurchase(intent.id, intent.quantity)
+                }
             }
             is ShopAction.SelectTab -> {
                 savedState["shopTab"] = intent.tab
@@ -57,14 +60,17 @@ class ShopViewModel(
             ShopAction.Refresh -> refresh()
             is ShopAction.Equip -> purchase(intent.id, pending = ShopPendingAction.Equip)
             is ShopAction.Purchase -> purchase(intent.id, intent.quantity, intent.key)
-            is ShopAction.BuyAndEquip -> purchase(intent.id, intent.quantity, pending = ShopPendingAction.BuyAndEquip)
-            is ShopAction.BuyAndPlant ->
-                purchase(
-                    intent.id,
-                    intent.quantity,
-                    pending = ShopPendingAction.BuyAndPlant,
-                    preferredPlot = intent.preferredPlot,
-                )
+            is ShopAction.ConfirmCheckout -> {
+                val current = state.value
+                if (intent.id.isNotBlank() && intent.id == current.purchaseId) {
+                    purchase(
+                        intent.id,
+                        if (intent.action == ShopPendingAction.Equip) 1 else current.quantity,
+                        pending = intent.action,
+                        preferredPlot = intent.preferredPlot,
+                    )
+                }
+            }
             is ShopAction.BuySeed -> purchase(intent.id)
             ShopAction.BuyFertilizer -> purchase("fertilizer")
         }

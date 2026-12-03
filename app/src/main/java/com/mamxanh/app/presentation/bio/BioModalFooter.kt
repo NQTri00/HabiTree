@@ -43,12 +43,9 @@ internal fun BioModalFooter(
     canBuyTicket: Boolean? = null,
     confirmAdjustment: (() -> Unit)? = null,
     insightsBusy: Boolean = false,
-    buy: (() -> Unit)? = null,
+    confirmCheckout: ((ShopPendingAction) -> Unit)? = null,
     shopBuying: Boolean = false,
     pendingPurchase: ShopPendingAction? = null,
-    buyAndEquip: (() -> Unit)? = null,
-    equip: (() -> Unit)? = null,
-    buyAndPlant: (() -> Unit)? = null,
     quantity: Int = ui.preview.shopSelection.quantity,
     equippedCan: String = world.state.s("equipped"),
     requestPermission: (() -> Unit)? = null,
@@ -72,7 +69,7 @@ internal fun BioModalFooter(
                     R.string.copy_mua_vao_tui_4cd4d5
                 }
             BioButton(stringResource(buyLabel), {
-                if (buy != null) buy() else Unit
+                confirmCheckout?.invoke(ShopPendingAction.Buy)
             }, Modifier.weight(1f), secondary = true, enabled = purchase.canSubmit)
             BioButton(
                 stringResource(
@@ -83,7 +80,7 @@ internal fun BioModalFooter(
                     },
                 ),
                 {
-                    if (buyAndPlant != null) buyAndPlant() else Unit
+                    confirmCheckout?.invoke(ShopPendingAction.BuyAndPlant)
                 },
                 Modifier.weight(1f),
                 enabled =
@@ -162,15 +159,13 @@ internal fun BioModalFooter(
             BioButton(label, {
                 when (type) {
                     "purchase" ->
-                        if (!permanent && buy != null) {
-                            buy()
-                        } else if (permanent && owned && equip != null) {
-                            equip()
-                        } else if (permanent && !owned && buyAndEquip != null) {
-                            buyAndEquip()
-                        } else {
-                            Unit
-                        }
+                        confirmCheckout?.invoke(
+                            when {
+                                !permanent -> ShopPendingAction.Buy
+                                owned -> ShopPendingAction.Equip
+                                else -> ShopPendingAction.BuyAndEquip
+                            },
+                        )
                     "plant", "fertilizer-help" -> ui.go("garden")
                     "discard" -> ui.discard()
                     "focus-end" -> confirmFocusEnd?.invoke()

@@ -10,10 +10,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.mamxanh.app.feature.shop.presentation.ui.shop.ShopAction
 import com.mamxanh.app.feature.shop.presentation.ui.shop.ShopEvent
+import com.mamxanh.app.feature.shop.presentation.ui.shop.ShopPendingAction
 import com.mamxanh.app.feature.shop.presentation.ui.shop.ShopState
 import com.mamxanh.app.feature.shop.presentation.ui.shop.ShopViewModel
 import org.koin.androidx.compose.koinViewModel
-import java.util.UUID
 
 @Composable
 internal fun bindLiveShop(
@@ -80,23 +80,14 @@ internal class LiveShop(
 
     fun quantity(id: String): Int = if (state.purchaseId == id) state.quantity else 1
 
-    fun setQuantity(quantity: Int) = dispatch(ShopAction.SetQuantity(quantity))
-
-    fun buy(
+    fun setQuantity(
         id: String,
         quantity: Int,
-    ) = dispatch(ShopAction.Purchase(id, quantity, UUID.randomUUID().toString()))
+    ) = dispatch(ShopAction.SetQuantity(id, quantity))
 
-    fun equip(id: String) = dispatch(ShopAction.Equip(id))
-
-    fun buyAndEquip(
+    fun confirmCheckout(
         id: String,
-        quantity: Int,
-    ) = dispatch(ShopAction.BuyAndEquip(id, quantity))
-
-    fun buyAndPlant(
-        id: String,
-        quantity: Int,
+        action: ShopPendingAction,
         preferredPlot: Int?,
-    ) = dispatch(ShopAction.BuyAndPlant(id, quantity, preferredPlot))
+    ) = dispatch(ShopAction.ConfirmCheckout(id, action, preferredPlot))
 }
