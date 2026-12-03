@@ -21,7 +21,7 @@ for module in app catalog; do
 done
 
 bash ./gradlew --no-daemon --max-workers=2 --project-dir "$output/app" \
-  :app:testDebugUnitTest :app:assembleDebug
+  :app:testDebugUnitTest :app:assembleDebug :app:assembleFullAccess
 bash ./gradlew --no-daemon --max-workers=2 --project-dir "$output/catalog" \
   :catalog:assembleRelease :catalog:domain:jar :catalog:data:assembleRelease
 
