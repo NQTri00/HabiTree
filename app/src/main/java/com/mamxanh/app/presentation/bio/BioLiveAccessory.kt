@@ -16,13 +16,13 @@ import org.koin.androidx.compose.koinViewModel
 
 @Composable
 internal fun bindLiveAccessoryCatalog(
-    world: BioWorld,
+    refresh: LiveDataVersion,
     modal: String,
 ): AccessorySnapshot {
     val model = koinViewModel<AccessoryViewModel>()
     val state by model.state.collectAsStateWithLifecycle()
-    LaunchedEffect(model, world, modal) {
-        if (!world.loading && modal != "accessory") model.dispatch(AccessoryAction.RefreshCatalog)
+    LaunchedEffect(model, refresh, modal) {
+        if (!refresh.loading && modal != "accessory") model.dispatch(AccessoryAction.RefreshCatalog)
     }
     return state.snapshot
 }
@@ -33,12 +33,12 @@ internal fun bindLiveAccessory(
     sku: String,
     preferred: String,
     home: String,
-    world: BioWorld,
+    refresh: LiveDataVersion,
 ): LiveAccessory {
     val model = koinViewModel<AccessoryViewModel>()
     val state by model.state.collectAsStateWithLifecycle()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(model, sku, preferred, home, world) {
+    LaunchedEffect(model, sku, preferred, home, refresh) {
         model.dispatch(AccessoryAction.Open(sku, preferred, home))
     }
     LaunchedEffect(model, lifecycle, ui, sku) {

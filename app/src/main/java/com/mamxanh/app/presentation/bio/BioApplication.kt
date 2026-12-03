@@ -55,16 +55,17 @@ import com.mamxanh.shared.localization.TextKey
     homeState: HomeState? = null,
 ) {
     ui.world = world
-    val livePlanting = if (world.native) bindLivePlanting(world, ui) else null
+    val liveDataVersion = world.liveDataVersion
+    val livePlanting = if (world.native) bindLivePlanting(liveDataVersion, ui) else null
     if (home != null) BindLiveHome(ui, home)
     val accessoryCatalog =
         if (world.native && ui.route in setOf("home", "shop", "inventory", "tree")) {
-            bindLiveAccessoryCatalog(world, ui.modal)
+            bindLiveAccessoryCatalog(liveDataVersion, ui.modal)
         } else {
             null
         }
-    val liveCatalog = if (world.native) bindLiveCatalog(world, ui) else null
-    val liveShop = if (world.native) bindLiveShop(world, ui) else null
+    val liveCatalog = if (world.native) bindLiveCatalog(liveDataVersion, ui) else null
+    val liveShop = if (world.native) bindLiveShop(liveDataVersion, ui) else null
     val liveForm = if (world.native && ui.route == "task-new") bindLiveTaskForm(ui) else null
     val liveTemplates = if (world.native && ui.route == "templates") bindLiveTemplates(ui) else null
     val liveFocus = if (world.native && ui.route == "focus") bindLiveFocus(ui) else null
@@ -99,23 +100,23 @@ import com.mamxanh.shared.localization.TextKey
             CompositionLocalProvider(
                 LocalBioExpanded provides (!world.native && ui.preview.expanded),
                 LocalStatisticsRouteContent provides {
-                    if (world.native) liveStatisticsRouteContent(world, ui) else statisticsRouteContent(world, ui)
+                    if (world.native) liveStatisticsRouteContent(liveDataVersion, ui) else statisticsRouteContent(world, ui)
                 },
                 LocalWeeklyReviewRouteContent provides {
                     if (world.native) {
-                        weeklyReviewRouteContent(world, ui, bindLiveJournal(ui, world, loadTimeline = false))
+                        weeklyReviewRouteContent(world, ui, bindLiveJournal(ui, liveDataVersion, loadTimeline = false))
                     } else {
                         weeklyReviewRouteContent(world, ui)
                     }
                 },
                 LocalAchievementsRouteContent provides {
-                    if (world.native) liveAchievements(world, ui) else previewAchievements()
+                    if (world.native) liveAchievements(liveDataVersion, ui) else previewAchievements()
                 },
                 LocalTimelineRouteContent provides {
-                    timelineRouteContent(world, ui, if (world.native) bindLiveJournal(ui, world, loadTimeline = true) else null)
+                    timelineRouteContent(world, ui, if (world.native) bindLiveJournal(ui, liveDataVersion, loadTimeline = true) else null)
                 },
                 LocalGardenRouteContent provides {
-                    if (world.native) liveGardenRouteContent(world, ui) else gardenRouteContent(world, ui)
+                    if (world.native) liveGardenRouteContent(liveDataVersion, ui) else gardenRouteContent(world, ui)
                 },
                 LocalEncyclopediaRouteContent provides { encyclopediaRouteContent(world, ui, liveCatalog) },
                 LocalSpeciesRouteContent provides { argument -> speciesRouteContent(world, ui, argument, liveCatalog) },
@@ -128,10 +129,10 @@ import com.mamxanh.shared.localization.TextKey
                     backupRouteContent(world, ui, model, backup?.display)
                 },
                 LocalRestRouteContent provides {
-                    restRouteContent(world, ui, if (world.native) bindLiveRest(world, ui) else null)
+                    restRouteContent(world, ui, if (world.native) bindLiveRest(liveDataVersion, ui) else null)
                 },
                 LocalInsightsRouteContent provides { argument ->
-                    insightsRouteContent(world, ui, argument, if (world.native) bindLiveInsights(world, ui, argument) else null)
+                    insightsRouteContent(world, ui, argument, if (world.native) bindLiveInsights(liveDataVersion, ui, argument) else null)
                 },
                 LocalTemplatesRouteContent provides {
                     templatesRouteContent(
@@ -181,7 +182,7 @@ import com.mamxanh.shared.localization.TextKey
                     )
                 },
                 LocalInventoryRouteContent provides {
-                    if (world.native) liveInventoryRouteContent(world, ui, accessoryCatalog) else inventoryRouteContent(world, ui)
+                    if (world.native) liveInventoryRouteContent(liveDataVersion, ui, accessoryCatalog) else inventoryRouteContent(world, ui)
                 },
                 LocalShopRouteContent provides { argument ->
                     if (liveShop ==
@@ -213,7 +214,7 @@ import com.mamxanh.shared.localization.TextKey
                 },
                 LocalTreeRouteContent provides { argument ->
                     if (world.native) {
-                        liveTreeRouteContent(world, ui, argument, compactScreen, accessoryCatalog) { id ->
+                        liveTreeRouteContent(liveDataVersion, ui, argument, compactScreen, accessoryCatalog) { id ->
                             home?.dispatch(HomeAction.SelectTree(id))
                         }
                     } else {

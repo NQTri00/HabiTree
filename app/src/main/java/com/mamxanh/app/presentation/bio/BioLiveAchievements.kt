@@ -16,13 +16,13 @@ import org.koin.androidx.compose.koinViewModel
 
 @Composable
 internal fun liveAchievements(
-    world: BioWorld,
+    refresh: LiveDataVersion,
     ui: BioController,
 ): List<AchievementDisplay> {
     val model = koinViewModel<AchievementsViewModel>()
     val state by model.state.collectAsStateWithLifecycle()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(model, world) { if (!world.loading) model.dispatch(AchievementsAction.Refresh) }
+    LaunchedEffect(model, refresh) { if (!refresh.loading) model.dispatch(AchievementsAction.Refresh) }
     LaunchedEffect(model, lifecycle, ui) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             model.events.collect { event ->

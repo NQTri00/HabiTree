@@ -57,7 +57,7 @@ import org.koin.androidx.compose.koinViewModel
     val plantStock = if (world.native) planting?.count(id) ?: 0 else world.count(id)
     val accessory =
         if (world.native && type == "accessory") {
-            bindLiveAccessory(ui, id, ui.accessoryTargetArgument, ui.selectedHomeTreeId, world)
+            bindLiveAccessory(ui, id, ui.accessoryTargetArgument, ui.selectedHomeTreeId, world.liveDataVersion)
         } else {
             null
         }

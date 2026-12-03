@@ -19,14 +19,14 @@ internal fun insightsViewModel(): InsightsViewModel = koinViewModel()
 
 @Composable
 internal fun bindLiveInsights(
-    world: BioWorld,
+    refresh: LiveDataVersion,
     ui: BioController,
     id: String,
 ): LiveInsights {
     val model = insightsViewModel()
     val state by model.state.collectAsStateWithLifecycle()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(model, world, id) { if (!world.loading) model.dispatch(InsightsAction.Load(id)) }
+    LaunchedEffect(model, refresh, id) { if (!refresh.loading) model.dispatch(InsightsAction.Load(id)) }
     LaunchedEffect(model, lifecycle, ui) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             model.events.collect { event ->

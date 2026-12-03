@@ -19,13 +19,13 @@ internal fun restViewModel(): RestViewModel = koinViewModel()
 
 @Composable
 internal fun bindLiveRest(
-    world: BioWorld,
+    refresh: LiveDataVersion,
     ui: BioController,
 ): LiveRest {
     val model = restViewModel()
     val state by model.state.collectAsStateWithLifecycle()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(model, world) { if (!world.loading) model.dispatch(RestAction.Refresh) }
+    LaunchedEffect(model, refresh) { if (!refresh.loading) model.dispatch(RestAction.Refresh) }
     LaunchedEffect(model, lifecycle, ui) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             model.events.collect { event ->

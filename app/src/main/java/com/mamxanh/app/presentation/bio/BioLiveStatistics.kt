@@ -19,13 +19,13 @@ import org.koin.androidx.compose.koinViewModel
 
 @Composable
 internal fun liveStatisticsRouteContent(
-    world: BioWorld,
+    refresh: LiveDataVersion,
     ui: BioController,
 ): StatisticsRouteContent {
     val model = koinViewModel<StatsViewModel>()
     val state by model.state.collectAsStateWithLifecycle()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(model, world) { if (!world.loading) model.dispatch(StatsAction.Refresh) }
+    LaunchedEffect(model, refresh) { if (!refresh.loading) model.dispatch(StatsAction.Refresh) }
     LaunchedEffect(model, lifecycle, ui) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             model.events.collect { event ->
@@ -48,7 +48,7 @@ internal fun liveStatisticsRouteContent(
                 today = statistics.today,
                 streak = statistics.streak,
                 dailyCompletions = statistics.displayCompletions(),
-                dayLabels = world.statisticsDayLabels(),
+                dayLabels = statisticsDayLabels(refresh.date),
             ),
         onNavigate = { model.dispatch(StatsAction.Open(it)) },
         onRefresh = { if (!state.isLoading) model.dispatch(StatsAction.RefreshFromScreen) },

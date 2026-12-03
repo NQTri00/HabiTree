@@ -18,7 +18,7 @@ import org.koin.androidx.compose.koinViewModel
 
 @Composable
 internal fun bindLivePlanting(
-    world: BioWorld,
+    refresh: LiveDataVersion,
     ui: BioController,
 ): LivePlanting {
     val model = koinViewModel<PlantingViewModel>()
@@ -30,7 +30,7 @@ internal fun bindLivePlanting(
         ui.plantingBusy = { model.state.value.busy }
         onDispose { ui.plantingBusy = null }
     }
-    LaunchedEffect(model, modal, seed, world) {
+    LaunchedEffect(model, modal, seed, refresh) {
         if (modal == "plant" || modal == "seed-picker") {
             model.dispatch(PlantingAction.Open(seed.takeIf { modal == "plant" }.orEmpty(), ui.preferredPlantingPlot))
         } else {

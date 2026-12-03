@@ -17,13 +17,13 @@ import org.koin.androidx.compose.koinViewModel
 
 @Composable
 internal fun bindLiveShop(
-    world: BioWorld,
+    refresh: LiveDataVersion,
     ui: BioController,
 ): LiveShop {
     val model = koinViewModel<ShopViewModel>()
     val state by model.state.collectAsStateWithLifecycle()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(model, world) { if (!world.loading) model.dispatch(ShopAction.Refresh) }
+    LaunchedEffect(model, refresh) { if (!refresh.loading) model.dispatch(ShopAction.Refresh) }
     val tab = ui.pendingShopTab
     val purchaseId = ui.modalId.takeIf { ui.modal == "purchase" }.orEmpty()
     LaunchedEffect(model, purchaseId) { model.dispatch(ShopAction.OpenPurchase(purchaseId)) }

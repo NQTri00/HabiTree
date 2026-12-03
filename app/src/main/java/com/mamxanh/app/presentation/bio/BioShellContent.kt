@@ -52,7 +52,9 @@ internal fun statisticsRouteContent(
     )
 }
 
-internal fun BioWorld.statisticsDayLabels(): List<String> =
+internal fun BioWorld.statisticsDayLabels(): List<String> = statisticsDayLabels(date)
+
+internal fun statisticsDayLabels(date: String): List<String> =
     bioDates(date, 7).map { date ->
         val calendar =
             java.util.Calendar.getInstance().apply {

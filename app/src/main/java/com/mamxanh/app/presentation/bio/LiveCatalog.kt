@@ -16,7 +16,7 @@ import org.koin.androidx.compose.koinViewModel
 
 @Composable
 internal fun bindLiveCatalog(
-    world: BioWorld,
+    refresh: LiveDataVersion,
     ui: BioController,
 ): LiveCatalog {
     val model = koinViewModel<CatalogViewModel>()
@@ -27,8 +27,8 @@ internal fun bindLiveCatalog(
             lifecycleProfiles.firstOrNull { it.id == argument }?.id ?: lifecycleProfiles.first().id
         }
     val active = ui.route == "encyclopedia" || ui.route == "species"
-    LaunchedEffect(model, world, speciesId, active) {
-        if (active && !world.loading) model.dispatch(CatalogAction.Refresh(speciesId))
+    LaunchedEffect(model, refresh, speciesId, active) {
+        if (active && !refresh.loading) model.dispatch(CatalogAction.Refresh(speciesId))
     }
     LaunchedEffect(model, lifecycle, ui) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {

@@ -17,7 +17,7 @@ import org.koin.androidx.compose.koinViewModel
 
 @Composable
 internal fun liveTreeRouteContent(
-    world: BioWorld,
+    refresh: LiveDataVersion,
     ui: BioController,
     argument: String,
     compact: Boolean,
@@ -27,7 +27,7 @@ internal fun liveTreeRouteContent(
     val model = koinViewModel<TreeViewModel>()
     val state by model.state.collectAsStateWithLifecycle()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(model, world, argument) {
+    LaunchedEffect(model, refresh, argument) {
         argument.toLongOrNull()?.let { model.dispatch(TreeAction.Load(it)) }
     }
     val requestedTab = ui.pendingTreeTab

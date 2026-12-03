@@ -18,14 +18,14 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 internal fun bindLiveJournal(
     ui: BioController,
-    world: BioWorld,
+    refresh: LiveDataVersion,
     loadTimeline: Boolean,
 ): LiveJournal {
     val model = koinViewModel<JournalViewModel>()
     val state by model.state.collectAsStateWithLifecycle()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(model, world, loadTimeline) {
-        if (!world.loading) model.dispatch(if (loadTimeline) JournalAction.LoadTimeline else JournalAction.LoadWeeklyReview)
+    LaunchedEffect(model, refresh, loadTimeline) {
+        if (!refresh.loading) model.dispatch(if (loadTimeline) JournalAction.LoadTimeline else JournalAction.LoadWeeklyReview)
     }
     LaunchedEffect(model, lifecycle, ui) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {

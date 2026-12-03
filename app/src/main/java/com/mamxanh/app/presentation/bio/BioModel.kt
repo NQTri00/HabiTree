@@ -46,14 +46,13 @@ internal fun json(vararg pairs: Pair<String, Any?>) = JSONObject().apply { pairs
 
 internal data class BioWorld(
     val data: JSONObject = JSONObject(),
-    val loading: Boolean = false,
     val native: Boolean = false,
     val liveCoins: Int = 0,
     val liveOnboarded: Boolean = true,
-    val liveDate: String = "",
-    val storageRevision: Long = 0,
+    val liveDataVersion: LiveDataVersion = LiveDataVersion(),
 ) {
-    val date get() = if (native) liveDate else data.s("date")
+    val date get() = if (native) liveDataVersion.date else data.s("date")
+    val loading get() = liveDataVersion.loading
     val state get() = data.o("state")
     val catalog get() = data.o("catalog")
     val trees get() = state.a("trees").objects()
