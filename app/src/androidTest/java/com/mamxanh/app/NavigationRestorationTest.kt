@@ -967,9 +967,7 @@ class NavigationRestorationTest {
         while (SystemClock.uptimeMillis() < deadline) {
             val root = appRoot()
             if (root?.findLabel(label, clickable = clickable) != null) return
-            if (root?.findAction(action)?.performAction(action) == true) {
-                instrumentation.waitForIdleSync()
-            }
+            root?.findAction(action)?.performAction(action)
             SystemClock.sleep(250)
         }
         error("Timed out scrolling to Android accessibility label: $label")
