@@ -37,34 +37,28 @@ internal fun liveOnboardingRouteContent(
             viewModel.events.collect { event ->
                 when (event) {
                     is OnboardingEvent.Feedback -> ui.message = event.message
-                    is OnboardingEvent.Finished -> {
-                        try {
-                            refresh()
-                        } catch (cancelled: CancellationException) {
-                            throw cancelled
-                        } catch (failure: Exception) {
-                            android.util.Log.w("BioOnboarding", "Onboarding completed before display refresh failed", failure)
-                        }
-                        if (ui.route == "onboard") {
-                            ui.result(BioResult(true, event.message, "home"))
-                            viewModel.acknowledgeCompletion()
-                        }
-                    }
                 }
             }
         }
     }
-    val finished = !world.loading && world.onboarded
-    LaunchedEffect(finished, state.submitting, state.completed, state.recoveringSubmission) {
-        if (finished && !state.submitting && (state.completed || state.recoveringSubmission) && ui.route == "onboard") {
-            ui.go("home", root = true)
-            viewModel.acknowledgeCompletion()
+    val completionMessage = state.completionMessage
+    LaunchedEffect(viewModel, lifecycle, completionMessage) {
+        if (completionMessage == null) return@LaunchedEffect
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            try {
+                refresh()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                android.util.Log.w("BioOnboarding", "Onboarding completed before display refresh failed", failure)
+            }
+            if (ui.route == "onboard") {
+                ui.result(BioResult(true, completionMessage, "home"))
+                viewModel.acknowledgeCompletion()
+            }
         }
     }
-    return onboardingRouteContent(world, ui, gutter, state) { action ->
-        val finish = action == OnboardingAction.Skip || (action == OnboardingAction.Next && state.step >= 4)
-        viewModel.dispatch(if (finished && finish) OnboardingAction.ContinueCompleted else action)
-    }
+    return onboardingRouteContent(world, ui, gutter, state, viewModel::dispatch)
 }
 
 internal fun onboardingRouteContent(
@@ -105,7 +99,6 @@ internal fun onboardingRouteContent(
                         ui.preview.onboarding.advance()
                     }
                     OnboardingAction.Skip -> ui.go("home", root = true)
-                    OnboardingAction.ContinueCompleted -> ui.go("home", root = true)
                     is OnboardingAction.Choose ->
                         if (action.step ==
                             1

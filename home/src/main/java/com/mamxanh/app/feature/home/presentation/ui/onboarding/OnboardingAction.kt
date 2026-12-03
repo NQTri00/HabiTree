@@ -11,8 +11,6 @@ sealed interface OnboardingAction : UiAction {
 
     data object Next : OnboardingAction
 
-    data object ContinueCompleted : OnboardingAction
-
     data object Skip : OnboardingAction
 
     data class Choose(

@@ -11,6 +11,8 @@ data class OnboardingRequest(
     val reminders: Boolean,
 )
 
-fun interface OnboardingRepository {
+interface OnboardingRepository {
+    fun isComplete(): Boolean
+
     fun finish(request: OnboardingRequest): RepositoryResult<String>
 }

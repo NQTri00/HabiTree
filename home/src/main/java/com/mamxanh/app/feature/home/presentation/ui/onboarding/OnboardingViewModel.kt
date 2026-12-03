@@ -24,9 +24,25 @@ class OnboardingViewModel(
             category = savedState["category"] ?: OnboardingSelectionState.defaultCategory(),
             templateIds = savedState.get<ArrayList<String>>("templates") ?: listOf("study25", "water"),
             reminders = savedState["onboard-remind"] ?: false,
-            recoveringSubmission = savedState.get<String>("operationKey") != null,
+            submitting = savedState.get<String>("operationKey") != null,
         ),
     ) {
+    init {
+        if (state.value.submitting) {
+            viewModelScope.launch {
+                val completed =
+                    try {
+                        withContext(Dispatchers.IO) { repository.isComplete() }
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        false
+                    }
+                mutableState.value = state.value.copy(submitting = false, completionMessage = "".takeIf { completed })
+            }
+        }
+    }
+
     override fun handleAction(action: OnboardingAction) {
         val current = state.value
         if (current.submitting || current.completed) return
@@ -34,10 +50,6 @@ class OnboardingViewModel(
             OnboardingAction.Back -> update(current.copy(step = (current.step - 1).coerceAtLeast(0)))
             OnboardingAction.Next -> if (current.step < 4) update(current.copy(step = current.step + 1)) else submit(current, false)
             OnboardingAction.Skip -> submit(current, true)
-            OnboardingAction.ContinueCompleted -> {
-                mutableState.value = current.copy(completed = true)
-                viewModelScope.launch { emitEvent(OnboardingEvent.Finished("")) }
-            }
             is OnboardingAction.Choose ->
                 update(if (action.step == 1) current.copy(seed = action.id) else current.copy(category = action.id))
             is OnboardingAction.Remind -> update(current.copy(reminders = action.enabled))
@@ -88,8 +100,7 @@ class OnboardingViewModel(
                 }
             when (result) {
                 is RepositoryResult.Success -> {
-                    mutableState.value = draft.copy(completed = true)
-                    emitEvent(OnboardingEvent.Finished(result.value))
+                    mutableState.value = draft.copy(completionMessage = result.value)
                 }
                 is RepositoryResult.Error -> {
                     savedState.remove<String>("operationKey")

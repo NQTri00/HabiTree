@@ -9,6 +9,7 @@ data class OnboardingState(
     val templateIds: List<String> = listOf("study25", "water"),
     val reminders: Boolean = false,
     val submitting: Boolean = false,
-    val completed: Boolean = false,
-    val recoveringSubmission: Boolean = false,
-) : UiState
+    val completionMessage: String? = null,
+) : UiState {
+    val completed: Boolean get() = completionMessage != null
+}

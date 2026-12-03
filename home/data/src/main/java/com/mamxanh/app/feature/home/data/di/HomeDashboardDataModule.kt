@@ -6,6 +6,7 @@ import com.mamxanh.app.feature.home.domain.model.HomeTaskSummary
 import com.mamxanh.app.feature.home.domain.model.HomeTree
 import com.mamxanh.app.feature.home.domain.model.HomeTreeCare
 import com.mamxanh.app.feature.home.domain.repository.OnboardingRepository
+import com.mamxanh.app.feature.home.domain.repository.OnboardingRequest
 import com.mamxanh.app.feature.home.domain.usecase.HomeDashboardRepository
 import com.mamxanh.shared.data.GameStorage
 import com.mamxanh.shared.model.EngagementAction
@@ -78,22 +79,27 @@ val homeDashboardDataModule =
     module {
         single<OnboardingRepository> {
             val storage = get<GameStorage>()
-            OnboardingRepository { request ->
-                val result =
-                    storage.engage(
-                        EngagementAction.Onboard(
-                            request.seed,
-                            request.category,
-                            request.templateIds,
-                            request.operationKey,
-                            request.skip,
-                            request.reminders,
-                        ),
-                    )
-                if (result.success) {
-                    RepositoryResult.Success(result.message)
-                } else {
-                    RepositoryResult.Error(result.message)
+            object : OnboardingRepository {
+                override fun isComplete() = storage.gameStatus().onboarded
+
+                override fun finish(request: OnboardingRequest): RepositoryResult<String> {
+                    if (isComplete()) return RepositoryResult.Success("")
+                    val result =
+                        storage.engage(
+                            EngagementAction.Onboard(
+                                request.seed,
+                                request.category,
+                                request.templateIds,
+                                request.operationKey,
+                                request.skip,
+                                request.reminders,
+                            ),
+                        )
+                    return if (result.success) {
+                        RepositoryResult.Success(result.message)
+                    } else {
+                        RepositoryResult.Error(result.message)
+                    }
                 }
             }
         }

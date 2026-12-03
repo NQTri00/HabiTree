@@ -6,7 +6,6 @@ import com.mamxanh.app.core.domain.RepositoryResult
 import com.mamxanh.app.feature.home.domain.repository.OnboardingRepository
 import com.mamxanh.app.feature.home.domain.repository.OnboardingRequest
 import com.mamxanh.app.feature.home.presentation.ui.onboarding.OnboardingAction
-import com.mamxanh.app.feature.home.presentation.ui.onboarding.OnboardingEvent
 import com.mamxanh.app.feature.home.presentation.ui.onboarding.OnboardingViewModel
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
@@ -24,10 +23,14 @@ class OnboardingMviTest {
         val requests = mutableListOf<OnboardingRequest>()
         val submitted = CompletableDeferred<OnboardingRequest>()
         val repository =
-            OnboardingRepository { request ->
-                synchronized(requests) { requests.add(request) }
-                submitted.complete(request)
-                RepositoryResult.Success("done")
+            object : OnboardingRepository {
+                override fun isComplete() = false
+
+                override fun finish(request: OnboardingRequest): RepositoryResult<String> {
+                    synchronized(requests) { requests.add(request) }
+                    submitted.complete(request)
+                    return RepositoryResult.Success("done")
+                }
             }
         val original = OnboardingViewModel(repository, saved)
         val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -45,11 +48,11 @@ class OnboardingMviTest {
             restored.dispatch(OnboardingAction.Skip)
             restored.dispatch(OnboardingAction.Skip)
         }
-        val (request, event) =
+        val (request, completed) =
             runBlocking {
-                withTimeout(5_000) { submitted.await() to restored.events.first() }
+                withTimeout(5_000) { submitted.await() to restored.state.first { it.completed } }
             }
-        assertEquals(OnboardingEvent.Finished("done"), event)
+        assertEquals("done", completed.completionMessage)
         assertTrue(request.skip)
         assertEquals("cactus", request.seed)
         assertTrue(request.reminders)
@@ -58,5 +61,48 @@ class OnboardingMviTest {
         instrumentation.runOnMainSync { restored.acknowledgeCompletion() }
         assertFalse(saved.contains("operationKey"))
         assertEquals(0, restored.state.value.step)
+    }
+
+    @Test
+    fun recoveredCommittedSubmissionFinishesWithoutWritingAgain() {
+        val saved = SavedStateHandle(mapOf("operationKey" to "committed", "step" to 4))
+        val repository =
+            object : OnboardingRepository {
+                override fun isComplete() = true
+
+                override fun finish(request: OnboardingRequest): RepositoryResult<String> =
+                    error("Committed onboarding must never submit again")
+            }
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        lateinit var restored: OnboardingViewModel
+        instrumentation.runOnMainSync { restored = OnboardingViewModel(repository, saved) }
+        val completed = runBlocking { withTimeout(5_000) { restored.state.first { it.completed } } }
+        assertEquals("", completed.completionMessage)
+        assertTrue(restored.state.value.completed)
+        instrumentation.runOnMainSync { restored.acknowledgeCompletion() }
+        assertFalse(saved.contains("operationKey"))
+    }
+
+    @Test
+    fun recoveredUncommittedSubmissionKeepsTheOriginalRetryKey() {
+        val key = "interrupted"
+        val saved = SavedStateHandle(mapOf("operationKey" to key, "step" to 4))
+        val submitted = CompletableDeferred<OnboardingRequest>()
+        val repository =
+            object : OnboardingRepository {
+                override fun isComplete() = false
+
+                override fun finish(request: OnboardingRequest): RepositoryResult<String> {
+                    submitted.complete(request)
+                    return RepositoryResult.Success("done")
+                }
+            }
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        lateinit var restored: OnboardingViewModel
+        instrumentation.runOnMainSync { restored = OnboardingViewModel(repository, saved) }
+        runBlocking { withTimeout(5_000) { restored.state.first { !it.submitting } } }
+        assertFalse(restored.state.value.completed)
+        instrumentation.runOnMainSync { restored.dispatch(OnboardingAction.Next) }
+        assertEquals(key, runBlocking { withTimeout(5_000) { submitted.await().operationKey } })
     }
 }
