@@ -74,7 +74,7 @@ internal class LiveFocus(
     fun setMinutes(value: String) = dispatch(FocusAction.SetMinutes(value))
 
     @Composable
-    fun Actions(world: BioWorld) {
+    fun Actions(loading: Boolean) {
         val display = state.display(engagement, "")
         val task = engagement.tasks.firstOrNull { it.id.toString() == state.taskId }
         val duration = display.minutes.toIntOrNull()
@@ -83,7 +83,7 @@ internal class LiveFocus(
                 hasSession = display.present,
                 running = display.running,
                 canStart =
-                    !world.loading &&
+                    !loading &&
                         !engagement.loading &&
                         (task?.let { it.available && !it.doneToday } ?: (duration != null && duration in 5..120)),
                 busy = state.busy,

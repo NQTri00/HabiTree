@@ -188,7 +188,7 @@ import com.mamxanh.shared.localization.TextKey
                         if (actionDockVisible) {
                             null
                         } else {
-                            { if (liveFocus == null) BioFocusActions(world, ui) else liveFocus.Actions(world) }
+                            { if (liveFocus == null) BioFocusActions(world, ui) else liveFocus.Actions(liveDataVersion.loading) }
                         },
                         selection = liveFocus,
                     )
@@ -265,7 +265,7 @@ import com.mamxanh.shared.localization.TextKey
                             when (ui.route) {
                                 "task-new" -> if (liveForm == null) BioTaskFormActions(world, ui) else liveForm.Actions()
                                 "templates" -> if (liveTemplates == null) BioTemplateActions(ui) else liveTemplates.Actions()
-                                "focus" -> if (liveFocus == null) BioFocusActions(world, ui) else liveFocus.Actions(world)
+                                "focus" -> if (liveFocus == null) BioFocusActions(world, ui) else liveFocus.Actions(liveDataVersion.loading)
                                 else -> Unit
                             }
                         }

@@ -114,10 +114,18 @@ internal fun focusRouteContent(
     actions: (@Composable () -> Unit)?,
     selection: LiveFocus? = null,
 ): FocusRouteContent {
+    if (selection != null) {
+        return FocusRouteContent(
+            state = selection.display(bioDisplayDate(world.date)),
+            onTask = selection::selectTask,
+            onMinutes = selection::setMinutes,
+            actions = actions,
+        )
+    }
     val focus = world.state.o("focus")
     return FocusRouteContent(
         state =
-            selection?.display(bioDisplayDate(world.date)) ?: FocusDisplay(
+            FocusDisplay(
                 title = focus.s("title", AppText.text(TextKey.CopyMotKhoangRiengMinh9ead0d)),
                 present = focus.s("id").isNotBlank(),
                 running = focus.s("state") == "RUNNING",
@@ -140,8 +148,8 @@ internal fun focusRouteContent(
                         .objects()
                         .map { it.s("title") },
             ),
-        onTask = selection?.let { it::selectTask } ?: { ui.preview.taskSelection.focusTask = it },
-        onMinutes = selection?.let { it::setMinutes } ?: { ui.preview.taskSelection.focusMinutes = it },
+        onTask = { ui.preview.taskSelection.focusTask = it },
+        onMinutes = { ui.preview.taskSelection.focusMinutes = it },
         actions = actions,
     )
 }
