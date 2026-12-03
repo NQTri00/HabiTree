@@ -188,6 +188,8 @@ The completed build and test entries below describe historical checkpoints. The 
 
   At `0831f08`, the refreshed local Maven publication produced 790 checksummed files. Independent app, Catalog and Home checkouts built offline against the resulting repository with 26, 3 and 4 pinned project dependencies, respectively. App unit tests passed. The Home export verifies that the new DataStore dependency resolves when Home is built separately. The evidence is in `checkpoint-0831f08/standalone` in the review workspace.
 
+  At `acf4928`, the standalone App, Garden, Settings and Core UI projects built offline against a freshly published local Maven repository. The four projects resolved 26, 3, 4 and 2 pinned HabiTree dependencies respectively. App passed its unit suite, Garden and Settings built their domain JARs and both Android AARs, and Core UI built its release AAR. The 790-file Maven checksum manifest and build logs are in `checkpoint-acf4928/standalone` in the review workspace. M05 remains open for remote publication and remote consumer verification.
+
 - [ ] **M06 · Production networking.** Locate the real endpoint, authentication contract, and current and backup certificate pins in authorized sources. Verify valid authentication, expiry, pin mismatch, and rotation overlap. Verify offline startup without an endpoint. Keep any missing production dependency recorded against this item while other work continues.
 
 ## Verification and final deliverables
