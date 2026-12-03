@@ -8,7 +8,9 @@ import com.mamxanh.shared.model.lifecycleProfiles
 import com.mamxanh.shared.time.SystemGameClock
 import com.mamxanh.shared.time.treeDateAt
 
-class FullAccessApplication : MamXanhApplication(), NewGardenInitializer {
+class FullAccessApplication :
+    MamXanhApplication(),
+    NewGardenInitializer {
     override fun initializeNewGarden(connection: GameSqlConnection) {
         val clock = SystemGameClock()
         val now = clock.now()
@@ -41,9 +43,18 @@ class FullAccessApplication : MamXanhApplication(), NewGardenInitializer {
                 VALUES(?,?,?,120,?,3,?,?,?,?,?,?,?,'MATURE',?)
                 """.trimIndent(),
                 listOf(
-                    plotId, profile.id, AppText.plantName(profile.id, ""), treeDateAt(plantedAt, zone),
-                    plantedAt, zone, now, profile.finalUnits, profile.requiredGrowthDays, today,
-                    now + 8 * HOUR_MS, now,
+                    plotId,
+                    profile.id,
+                    AppText.plantName(profile.id, ""),
+                    treeDateAt(plantedAt, zone),
+                    plantedAt,
+                    zone,
+                    now,
+                    profile.finalUnits,
+                    profile.requiredGrowthDays,
+                    today,
+                    now + 8 * HOUR_MS,
+                    now,
                 ),
             )
             connection.execute("UPDATE garden_plots SET tree_id=? WHERE id=?", listOf(plotId, plotId))

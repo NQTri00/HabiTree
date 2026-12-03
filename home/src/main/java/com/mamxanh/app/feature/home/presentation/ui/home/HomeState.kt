@@ -10,5 +10,9 @@ data class HomeState(
     val selectedTreeId: String = "0",
 ) : UiState {
     val selectedTreeSpecies: String
-        get() = dashboard.trees.firstOrNull { it.id.toString() == selectedTreeId }?.speciesId.orEmpty()
+        get() =
+            dashboard.trees
+                .firstOrNull { it.id.toString() == selectedTreeId }
+                ?.speciesId
+                .orEmpty()
 }

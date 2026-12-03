@@ -26,8 +26,7 @@ class BackupMviTest {
     private val files = TestBackupOperations()
     private var metadata = BackupMetadata(4 * 1024, false)
 
-    private fun model(saved: SavedStateHandle = SavedStateHandle()) =
-        BackupViewModel(saved, BackupMetadataRepository { metadata }, files)
+    private fun model(saved: SavedStateHandle = SavedStateHandle()) = BackupViewModel(saved, BackupMetadataRepository { metadata }, files)
 
     private fun BackupViewModel.nextEvent() = runBlocking { withTimeout(5_000) { events.first() } }
 
@@ -85,10 +84,18 @@ class BackupMviTest {
             model.dispatch(BackupAction.DocumentReceived(BackupOperation.Import, "backup"))
         }
         assertEquals(BackupEvent.ConfirmImport, model.nextEvent())
-        assertEquals("3", model.state.value.importSummary?.trees)
+        assertEquals(
+            "3",
+            model.state.value.importSummary
+                ?.trees,
+        )
         instrumentation.runOnMainSync { model.dispatch(BackupAction.Confirm(BackupOperation.Restore)) }
         assertEquals(BackupEvent.Completed(BackupOperation.Restore, false), model.nextEvent())
-        assertEquals("3", model.state.value.importSummary?.trees)
+        assertEquals(
+            "3",
+            model.state.value.importSummary
+                ?.trees,
+        )
         instrumentation.runOnMainSync { model.dispatch(BackupAction.Confirm(BackupOperation.Restore)) }
         assertEquals(BackupEvent.Completed(BackupOperation.Restore, true), model.nextEvent())
         assertEquals(2, files.restoreAttempts)
@@ -106,7 +113,9 @@ class BackupMviTest {
         }
 
         override suspend fun diagnostics(document: String) = Unit
+
         override suspend fun clear() = Unit
+
         override suspend fun recover() = Unit
 
         override suspend fun inspect(document: String): InspectedBackup =

@@ -59,8 +59,9 @@ class SqlGameDatabase(
     override fun restore(backup: GameBackup) = GameBackupEngine(connection).restore(backup)
 
     override fun gameStatus(): GameStatus {
-        val status = rows("SELECT k,v FROM meta WHERE k IN ('coins','onboarded')", 2)
-            .associate { it.string(0) to it.string(1) }
+        val status =
+            rows("SELECT k,v FROM meta WHERE k IN ('coins','onboarded')", 2)
+                .associate { it.string(0) to it.string(1) }
         return GameStatus(
             coins = status["coins"]?.toIntOrNull() ?: 0,
             onboarded = (status["onboarded"] ?: "1") == "1",

@@ -58,7 +58,10 @@ class BackupViewModel(
         runOperation(action.operation, document)
     }
 
-    private fun runOperation(operation: BackupOperation, document: String? = null) {
+    private fun runOperation(
+        operation: BackupOperation,
+        document: String? = null,
+    ) {
         viewModelScope.launch {
             val success =
                 try {
@@ -84,10 +87,11 @@ class BackupViewModel(
                 }
             val retry = operation == BackupOperation.Restore && !success
             if (!retry) inspectedBackup = null
-            mutableState.value = state.value.copy(
-                pending = null,
-                importSummary = state.value.importSummary.takeIf { retry },
-            )
+            mutableState.value =
+                state.value.copy(
+                    pending = null,
+                    importSummary = state.value.importSummary.takeIf { retry },
+                )
             refreshMetadata()
             emitEvent(BackupEvent.Completed(operation, success))
         }
@@ -111,11 +115,12 @@ class BackupViewModel(
 
     private fun refreshMetadata() {
         metadataRefresh?.cancel()
-        metadataRefresh = viewModelScope.launch {
-            val current = metadata.read()
-            val kilobytes = (current.sizeBytes / 1024).coerceIn(0, Int.MAX_VALUE.toLong()).toInt()
-            mutableState.value = state.value.copy(display = BackupDisplay(kilobytes, current.hasRecoveryCopy))
-        }
+        metadataRefresh =
+            viewModelScope.launch {
+                val current = metadata.read()
+                val kilobytes = (current.sizeBytes / 1024).coerceIn(0, Int.MAX_VALUE.toLong()).toInt()
+                mutableState.value = state.value.copy(display = BackupDisplay(kilobytes, current.hasRecoveryCopy))
+            }
     }
 
     private fun onScreen(action: BackupScreenAction) {

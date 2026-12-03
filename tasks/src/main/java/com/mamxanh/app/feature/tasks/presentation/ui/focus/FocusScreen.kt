@@ -68,7 +68,11 @@ fun ColumnScope.FocusScreen(
             align = TextAlign.Center,
         )
     } else if (landscape) {
-        Bt(stringResource(R.string.copy_tap_trung_964002), size = if (wideSetup) AppTypography.SIZE_27 else AppTypography.SIZE_22, bold = true)
+        Bt(
+            stringResource(R.string.copy_tap_trung_964002),
+            size = if (wideSetup) AppTypography.SIZE_27 else AppTypography.SIZE_22,
+            bold = true,
+        )
     } else {
         BioIntro(
             stringResource(R.string.copy_tap_trung_964002),

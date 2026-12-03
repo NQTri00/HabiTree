@@ -21,6 +21,7 @@ internal object HabiTreeLauncherIcon {
 
         // Manifest-relative alias names use the source namespace even when the application ID has a suffix.
         val aliasPrefix = LauncherActivity::class.java.name.substringBeforeLast('.') + ".launcher.Icon_"
+
         fun component(id: String) = ComponentName(context.packageName, aliasPrefix + id)
 
         fun enabled(id: String): Boolean =

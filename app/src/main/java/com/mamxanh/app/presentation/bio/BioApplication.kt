@@ -90,8 +90,15 @@ import com.mamxanh.shared.localization.TextKey
             val compactScreen = maxHeight < BioShellTokens.CompactHeight
             val shortScreen = maxHeight < BioShellTokens.ShortHeight
             val inlineLandscapeFocus =
-                compactScreen && maxWidth >= BioShellTokens.FocusSideBySideWidth && ui.route == "focus" &&
-                    !(liveFocus?.hasSession ?: world.state.o("focus").s("id").isNotBlank())
+                compactScreen &&
+                    maxWidth >= BioShellTokens.FocusSideBySideWidth &&
+                    ui.route == "focus" &&
+                    !(
+                        liveFocus?.hasSession ?: world.state
+                            .o("focus")
+                            .s("id")
+                            .isNotBlank()
+                    )
             val topInset =
                 when {
                     inlineLandscapeFocus -> BioShellTokens.CompactFocusTopInset
@@ -244,7 +251,13 @@ import com.mamxanh.shared.localization.TextKey
                     BioHeader(title, world.coins, primary, { ui.back() }, { ui.go("more") }, showWallet = ui.route != "onboard")
                     if (ui.busy)LinearProgressIndicator(Modifier.fillMaxWidth(), color = bp.deep, trackColor = bp.soft)
                     BioRouteDisplay(
-                        world, ui, routes, holders, gutter, topInset, Modifier.weight(1f).fillMaxWidth(),
+                        world,
+                        ui,
+                        routes,
+                        holders,
+                        gutter,
+                        topInset,
+                        Modifier.weight(1f).fillMaxWidth(),
                         focusSetupGap = if (inlineLandscapeFocus) BioShellTokens.CompactFocusSectionGap else null,
                     )
                     if (actionDockVisible) {

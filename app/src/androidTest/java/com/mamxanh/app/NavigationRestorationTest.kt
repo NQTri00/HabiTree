@@ -239,7 +239,12 @@ class NavigationRestorationTest {
                 editGameFixture("INSERT OR REPLACE INTO inventory(item,quantity) VALUES(?,1)", arrayOf(secondSpecies))
                 assertTrue(storage.plant(secondSpecies, "Launcher fixture tree"))
             }
-            val choices = storage.garden().trees.filter { it.status.alive }.distinctBy { AppText.plantName(it.speciesId, it.name) }
+            val choices =
+                storage
+                    .garden()
+                    .trees
+                    .filter { it.status.alive }
+                    .distinctBy { AppText.plantName(it.speciesId, it.name) }
             if (secondSpecies == null) {
                 check(choices.size >= 2) { "Tree pickers need two distinguishable living trees" }
                 choices
