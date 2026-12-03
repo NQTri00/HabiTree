@@ -752,13 +752,15 @@ class NavigationRestorationTest {
             val tasks = AppText.text(TextKey.CopyViec818768)
             clickLabel(tasks)
             awaitLabel(AppText.text(TextKey.CopyViecHomNay22a0a4))
-            assertTrue(generateSequence(awaitLabel(tasks)) { node -> node.parent }.any { it.isSelected })
             val deadline = SystemClock.uptimeMillis() + 5_000
             while (SystemClock.uptimeMillis() < deadline) {
-                if (appRoot()?.hasDeterminateProgress() == true) return
+                val root = appRoot()
+                val tab = root?.findLabel(tasks, last = true)
+                val selected = generateSequence(tab) { node -> node.parent }.any { it.isSelected }
+                if (selected && root?.hasDeterminateProgress() == true) return
                 SystemClock.sleep(100)
             }
-            error("The task summary should expose a progress range")
+            error("The task screen should expose its selected tab and progress range")
         }
     }
 

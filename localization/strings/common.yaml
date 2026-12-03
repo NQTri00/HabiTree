@@ -4746,91 +4746,91 @@ copy_sac_anh_dao_b69c5c:
   vi: Sắc anh đào
   en: Cherry pink
   canonical: false
-  source: app/src/main/assets/bio_reference.json
+  source: app/src/debug/assets/bio_reference.json
 copy_sac_oai_huong_3130e6:
   order: 1072
   vi: Sắc oải hương
   en: Lavender purple
   canonical: false
-  source: app/src/main/assets/bio_reference.json
+  source: app/src/debug/assets/bio_reference.json
 copy_sac_quyt_nang_246c71:
   order: 1073
   vi: Sắc quýt nắng
   en: Sunny orange
   canonical: false
-  source: app/src/main/assets/bio_reference.json
+  source: app/src/debug/assets/bio_reference.json
 copy_sac_sen_da_745351:
   order: 1074
   vi: Sắc sen đá
   en: Succulent green
   canonical: false
-  source: app/src/main/assets/bio_reference.json
+  source: app/src/debug/assets/bio_reference.json
 copy_sac_rung_thong_c872b1:
   order: 1075
   vi: Sắc rừng thông
   en: Pine green
   canonical: false
-  source: app/src/main/assets/bio_reference.json
+  source: app/src/debug/assets/bio_reference.json
 copy_sac_la_moi_02821d:
   order: 1076
   vi: Sắc lá mới
   en: Fresh leaf green
   canonical: false
-  source: app/src/main/assets/bio_reference.json
+  source: app/src/debug/assets/bio_reference.json
 copy_sac_tan_xanh_eb901b:
   order: 1077
   vi: Sắc tán xanh
   en: Canopy green
   canonical: false
-  source: app/src/main/assets/bio_reference.json
+  source: app/src/debug/assets/bio_reference.json
 copy_sac_nang_la_ff5073:
   order: 1078
   vi: Sắc nắng lá
   en: Sunlit green
   canonical: false
-  source: app/src/main/assets/bio_reference.json
+  source: app/src/debug/assets/bio_reference.json
 copy_sac_hoa_xuong_rong_e55211:
   order: 1079
   vi: Sắc hoa xương rồng
   en: Cactus bloom
   canonical: false
-  source: app/src/main/assets/bio_reference.json
+  source: app/src/debug/assets/bio_reference.json
 copy_sac_nha_dam_83a2ac:
   order: 1080
   vi: Sắc nha đam
   en: Aloe green
   canonical: false
-  source: app/src/main/assets/bio_reference.json
+  source: app/src/debug/assets/bio_reference.json
 copy_sac_dong_tien_617772:
   order: 1081
   vi: Sắc đồng tiền
   en: Coin-leaf green
   canonical: false
-  source: app/src/main/assets/bio_reference.json
+  source: app/src/debug/assets/bio_reference.json
 copy_06_00_09_00_bc81e9:
   order: 1082
   vi: 06:00–09:00
   en: 06:00–09:00
   canonical: false
-  source: app/src/main/assets/bio_reference.json
+  source: app/src/debug/assets/bio_reference.json
 copy_18_00_23_00_e10db1:
   order: 1083
   vi: 18:00–23:00
   en: 18:00–23:00
   canonical: false
-  source: app/src/main/assets/bio_reference.json
+  source: app/src/debug/assets/bio_reference.json
 copy_mot_mam_xanh_moi_3ae24d:
   order: 1084
   vi: Một mầm xanh mới
   en: A new green sprout
   canonical: false
-  source: app/src/main/assets/bio_reference.json
+  source: app/src/debug/assets/bio_reference.json
 copy_hoan_thanh_tuan_dau_af79b8:
   order: 1085
   vi: Hoàn thành tuần đầu
   en: First week completed
   canonical: false
-  source: app/src/main/assets/bio_reference.json
+  source: app/src/debug/assets/bio_reference.json
 calendar_rest_marker:
   order: 1086
   vi: N
@@ -4910,4 +4910,4 @@ reference_lavender_tree_name:
   vi: Oải hương dịu
   en: Gentle lavender
   canonical: false
-  source: app/src/main/assets/bio_reference.json
+  source: app/src/debug/assets/bio_reference.json

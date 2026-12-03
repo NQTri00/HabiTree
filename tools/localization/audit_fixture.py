@@ -2,7 +2,7 @@ import json
 from catalog import ROOT, load_catalog
 from kotlin_literals import VIETNAMESE
 
-data=json.loads((ROOT/'app/src/main/assets/bio_reference.json').read_text(encoding='utf-8'))
+data=json.loads((ROOT/'app/src/debug/assets/bio_reference.json').read_text(encoding='utf-8'))
 known={item['vi'] for item in load_catalog().values()}
 def walk(value,path=''):
     if isinstance(value,dict):

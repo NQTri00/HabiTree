@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 from catalog import ROOT
 
-data=json.loads((ROOT/'app/src/main/assets/bio_reference.json').read_text(encoding='utf-8'))
+data=json.loads((ROOT/'app/src/debug/assets/bio_reference.json').read_text(encoding='utf-8'))
 palettes=data['palettes']
 res=ROOT/'app/src/main/res'
 for directory in ['drawable','mipmap-anydpi','mipmap-anydpi-v26','values']:(res/directory).mkdir(parents=True,exist_ok=True)

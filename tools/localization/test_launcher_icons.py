@@ -7,7 +7,7 @@ class LauncherIconTests(unittest.TestCase):
     def test_exactly_one_launcher_alias_is_enabled_by_default(self):
         application=ET.parse(ROOT/'app/src/main/AndroidManifest.xml').getroot().find('application')
         aliases=application.findall('activity-alias')
-        palettes=json.loads((ROOT/'app/src/main/assets/bio_reference.json').read_text(encoding='utf-8'))['palettes']
+        palettes=json.loads((ROOT/'app/src/debug/assets/bio_reference.json').read_text(encoding='utf-8'))['palettes']
         self.assertEqual(set(palettes),{alias.attrib[ANDROID+'name'].split('Icon_')[-1] for alias in aliases})
         self.assertEqual(1,sum(alias.attrib[ANDROID+'enabled']=='true' for alias in aliases))
         self.assertIsNone(application.find('activity').find('intent-filter'))
@@ -19,7 +19,7 @@ class LauncherIconTests(unittest.TestCase):
             self.assertEqual('.LauncherActivity',alias.attrib[ANDROID+'targetActivity'])
 
     def test_icon_colors_match_the_actual_tree_theme_palettes(self):
-        palettes=json.loads((ROOT/'app/src/main/assets/bio_reference.json').read_text(encoding='utf-8'))['palettes']
+        palettes=json.loads((ROOT/'app/src/debug/assets/bio_reference.json').read_text(encoding='utf-8'))['palettes']
         colors={entry.attrib['name']:entry.text for entry in ET.parse(ROOT/'app/src/main/res/values/launcher_colors.xml').getroot()}
         for species,palette in palettes.items():
             self.assertEqual(palette['accent'],colors[f'launcher_{species}_background'])
