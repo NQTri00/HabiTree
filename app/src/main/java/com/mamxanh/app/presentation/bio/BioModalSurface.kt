@@ -20,6 +20,30 @@ import com.mamxanh.app.core.components.design.AppSpacing
 import com.mamxanh.app.core.components.design.AppTypography
 import com.mamxanh.core.ui.R
 
+private object ModalTokens {
+    val Scrim = AppColors.Swatch60252A2E
+    val ViewportHeightClearance = AppDimensions.Dp32
+    val MaxWidth = AppDimensions.Dp432
+    val ViewportSideInset = AppDimensions.Dp16
+    val CornerRadius = AppDimensions.Dp28
+    val TrailingHeaderRadius = AppDimensions.Dp14
+    val Elevation = AppDimensions.Dp12
+    val BorderWidth = AppDimensions.Dp1
+    val ContentSideInset = AppDimensions.Dp16
+    val HeaderTopInset = AppDimensions.Dp14
+    val HeaderBottomInset = AppDimensions.Dp8
+    val HeaderActionGap = AppDimensions.Dp8
+    val BodyTopInset = AppDimensions.Dp12
+    val BodyBottomInset = AppDimensions.Dp18
+    val BodySectionGap = AppDimensions.Dp18
+    val TitleSize = AppTypography.SIZE_22
+    val TitleLineHeight = AppTypography.LINE_HEIGHT_30_8
+    val TitleTracking = AppTypography.TRACKING_MINUS_7
+    val CloseIconSize = AppIcons.SIZE_22
+    const val FEEDBACK_PADDING = AppSpacing.VALUE_12
+    const val FEEDBACK_RADIUS = AppRadii.VALUE_14
+}
+
 @Composable
 internal fun BioModalSurface(
     title: String,
@@ -31,60 +55,60 @@ internal fun BioModalSurface(
     footer: @Composable ColumnScope.() -> Unit,
 ) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        Box(Modifier.fillMaxSize().background(AppColors.Swatch60252A2E).clickable(onClick = dismiss))
-        val limit = maxHeight - AppDimensions.Dp32
+        Box(Modifier.fillMaxSize().background(ModalTokens.Scrim).clickable(onClick = dismiss))
+        val limit = maxHeight - ModalTokens.ViewportHeightClearance
         val shape =
             RoundedCornerShape(
-                topStart = AppDimensions.Dp28,
-                topEnd = AppDimensions.Dp14,
-                bottomStart = AppDimensions.Dp28,
-                bottomEnd = AppDimensions.Dp28,
+                topStart = ModalTokens.CornerRadius,
+                topEnd = ModalTokens.TrailingHeaderRadius,
+                bottomStart = ModalTokens.CornerRadius,
+                bottomEnd = ModalTokens.CornerRadius,
             )
         Column(
             Modifier
                 .align(
                     Alignment.Center,
                 ).widthIn(
-                    max = AppDimensions.Dp432,
+                    max = ModalTokens.MaxWidth,
                 ).fillMaxWidth()
                 .padding(
-                    horizontal = AppDimensions.Dp16,
+                    horizontal = ModalTokens.ViewportSideInset,
                 ).heightIn(
                     max = limit,
                 ).shadow(
-                    AppDimensions.Dp12,
+                    ModalTokens.Elevation,
                     shape,
                 ).background(
                     bp.bg,
                     shape,
                 ).border(
-                    AppDimensions.Dp1,
+                    ModalTokens.BorderWidth,
                     AppColors.White.copy(alpha = AppOpacity.VALUE_6),
                     shape,
-                ).padding(AppDimensions.Dp1)
+                ).padding(ModalTokens.BorderWidth)
                 .clip(shape)
                 .clickable(enabled = false) {
                 },
         ) {
             Row(
                 Modifier.fillMaxWidth().padding(
-                    start = AppDimensions.Dp16,
-                    end = AppDimensions.Dp16,
-                    top = AppDimensions.Dp14,
-                    bottom = AppDimensions.Dp8,
+                    start = ModalTokens.ContentSideInset,
+                    end = ModalTokens.ContentSideInset,
+                    top = ModalTokens.HeaderTopInset,
+                    bottom = ModalTokens.HeaderBottomInset,
                 ),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(AppDimensions.Dp8),
+                horizontalArrangement = Arrangement.spacedBy(ModalTokens.HeaderActionGap),
             ) {
                 Bt(
                     title,
                     Modifier.weight(1f),
-                    size = AppTypography.SIZE_22,
-                    line = AppTypography.LINE_HEIGHT_30_8,
+                    size = ModalTokens.TitleSize,
+                    line = ModalTokens.TitleLineHeight,
                     bold = true,
-                    spacing = AppTypography.TRACKING_MINUS_7,
+                    spacing = ModalTokens.TitleTracking,
                 )
-                BioIconButton("close", dismiss, enabled = !busy, iconSize = AppIcons.SIZE_22, tint = bp.muted)
+                BioIconButton("close", dismiss, enabled = !busy, iconSize = ModalTokens.CloseIconSize, tint = bp.muted)
             }
             if (busy)LinearProgressIndicator(Modifier.fillMaxWidth(), color = bp.deep, trackColor = bp.soft)
             Column(
@@ -100,19 +124,19 @@ internal fun BioModalSurface(
                             },
                         ),
                     ).padding(
-                        start = AppDimensions.Dp16,
-                        end = AppDimensions.Dp16,
-                        top = AppDimensions.Dp12,
-                        bottom = AppDimensions.Dp18,
+                        start = ModalTokens.ContentSideInset,
+                        end = ModalTokens.ContentSideInset,
+                        top = ModalTokens.BodyTopInset,
+                        bottom = ModalTokens.BodyBottomInset,
                     ),
-                verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp18),
+                verticalArrangement = Arrangement.spacedBy(ModalTokens.BodySectionGap),
             ) {
                 if (message.isNotBlank()) {
                     BioCard(
                         Modifier.fillMaxWidth(),
                         bp.soft,
-                        padding = AppSpacing.VALUE_12,
-                        radius = AppRadii.VALUE_14,
+                        padding = ModalTokens.FEEDBACK_PADDING,
+                        radius = ModalTokens.FEEDBACK_RADIUS,
                     ) {
                         Bt(message, size = AppTypography.SIZE_12)
                     }

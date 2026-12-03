@@ -14,7 +14,6 @@ import androidx.compose.ui.unit.*
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
 import com.mamxanh.app.core.components.design.*
-import com.mamxanh.app.core.components.design.AppDimensions
 import com.mamxanh.app.core.presentation.navigation.HabiTreeRouteRegistry
 
 @Composable
@@ -57,9 +56,9 @@ internal fun BioRouteDisplay(
                                         start = gutter,
                                         end = gutter,
                                         top = topInset,
-                                        bottom = AppDimensions.Dp24,
+                                        bottom = BioShellTokens.ContentBottomInset,
                                     ),
-                                verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp18),
+                                verticalArrangement = Arrangement.spacedBy(BioShellTokens.ContentSectionGap),
                             ) {
                                 if (world.loading) {
                                     LinearProgressIndicator(

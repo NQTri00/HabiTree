@@ -13,7 +13,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.*
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mamxanh.app.core.components.design.*
-import com.mamxanh.app.core.components.design.AppDimensions
 import com.mamxanh.app.core.presentation.navigation.HabiTreeRouteRegistry
 import com.mamxanh.app.di.previewRouteRegistry
 import com.mamxanh.app.feature.catalog.presentation.navigation.LocalEncyclopediaRouteContent
@@ -74,29 +73,25 @@ import com.mamxanh.shared.localization.TextKey
     val inspection = LocalInspectionMode.current
     LaunchedEffect(ui.message) {
         if (ui.message.isNotBlank()) {
-            kotlinx.coroutines.delay(4000)
+            kotlinx.coroutines.delay(BioShellTokens.FEEDBACK_DURATION_MILLIS)
             ui.message = ""
         }
     }
     BioTheme(world, ui.selectedHomeTreeId) {
         BoxWithConstraints(modifier.fillMaxSize().background(bp.bg)) {
             val gutter =
-                if (maxWidth < AppDimensions.Dp359) {
-                    AppDimensions.Dp16
-                } else if (maxWidth >= AppDimensions.Dp400) {
-                    AppDimensions.Dp22
-                } else {
-                    AppDimensions.Dp20
+                when {
+                    maxWidth < BioShellTokens.NarrowWidth -> BioShellTokens.NarrowGutter
+                    maxWidth >= BioShellTokens.WideWidth -> BioShellTokens.WideGutter
+                    else -> BioShellTokens.StandardGutter
                 }
-            val compactScreen = maxHeight < AppDimensions.Dp600
-            val shortScreen = maxHeight < AppDimensions.Dp700
+            val compactScreen = maxHeight < BioShellTokens.CompactHeight
+            val shortScreen = maxHeight < BioShellTokens.ShortHeight
             val topInset =
-                if (maxHeight < AppDimensions.Dp600) {
-                    AppDimensions.Dp14
-                } else if (maxWidth < AppDimensions.Dp359) {
-                    AppDimensions.Dp16
-                } else {
-                    AppDimensions.Dp20
+                when {
+                    compactScreen -> BioShellTokens.CompactTopInset
+                    maxWidth < BioShellTokens.NarrowWidth -> BioShellTokens.NarrowTopInset
+                    else -> BioShellTokens.StandardTopInset
                 }
             val actionDockVisible = compactScreen && ui.route in listOf("task-new", "templates", "focus")
             val navigationVisible = ui.route !in listOf("onboard", "data") && !actionDockVisible
@@ -262,13 +257,20 @@ import com.mamxanh.shared.localization.TextKey
                     }
                 }
                 if (ui.message.isNotBlank() && ui.modal.isBlank()) {
-                    val bottom = if (actionDockVisible || navigationVisible) AppDimensions.Dp90 else AppDimensions.Dp18
+                    val bottom =
+                        if (actionDockVisible ||
+                            navigationVisible
+                        ) {
+                            BioShellTokens.FeedbackAboveDockInset
+                        } else {
+                            BioShellTokens.FeedbackBottomInset
+                        }
                     BioToast(
                         ui.message,
                         { ui.message = "" },
                         Modifier
                             .align(Alignment.BottomCenter)
-                            .padding(start = AppDimensions.Dp15, end = AppDimensions.Dp15, bottom = bottom),
+                            .padding(start = BioShellTokens.FeedbackSideInset, end = BioShellTokens.FeedbackSideInset, bottom = bottom),
                     )
                 }
                 if (ui.modal.isNotBlank()) {
