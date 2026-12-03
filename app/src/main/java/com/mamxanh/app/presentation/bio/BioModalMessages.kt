@@ -222,6 +222,9 @@ internal fun BioModalMessages(
                         .use {
                             it.readText()
                         }.replace("\r\n", "\n")
+                        .trimEnd('\n')
+                        // Permit the same line break as the browser while keeping the bundled license intact.
+                        .replace("LICENSE-2.0", "LICENSE-\u200B2.0")
                 }
             Bt(license, size = AppTypography.SIZE_13, line = AppTypography.LINE_HEIGHT_21_45)
         }
