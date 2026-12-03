@@ -173,6 +173,8 @@ The completed build and test entries below describe historical checkpoints. The 
 
   The published `0831f08` checkpoint includes the signed APK, all 522 verified Compose PNGs, the exact 1,680-file hierarchy, local device evidence and independent Maven consumer logs. GitHub asset digests match the three local uploads and the release tag resolves to the build commit. [Checkpoint release](https://github.com/NQTri00/HabiTree/releases/tag/android-migration-local-0831f08)
 
+  The published `273ef46` checkpoint includes the verified signed debug APK, the 1,680-file source hierarchy across 46 owners, and all 522 Compose preview images. The archive records the same-renderer comparison for the 99 images that differ from the archived baseline. All 17 app unit tests, 34 Android app tests, and 128 SQLite tests passed. The release tag resolves to the verified source revision, and GitHub asset digests match all three local uploads. [Checkpoint release](https://github.com/NQTri00/HabiTree/releases/tag/android-migration-local-273ef46)
+
 ## Domain, data, and delivery boundaries
 
 - [x] **M01 · Canonical domain ownership.** Replace Android feature-domain aliases to `shared` with canonical platform-independent contracts and models. Update repositories, bindings, and callers, preserving stored names and IDs. Verify one definition per type and no Android dependencies in domain.
