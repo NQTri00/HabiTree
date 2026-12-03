@@ -17,34 +17,52 @@ import com.mamxanh.shared.localization.AppText
 import com.mamxanh.shared.localization.TextKey
 import java.util.*
 
-internal fun weeklyReviewRouteContent(
+internal fun liveWeeklyReviewRouteContent(
+    date: String,
+    live: LiveJournal,
+): WeeklyReviewRouteContent {
+    val display =
+        live.state.weeklyReview?.let {
+            WeeklyReviewDisplay(
+                startDisplay = it.start,
+                reflection = it.reflection,
+                completed = it.completed,
+                scheduled = it.scheduled,
+                focusMinutes = it.focusMinutes,
+                previousRate = it.previousRate,
+                earned = it.earned,
+                spent = it.spent,
+                careDays = it.careDays,
+                milestones = it.milestones,
+                consistent = it.consistent,
+                improve = it.improve,
+                tickets = it.tickets,
+                dailyCompletions = List(7) { index -> (it.dailyCompletions.getOrNull(index) ?: 0).coerceAtLeast(0) },
+                dayLabels = statisticsDayLabels(date),
+            )
+        }
+    val week =
+        live.state.weeklyReview
+            ?.start
+            .orEmpty()
+    return WeeklyReviewRouteContent(
+        review = display,
+        onTasks = live::openTasks,
+        onSaveNote = { live.saveReflection(week, it) },
+        onRest = live::openRest,
+        draft = live.state.reflection(week, display?.reflection.orEmpty()),
+        onEdit = { live.editReflection(week, it) },
+        busy = live.state.busy,
+    )
+}
+
+internal fun previewWeeklyReviewRouteContent(
     world: BioWorld,
     ui: BioController,
-    live: LiveJournal? = null,
 ): WeeklyReviewRouteContent {
     val review = world.data.o("review")
-    val display =
-        if (live != null) {
-            live.state.weeklyReview?.let {
-                WeeklyReviewDisplay(
-                    startDisplay = it.start,
-                    reflection = it.reflection,
-                    completed = it.completed,
-                    scheduled = it.scheduled,
-                    focusMinutes = it.focusMinutes,
-                    previousRate = it.previousRate,
-                    earned = it.earned,
-                    spent = it.spent,
-                    careDays = it.careDays,
-                    milestones = it.milestones,
-                    consistent = it.consistent,
-                    improve = it.improve,
-                    tickets = it.tickets,
-                    dailyCompletions = List(7) { index -> (it.dailyCompletions.getOrNull(index) ?: 0).coerceAtLeast(0) },
-                    dayLabels = world.statisticsDayLabels(),
-                )
-            }
-        } else {
+    return WeeklyReviewRouteContent(
+        review =
             WeeklyReviewDisplay(
                 startDisplay = review.s("start", "2026-11-16"),
                 reflection = review.s("reflection", world.state.s("reflection")),
@@ -61,17 +79,10 @@ internal fun weeklyReviewRouteContent(
                 tickets = world.state.i("tickets"),
                 dailyCompletions = world.statisticsDailyCompletions(),
                 dayLabels = world.statisticsDayLabels(),
-            )
-        }
-    val week = live?.state?.weeklyReview?.start ?: review.s("start")
-    return WeeklyReviewRouteContent(
-        review = display,
-        onTasks = { if (live == null) ui.go("tasks") else live.openTasks() },
-        onSaveNote = { note -> live?.saveReflection(week, note) },
-        onRest = { if (live == null) ui.go("rest") else live.openRest() },
-        draft = live?.state?.reflection(week, display?.reflection.orEmpty()),
-        onEdit = live?.let { route -> { note -> route.editReflection(week, note) } },
-        busy = live?.state?.busy == true,
+            ),
+        onTasks = { ui.go("tasks") },
+        onSaveNote = {},
+        onRest = { ui.go("rest") },
     )
 }
 
@@ -126,23 +137,35 @@ internal fun previewAchievements(): List<AchievementDisplay> {
     }
 }
 
-internal fun timelineRouteContent(
-    world: BioWorld,
-    ui: BioController,
-    live: LiveJournal? = null,
-): TimelineRouteContent {
-    val notes = world.state.o("notes")
+internal fun liveTimelineRouteContent(live: LiveJournal): TimelineRouteContent {
     val memories =
-        live?.state?.memories?.map {
+        live.state.memories.map {
             val date =
                 java.text.DateFormat
                     .getDateTimeInstance(
                         java.text.DateFormat.SHORT,
                         java.text.DateFormat.SHORT,
                         bioLocale(),
-                    ).format(java.util.Date(it.at))
+                    ).format(Date(it.at))
             TimelineMemory(it.id, date, it.title, it.related, it.note)
-        } ?: world.state.a("memories").objects().map { memory ->
+        }
+    return TimelineRouteContent(
+        memories = memories,
+        onRelated = live::openRelated,
+        onSaveNote = live::saveMemory,
+        noteFor = { live.state.memory(it.id, it.note) },
+        onEdit = live::editMemory,
+        busy = live.state.busy,
+    )
+}
+
+internal fun previewTimelineRouteContent(
+    world: BioWorld,
+    ui: BioController,
+): TimelineRouteContent {
+    val notes = world.state.o("notes")
+    val memories =
+        world.state.a("memories").objects().map { memory ->
             val id = memory.s("id")
             TimelineMemory(
                 id = id,
@@ -154,17 +177,10 @@ internal fun timelineRouteContent(
         }
     return TimelineRouteContent(
         memories = memories,
-        onRelated = { target ->
-            if (live == null) {
-                val destination = target.toBioDestination()
-                ui.go(destination.routeId, destination.argument)
-            } else {
-                live.openRelated(target)
-            }
+        onRelated = {
+            val destination = it.toBioDestination()
+            ui.go(destination.routeId, destination.argument)
         },
-        onSaveNote = { id, note -> live?.saveMemory(id, note) },
-        noteFor = live?.let { route -> { memory -> route.state.memory(memory.id, memory.note) } },
-        onEdit = live?.let { it::editMemory },
-        busy = live?.state?.busy == true,
+        onSaveNote = { _, _ -> },
     )
 }

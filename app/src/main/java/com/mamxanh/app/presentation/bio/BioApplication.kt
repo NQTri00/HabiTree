@@ -118,16 +118,20 @@ import com.mamxanh.shared.localization.TextKey
                 },
                 LocalWeeklyReviewRouteContent provides {
                     if (world.native) {
-                        weeklyReviewRouteContent(world, ui, bindLiveJournal(ui, liveDataVersion, loadTimeline = false))
+                        liveWeeklyReviewRouteContent(world.date, bindLiveJournal(ui, liveDataVersion, loadTimeline = false))
                     } else {
-                        weeklyReviewRouteContent(world, ui)
+                        previewWeeklyReviewRouteContent(world, ui)
                     }
                 },
                 LocalAchievementsRouteContent provides {
                     if (world.native) liveAchievements(liveDataVersion, ui) else previewAchievements()
                 },
                 LocalTimelineRouteContent provides {
-                    timelineRouteContent(world, ui, if (world.native) bindLiveJournal(ui, liveDataVersion, loadTimeline = true) else null)
+                    if (world.native) {
+                        liveTimelineRouteContent(bindLiveJournal(ui, liveDataVersion, loadTimeline = true))
+                    } else {
+                        previewTimelineRouteContent(world, ui)
+                    }
                 },
                 LocalGardenRouteContent provides {
                     if (world.native) liveGardenRouteContent(liveDataVersion, ui) else gardenRouteContent(world, ui)
