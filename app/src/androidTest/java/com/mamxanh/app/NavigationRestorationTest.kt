@@ -98,7 +98,8 @@ class NavigationRestorationTest {
     @Test
     fun homeTreePickerChangesTheHeroAndPersistsAcrossActivityLaunches() {
         check(context.packageName != "com.mamxanh.app")
-        val trees = prepareSelectableTrees().map { AppText.plantName(it.speciesId, it.name) }
+        val plants = prepareSelectableTrees(secondSpecies = "lavender")
+        val trees = plants.map { AppText.plantName(it.speciesId, it.name) }
         val launch = Intent(context, MainActivity::class.java)
         val change = AppText.text(TextKey.CopyDoiCayFada9c)
         val picker = AppText.text(TextKey.CopyCayTrenTrangChu76c8b5)
@@ -119,12 +120,27 @@ class NavigationRestorationTest {
                 clickLabel(second)
                 awaitLabelGone(picker)
                 awaitLabel(second)
+                awaitLauncherSpecies(plants[1].speciesId)
                 second
             }
         ActivityScenario.launch<MainActivity>(launch).use {
             awaitLabel(change)
             awaitLabel(selectedName)
+            awaitLauncherSpecies(plants[1].speciesId)
         }
+    }
+
+    private fun awaitLauncherSpecies(speciesId: String) {
+        val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setPackage(context.packageName)
+        val expected = listOf("com.mamxanh.app.launcher.Icon_" + speciesId)
+        val deadline = SystemClock.uptimeMillis() + 5_000
+        var aliases: List<String>
+        do {
+            aliases = context.packageManager.queryIntentActivities(intent, 0).map { it.activityInfo.name }
+            if (aliases == expected) return
+            SystemClock.sleep(100)
+        } while (SystemClock.uptimeMillis() < deadline)
+        assertEquals(expected, aliases)
     }
 
     @Test
@@ -200,7 +216,7 @@ class NavigationRestorationTest {
         }
     }
 
-    private fun prepareSelectableTrees(): List<Tree> =
+    private fun prepareSelectableTrees(secondSpecies: String? = null): List<Tree> =
         GardenDatabase(context).use { database ->
             val storage = GameStorage(database)
             if (!storage.engagementSnapshot().onboarded) {
@@ -219,12 +235,17 @@ class NavigationRestorationTest {
                 ensureFixtureSeed(storage)
                 assertTrue(storage.plant("succulent", "Picker fixture tree ${plot.id}", plot.id))
             }
-            storage
-                .garden()
-                .trees
-                .filter { it.status.alive }
-                .distinctBy { AppText.plantName(it.speciesId, it.name) }
-                .also { check(it.size >= 2) { "Tree pickers need two distinguishable living trees" } }
+            if (secondSpecies != null && storage.garden().trees.none { it.status.alive && it.speciesId == secondSpecies }) {
+                editGameFixture("INSERT OR REPLACE INTO inventory(item,quantity) VALUES(?,1)", arrayOf(secondSpecies))
+                assertTrue(storage.plant(secondSpecies, "Launcher fixture tree"))
+            }
+            val choices = storage.garden().trees.filter { it.status.alive }.distinctBy { AppText.plantName(it.speciesId, it.name) }
+            if (secondSpecies == null) {
+                check(choices.size >= 2) { "Tree pickers need two distinguishable living trees" }
+                choices
+            } else {
+                listOf(choices.first { it.speciesId != secondSpecies }, choices.first { it.speciesId == secondSpecies })
+            }
         }
 
     private fun ensureFixtureSeed(storage: GameStorage) {

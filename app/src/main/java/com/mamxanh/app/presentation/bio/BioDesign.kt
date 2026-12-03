@@ -35,7 +35,14 @@ import com.mamxanh.app.R as AppR
     treeId: String,
     content: @Composable () -> Unit,
 ) {
-    val palette = bioPaletteForSpecies(world.treeSpecies(treeId).orEmpty())
+    BioTheme(world.treeSpecies(treeId).orEmpty(), content)
+}
+
+@Composable internal fun BioTheme(
+    speciesId: String,
+    content: @Composable () -> Unit,
+) {
+    val palette = bioPaletteForSpecies(speciesId)
     val monoFont = rememberBioMonoFont()
     CompositionLocalProvider(LocalBioPalette provides palette, LocalBioMonoFont provides monoFont) {
         MaterialTheme(

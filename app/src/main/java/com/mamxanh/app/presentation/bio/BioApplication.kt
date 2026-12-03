@@ -56,7 +56,7 @@ import com.mamxanh.shared.localization.TextKey
 ) {
     ui.world = world
     val livePlanting = if (world.native) bindLivePlanting(world, ui) else null
-    if (home != null) BindLiveHome(world, ui, home)
+    if (home != null) BindLiveHome(ui, home)
     val accessoryCatalog =
         if (world.native && ui.route in setOf("home", "shop", "inventory", "tree")) {
             bindLiveAccessoryCatalog(world, ui.modal)
@@ -77,7 +77,8 @@ import com.mamxanh.shared.localization.TextKey
             ui.message = ""
         }
     }
-    BioTheme(world, ui.selectedHomeTreeId) {
+    val themeSpecies = homeState?.selectedTreeSpecies ?: world.treeSpecies(ui.selectedHomeTreeId).orEmpty()
+    BioTheme(themeSpecies) {
         BoxWithConstraints(modifier.fillMaxSize().background(bp.bg)) {
             val gutter =
                 when {

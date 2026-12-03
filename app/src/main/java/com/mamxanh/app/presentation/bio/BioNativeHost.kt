@@ -21,6 +21,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.mamxanh.app.core.presentation.navigation.HabiTreeRouteRegistry
 import com.mamxanh.app.data.TaskReminders
 import com.mamxanh.app.feature.garden.domain.usecase.GardenRepository
+import com.mamxanh.app.feature.home.presentation.ui.home.HomeAction
 import com.mamxanh.app.feature.home.presentation.ui.home.HomeViewModel
 import com.mamxanh.app.feature.settings.presentation.NotificationPermissionResult
 import com.mamxanh.app.feature.settings.presentation.ui.backup.BackupAction
@@ -59,7 +60,7 @@ import java.util.*
         if (ui.route == "data") backupModel.dispatch(BackupAction.RefreshMetadata)
     }
     ui.nativeHomeSelection = { homeState.selectedTreeId }
-    val homeSpecies = world.treeSpecies(ui.selectedHomeTreeId).orEmpty()
+    val homeSpecies = homeState.selectedTreeSpecies
     LaunchedEffect(homeSpecies, world.loading, homeState.isLoading) {
         if (!world.loading &&
             !homeState.isLoading
@@ -70,6 +71,7 @@ import java.util.*
 
     suspend fun refresh() {
         world = withContext(Dispatchers.IO) { nativeWorld(storage, garden) }
+        home.dispatch(HomeAction.Refresh)
     }
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(storage, lifecycleOwner) {

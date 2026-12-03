@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import android.util.Log
+import com.mamxanh.app.LauncherActivity
 
 /** Only launcher aliases change; the activity, application ID and stored data stay intact. */
 internal object HabiTreeLauncherIcon {
@@ -18,7 +19,9 @@ internal object HabiTreeLauncherIcon {
         val selected = treeSpecies.takeIf { it in species } ?: "succulent"
         val manager = context.packageManager
 
-        fun component(id: String) = ComponentName(context.packageName, context.packageName + ".launcher.Icon_" + id)
+        // Manifest-relative alias names use the source namespace even when the application ID has a suffix.
+        val aliasPrefix = LauncherActivity::class.java.name.substringBeforeLast('.') + ".launcher.Icon_"
+        fun component(id: String) = ComponentName(context.packageName, aliasPrefix + id)
 
         fun enabled(id: String): Boolean =
             when (manager.getComponentEnabledSetting(component(id))) {

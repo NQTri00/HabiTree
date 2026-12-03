@@ -48,7 +48,6 @@ internal data class BioWorld(
     val data: JSONObject = JSONObject(),
     val loading: Boolean = false,
     val native: Boolean = false,
-    val liveTrees: List<BioShellTree> = emptyList(),
     val liveCoins: Int = 0,
     val liveOnboarded: Boolean = true,
     val liveDate: String = "",
@@ -57,7 +56,7 @@ internal data class BioWorld(
     val state get() = data.o("state")
     val catalog get() = data.o("catalog")
     val trees get() = state.a("trees").objects()
-    val treeIds get() = if (native) liveTrees.map { it.id } else trees.map { it.s("id") }
+    val treeIds get() = trees.map { it.s("id") }
     val tasks get() = state.a("tasks").objects()
     val species get() = catalog.a("species").objects()
     val products get() = data.a("products").objects()
@@ -73,7 +72,7 @@ internal data class BioWorld(
 
     fun tree(id: String) = trees.firstOrNull { it.s("id") == id }
 
-    fun treeSpecies(id: String): String? = if (native) liveTrees.firstOrNull { it.id == id }?.species else tree(id)?.s("species")
+    fun treeSpecies(id: String): String? = tree(id)?.s("species")
 
     fun task(id: String) = tasks.firstOrNull { it.s("id") == id }
 

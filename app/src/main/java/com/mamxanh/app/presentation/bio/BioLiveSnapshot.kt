@@ -19,15 +19,10 @@ internal fun nativeWorld(
     return BioWorld(
         liveDate = currentDate(),
         native = true,
-        liveTrees = g.trees.map { BioShellTree(it.id.toString(), it.speciesId) },
         liveCoins = g.coins,
         liveOnboarded = e.onboarded,
     )
 }
 
-internal data class BioShellTree(
-    val id: String,
-    val species: String,
-)
 
 /** Native database/OS adapter. The presentation used here is also the preview target. */

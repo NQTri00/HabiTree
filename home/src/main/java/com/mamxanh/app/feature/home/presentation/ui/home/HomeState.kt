@@ -8,4 +8,7 @@ data class HomeState(
     val isLoading: Boolean = true,
     val isDailyClearVisible: Boolean = false,
     val selectedTreeId: String = "0",
-) : UiState
+) : UiState {
+    val selectedTreeSpecies: String
+        get() = dashboard.trees.firstOrNull { it.id.toString() == selectedTreeId }?.speciesId.orEmpty()
+}

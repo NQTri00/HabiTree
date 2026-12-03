@@ -43,16 +43,12 @@ import org.koin.androidx.compose.koinViewModel
 
 @Composable
 internal fun BindLiveHome(
-    world: BioWorld,
     ui: BioController,
     viewModel: HomeViewModel,
 ) {
     val tasks = koinViewModel<TaskListViewModel>(key = "home-task-work")
     val trees = koinViewModel<TreeViewModel>(key = "home-tree-care")
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(world) {
-        if (!world.loading) viewModel.dispatch(HomeAction.Refresh)
-    }
     LaunchedEffect(viewModel, tasks, trees, lifecycle, ui) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             launch {
