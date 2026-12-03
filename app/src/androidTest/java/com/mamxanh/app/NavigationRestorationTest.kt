@@ -752,6 +752,21 @@ class NavigationRestorationTest {
     }
 
     @Test
+    fun gardenPlotAnnouncesGrowthAndOpensTheSameTree() {
+        val tree = prepareSelectableTrees().first()
+        val treeName = AppText.plantName(tree.speciesId, tree.name)
+        ActivityScenario.launch<MainActivity>(Intent(context, MainActivity::class.java)).use {
+            clickLabel(AppText.text(TextKey.CopyVuon9e4c10))
+            awaitLabel(AppText.text(TextKey.CopyVuonCuaBanAd1c1b))
+            val plot = awaitLabel(treeName, clickable = true, scrollForward = true)
+            assertTrue(plot.stateDescription?.contains('%') == true)
+            clickLabel(treeName, scrollForward = true)
+            awaitLabel(AppText.text(TextKey.CopyCayCuaBan64f9d7))
+            awaitLabel(treeName)
+        }
+    }
+
+    @Test
     fun encyclopediaKeepsTheCollectedSpeciesTreeAfterRecreation() {
         check(context.packageName != "com.mamxanh.app")
         val tree = prepareSelectableTrees().first()

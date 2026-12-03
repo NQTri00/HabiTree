@@ -7,6 +7,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.Preview
 import com.mamxanh.app.core.components.design.*
 import com.mamxanh.app.feature.garden.presentation.ui.livinggarden.Encyclopedia
@@ -75,8 +78,15 @@ fun BioGardenScreen(
         val t = entry.tree
         val locked = entry.price != null
         val emptyPlot = t == null && !locked
+        val growthLabel = t?.let { "${it.progress}% · ${it.stageLabel}" }.orEmpty()
+        val plotModifier =
+            if (t == null) {
+                modifier
+            } else {
+                modifier.semantics { stateDescription = growthLabel }
+            }
         BioCard(
-            modifier,
+            plotModifier,
             tint = if (emptyPlot) AppColors.White.copy(alpha = GardenTokens.EMPTY_PLOT_ALPHA) else bp.surface,
             padding = GardenTokens.PLOT_CARD_PADDING,
             onClick = { onAction(GardenAction.Plot(entry)) },
@@ -142,8 +152,8 @@ fun BioGardenScreen(
                 null
             ) {
                 Spacer(Modifier.height(GardenTokens.PlotProgressTopGap))
-                BioProgress(t.progress / 100f)
-                Bt("${t.progress}% · ${t.stageLabel}", size = GardenTokens.PLOT_METADATA_SIZE, tint = bp.muted)
+                BioProgress(t.progress / 100f, Modifier.clearAndSetSemantics { })
+                Bt(growthLabel, Modifier.clearAndSetSemantics { }, size = GardenTokens.PLOT_METADATA_SIZE, tint = bp.muted)
                 Spacer(Modifier.height(GardenTokens.PlotWaterStatusTopGap))
                 Bt(
                     if (t.dead) {
