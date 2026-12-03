@@ -20,7 +20,13 @@ import org.json.JSONObject
         private set(value) {
             navigator.replaceCurrent(navigator.current.copy(argument = value))
         }
-    var modal by mutableStateOf(initialModal)
+    private var currentModal by mutableStateOf(initialModal)
+    var modal: String
+        get() = currentModal
+        set(value) {
+            currentModal = value
+            if (value != "discard") pendingDiscard = null
+        }
     var modalId by mutableStateOf("")
     val homeTreeState = HomeTreeState()
     var nativeHomeSelection: (() -> String)? = null
@@ -80,11 +86,7 @@ import org.json.JSONObject
     private val taskFormDirty: Boolean
         get() = if (world?.native == true) taskFormNavigation?.isDirty?.invoke() == true else preview.taskDraft.isDirty
     private val taskFormBusy: Boolean get() = taskFormNavigation?.isBusy?.invoke() == true
-    var pendingRoute by mutableStateOf("tasks")
-    var pendingParam by mutableStateOf("")
-    var pendingBack by mutableStateOf(false)
-    var pendingRoot by mutableStateOf(false)
-    private var pendingDiscardTreeTab: String? = null
+    private var pendingDiscard: DiscardNavigation? = null
     var world: BioWorld? = null
 
     var onLeaveFocus: (() -> Unit)? = null
@@ -93,8 +95,10 @@ import org.json.JSONObject
         if (route == "focus") onLeaveFocus?.invoke()
     }
 
-    private fun saved(): String =
-        json(
+    private fun saved(): String {
+        val deferred = pendingDiscard
+        val open = deferred as? DiscardNavigation.Open
+        return json(
             "route" to route,
             "param" to param,
             "modal" to modal,
@@ -104,11 +108,16 @@ import org.json.JSONObject
             "homeTree" to homeTreeState.selectedId,
             "targetTree" to accessoryTargetArgument,
             "plot" to preferredPlantingPlot?.toString().orEmpty(),
-            "pendingRoute" to pendingRoute,
-            "pendingParam" to pendingParam,
-            "pendingBack" to pendingBack,
-            "pendingRoot" to pendingRoot,
-            "pendingDiscardTreeTab" to pendingDiscardTreeTab.orEmpty(),
+            "pendingRoute" to
+                deferred
+                    ?.destination
+                    ?.route
+                    ?.id
+                    .orEmpty(),
+            "pendingParam" to deferred?.destination?.argument.orEmpty(),
+            "pendingBack" to (deferred is DiscardNavigation.Back),
+            "pendingRoot" to (open?.replaceStack == true),
+            "pendingDiscardTreeTab" to open?.treeTab.orEmpty(),
             "history" to
                 org.json.JSONArray().apply {
                     destinations
@@ -117,6 +126,7 @@ import org.json.JSONObject
                         ).forEach { put(org.json.JSONArray(listOf(it.route.id, it.argument))) }
                 },
         ).toString()
+    }
 
     companion object {
         val Saver =
@@ -128,12 +138,15 @@ import org.json.JSONObject
                         homeTreeState.selectedId = s.s("homeTree", "0")
                         accessoryTargetArgument = s.s("targetTree")
                         preferredPlantingPlot = s.s("plot").toIntOrNull()
-                        pendingRoute = s.s("pendingRoute", "tasks")
-                        pendingParam = s.s("pendingParam")
-                        pendingBack = s.b("pendingBack")
-                        pendingRoot =
-                            s.b("pendingRoot")
-                        pendingDiscardTreeTab = s.s("pendingDiscardTreeTab").ifBlank { null }
+                        if (modal == "discard") {
+                            val destination = BioDestination(s.s("pendingRoute", "tasks"), s.s("pendingParam"))
+                            pendingDiscard =
+                                if (s.b("pendingBack")) {
+                                    DiscardNavigation.Back(destination)
+                                } else {
+                                    DiscardNavigation.Open(destination, s.b("pendingRoot"), s.s("pendingDiscardTreeTab").ifBlank { null })
+                                }
+                        }
                         val savedTabs = s.o("tabs")
                         pendingTreeTab = s.s("treeTabRequest", savedTabs.s("tree")).ifBlank { null }
                         pendingShopTab = s.s("shopTabRequest", savedTabs.s("shop")).ifBlank { null }
@@ -179,11 +192,7 @@ import org.json.JSONObject
             taskFormDirty &&
             (next != route || id != param)
         ) {
-            pendingRoute = next
-            pendingParam = id
-            pendingBack = false
-            pendingRoot = root
-            pendingDiscardTreeTab = treeTab
+            pendingDiscard = DiscardNavigation.Open(BioDestination(next, id), root, treeTab)
             show("discard")
             return
         }
@@ -208,12 +217,7 @@ import org.json.JSONObject
             return
         }
         if (route == "task-new" && taskFormDirty) {
-            val previous = navigator.previous
-            pendingRoute = previous?.route?.id ?: "tasks"
-            pendingParam = previous?.argument.orEmpty()
-            pendingBack = true
-            pendingRoot = false
-            pendingDiscardTreeTab = null
+            pendingDiscard = DiscardNavigation.Back(navigator.previous ?: BioDestination(BioRoute.TASKS))
             show("discard")
             return
         }
@@ -222,21 +226,20 @@ import org.json.JSONObject
     }
 
     fun discard() {
+        val deferred = pendingDiscard ?: return
         if (world?.native == true) {
             taskFormNavigation?.discard?.invoke()
         } else {
             preview.clearFields()
         }
         modal = ""
-        if (pendingBack) {
-            navigator.goBack(BioDestination(pendingRoute, pendingParam))
-        } else {
-            if (!pendingRoot) navigator.goBack(BioDestination(BioRoute.HOME))
-            go(pendingRoute, pendingParam, root = pendingRoot, treeTab = pendingDiscardTreeTab)
+        when (deferred) {
+            is DiscardNavigation.Back -> navigator.goBack(deferred.destination)
+            is DiscardNavigation.Open -> {
+                if (!deferred.replaceStack) navigator.goBack(BioDestination(BioRoute.HOME))
+                go(deferred.destination.route.id, deferred.destination.argument, root = deferred.replaceStack, treeTab = deferred.treeTab)
+            }
         }
-        pendingBack = false
-        pendingRoot = false
-        pendingDiscardTreeTab = null
     }
 
     fun show(
@@ -288,4 +291,18 @@ import org.json.JSONObject
             param = ids[(current + (if (forward) 1 else ids.size - 1)) % ids.size]
         }
     }
+}
+
+private sealed interface DiscardNavigation {
+    val destination: BioDestination
+
+    data class Back(
+        override val destination: BioDestination,
+    ) : DiscardNavigation
+
+    data class Open(
+        override val destination: BioDestination,
+        val replaceStack: Boolean,
+        val treeTab: String?,
+    ) : DiscardNavigation
 }

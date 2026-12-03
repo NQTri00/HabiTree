@@ -414,6 +414,12 @@ class NavigationRestorationTest {
         restored.discard()
         assertEquals("tree", restored.route)
         assertEquals("31", restored.param)
+
+        controller.back()
+        controller.discard()
+        assertEquals("", controller.modal)
+        assertEquals("task-new", controller.route)
+        assertTrue(controller.preview.taskDraft.isDirty)
     }
 
     @Test
