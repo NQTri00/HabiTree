@@ -695,7 +695,7 @@
     "web": "settings-expanded-full.png",
     "source": "app/src/main/java/com/mamxanh/app/presentation/bio/previews/localization/BioSettingsExpandedFullPreviewEn.kt",
     "width": 375,
-    "height": 1171
+    "height": 1351
   },
   {
     "name": "settings-full",
@@ -703,7 +703,7 @@
     "web": "settings-full.png",
     "source": "app/src/main/java/com/mamxanh/app/presentation/bio/previews/localization/BioSettingsFullPreviewEn.kt",
     "width": 375,
-    "height": 1081
+    "height": 1261
   },
   {
     "name": "shop-accessories-full",
