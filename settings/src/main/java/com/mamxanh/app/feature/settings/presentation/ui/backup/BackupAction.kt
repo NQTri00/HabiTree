@@ -1,7 +1,6 @@
 ﻿package com.mamxanh.app.feature.settings.presentation.ui.backup
 
 import com.mamxanh.app.core.presentation.UiAction
-import com.mamxanh.app.feature.settings.presentation.BackupImportSummary
 
 sealed interface BackupAction : UiAction {
     data object RefreshMetadata : BackupAction
@@ -10,20 +9,11 @@ sealed interface BackupAction : UiAction {
         val action: BackupScreenAction,
     ) : BackupAction
 
-    data class Finished(
-        val operation: BackupOperation,
-        val success: Boolean,
-        val message: String,
-    ) : BackupAction
-
-    data class ImportInspected(
-        val summary: BackupImportSummary,
-    ) : BackupAction
-
     data object Cancelled : BackupAction
 
     data class DocumentReceived(
         val operation: BackupOperation,
+        val document: String?,
     ) : BackupAction
 
     data object ClearNext : BackupAction

@@ -3,14 +3,13 @@
 import com.mamxanh.app.core.presentation.UiEvent
 
 sealed interface BackupEvent : UiEvent {
-    data class Run(
+    data class OpenDocument(
         val operation: BackupOperation,
     ) : BackupEvent
 
     data class Completed(
         val operation: BackupOperation,
         val success: Boolean,
-        val message: String,
     ) : BackupEvent
 
     data object ConfirmClear : BackupEvent

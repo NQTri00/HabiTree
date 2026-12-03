@@ -19,7 +19,6 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.mamxanh.app.core.presentation.navigation.HabiTreeRouteRegistry
-import com.mamxanh.app.data.BackupService
 import com.mamxanh.app.data.TaskReminders
 import com.mamxanh.app.feature.garden.domain.usecase.GardenRepository
 import com.mamxanh.app.feature.home.presentation.ui.home.HomeViewModel
@@ -46,7 +45,6 @@ import java.util.*
     val homeState by home.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val permissionPrefs = remember { context.getSharedPreferences("engagement_permissions", Context.MODE_PRIVATE) }
-    val service = koinInject<BackupService>()
     val ui =
         rememberSaveable(saver = BioController.Saver) {
             BioController()
@@ -127,7 +125,7 @@ import java.util.*
         }
     }
 
-    BindAndroidBackup(ui, service, backupModel, ::refresh)
+    BindAndroidBackup(ui, backupModel, ::refresh)
     val settingsModel = settingsViewModel()
     val permission =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->

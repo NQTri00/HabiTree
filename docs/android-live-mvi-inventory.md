@@ -72,7 +72,7 @@ The default manifest is `docs/bio-parity/preview-jobs.json`. The English and Vie
 | clear | Settings | `BackupViewModel` emits the first clear prompt. The footer dispatches `BackupAction.ClearNext`. |
 | clear-final | Settings | `BackupViewModel` emits the final prompt. Confirmation dispatches `BackupAction.Confirm(Clear)`; the host performs the Android storage operation. |
 | recover | Settings | `BackupViewModel` emits recovery confirmation and validates the pending operation before the host invokes the recovery file adapter. |
-| confirm-import | Settings | The host inspects the document and sends its summary to `BackupViewModel`. The ViewModel requests confirmation and dispatches restore to the host after the user chooses Replace. Document bytes stay in memory, and recreation requires choosing the document again. |
+| confirm-import | Settings | BackupViewModel inspects the selected document through BackupOperations, keeps its restore handle in memory, and requests confirmation. The same ViewModel can restore after a configuration change. Process death requires selecting the document again. |
 | license | Settings | BioForms.backupRouteContent opens the license content. Dismisses locally. |
 | focus-end | Tasks engagement | The Focus action dock dispatches RequestEnd. The live binding consumes ConfirmEnd and opens the modal. The modal receives busy state and an end callback from the same binding, which dispatches FocusAction.End. |
 
@@ -160,7 +160,7 @@ A bounded standalone launch of the cached ktlint 1.5.0 CLI reached its entry poi
 | achievements | AchievementsViewModel loads feature records. | Read-only screen and shell Back. |
 | timeline | JournalViewModel loads memories and owns drafts, notes, and related links. | Host converts timestamp and typed entity links for display and navigation. |
 | settings | SettingsViewModel observes the reminder repository revision and reloads saved settings. It owns the draft and permission actions. | Host handles language and OS permission integration. The Settings route no longer reads the shell reminder snapshot. |
-| data | BackupViewModel owns operation and confirmation state and receives typed outcomes. | The Android adapter owns document operations and the inspected backup payload. BackupViewModel loads database size and recovery-copy availability through BackupMetadataRepository when Data opens and after operations finish. The feature restores the pending picker request until Android returns a document or cancellation. |
+| data | BackupViewModel owns operation and confirmation state and receives typed outcomes. | BackupViewModel owns operation execution and keeps the inspected restore handle across configuration changes. The Android shell launches document pickers and displays results. The Android adapter implements the feature's file-operation and metadata contracts. The feature restores the pending picker request until Android returns a document or cancellation. |
 | encyclopedia | CatalogViewModel loads discovery and goal data and owns species navigation. | Static catalog assets. |
 | species | CatalogViewModel loads collection records and typed tree cards for the active species, and emits tree and Shop links. | Static species descriptions and artwork come from the catalog assets. |
 | more | Shell menu opens registered destinations. | Shell-only. |

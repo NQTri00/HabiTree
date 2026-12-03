@@ -20,6 +20,7 @@ import com.mamxanh.app.feature.settings.data.di.settingsDataModule
 import com.mamxanh.app.feature.settings.domain.model.TaskReminderSettings
 import com.mamxanh.app.feature.settings.domain.repository.BackupMetadata
 import com.mamxanh.app.feature.settings.domain.repository.BackupMetadataRepository
+import com.mamxanh.app.feature.settings.domain.repository.BackupOperations
 import com.mamxanh.app.feature.settings.domain.usecase.SaveReminderSettingsUseCase
 import com.mamxanh.app.feature.settings.presentation.di.settingsPresentationModule
 import com.mamxanh.app.feature.shop.data.di.shopDataModule
@@ -84,6 +85,7 @@ fun appModule(configProvider: HabiTreeConfigProvider = HabiTreeConfigProvider())
         single { GardenDatabase(androidContext()) } onClose { it?.close() }
         single<GameDatabase> { get<GardenDatabase>() }
         single { BackupService(androidContext(), get(), BuildConfig.VERSION_NAME) }
+        single<BackupOperations> { AndroidBackupOperations(get()) }
         single<BackupMetadataRepository> {
             val backupService = get<BackupService>()
             BackupMetadataRepository {
