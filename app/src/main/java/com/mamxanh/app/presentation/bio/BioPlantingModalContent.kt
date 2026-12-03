@@ -58,11 +58,11 @@ internal data class HomeTreeChoice(
     val palette: String,
 )
 
-internal fun BioWorld.homeTreeChoice(
+internal fun homeTreeChoice(
     id: String,
     name: String,
     species: String,
-) = HomeTreeChoice(id, name, species, data.o("palettes").o(species).s("name"))
+) = HomeTreeChoice(id, name, species, bioPaletteNameForSpecies(species))
 
 internal fun BioWorld.previewHomeTreeChoices() = trees.map { homeTreeChoice(it.s("id"), it.s("name"), it.s("species")) }
 
@@ -171,7 +171,7 @@ internal fun BioBoundTreePicker(
     val homeState = home?.state?.collectAsStateWithLifecycle()?.value
     val choices =
         homeState?.dashboard?.trees?.map {
-            world.homeTreeChoice(it.id.toString(), AppText.plantName(it.speciesId, it.name), it.speciesId)
+            homeTreeChoice(it.id.toString(), AppText.plantName(it.speciesId, it.name), it.speciesId)
         } ?: world.previewHomeTreeChoices()
     BioTreePickerBody(
         choices,

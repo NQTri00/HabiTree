@@ -35,40 +35,24 @@ import com.mamxanh.app.R as AppR
     treeId: String,
     content: @Composable () -> Unit,
 ) {
-    val species = world.treeSpecies(treeId) ?: "succulent"
-    val p = world.data.o("palettes").o(species)
-    val accent = color(p.s("accent", AppColors.HEX_CEE_3_C_4))
-    val soft = color(p.s("soft", AppColors.HEX_E_7_EFDF))
-    val bg = color(p.s("bg", AppColors.HEX_E_8_EDE_4))
-    val deep = color(p.s("deep", AppColors.HEX_3_E_5_C_3_C))
-    val muted = color(p.s("muted", AppColors.HEX_606_B_5_C))
-    val hsv = FloatArray(3)
-    android.graphics.Color.colorToHSV(deep.toArgb(), hsv)
-    val hue = p.i("hue", AppThemeEffects.FALLBACK_TREE_HUE).toFloat()
-    val line =
-        Color(
-            androidx.core.graphics.ColorUtils.HSLToColor(
-                floatArrayOf(hue, AppThemeEffects.OUTLINE_SATURATION, AppThemeEffects.OUTLINE_LIGHTNESS),
-            ),
-        )
-    val palette = BioPalette(accent, soft, bg, deep, muted, line, hue)
+    val palette = bioPaletteForSpecies(world.treeSpecies(treeId).orEmpty())
     val monoFont = rememberBioMonoFont()
     CompositionLocalProvider(LocalBioPalette provides palette, LocalBioMonoFont provides monoFont) {
         MaterialTheme(
             colorScheme =
                 lightColorScheme(
-                    primary = deep,
+                    primary = palette.deep,
                     onPrimary = AppColors.White,
-                    primaryContainer = accent,
+                    primaryContainer = palette.accent,
                     onPrimaryContainer = palette.ink,
-                    background = bg,
+                    background = palette.bg,
                     surface = palette.surface,
                     onSurface = palette.ink,
-                    outline = line,
+                    outline = palette.line,
                 ),
             typography = GardenTypography,
         ) {
-            val touchIndication = remember(deep) { BioTouchIndication(deep) }
+            val touchIndication = remember(palette.deep) { BioTouchIndication(palette.deep) }
             CompositionLocalProvider(LocalIndication provides touchIndication, content = content)
         }
     }

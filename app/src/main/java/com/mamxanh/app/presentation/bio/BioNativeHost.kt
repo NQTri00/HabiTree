@@ -47,7 +47,6 @@ import java.util.*
     val home = koinViewModel<HomeViewModel>()
     val homeState by home.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    val reference = remember { BioWorld.reference(context) }
     val permissionPrefs = remember { context.getSharedPreferences("engagement_permissions", Context.MODE_PRIVATE) }
     val service = remember { BackupService(context.applicationContext, storage, BuildConfig.VERSION_NAME) }
     val ui =
@@ -55,7 +54,7 @@ import java.util.*
             BioController()
         }
     var world by remember {
-        mutableStateOf(loadingNativeWorld(reference))
+        mutableStateOf(loadingNativeWorld())
     }
     val backupModel = backupViewModel()
     val backupState by backupModel.state.collectAsStateWithLifecycle()
@@ -73,7 +72,7 @@ import java.util.*
     suspend fun refresh() {
         val (snapshot, backup) =
             withContext(Dispatchers.IO) {
-                nativeWorld(storage, reference, garden) to
+                nativeWorld(storage, garden) to
                     BackupDisplay((service.sizeBytes() / 1024).coerceAtMost(Int.MAX_VALUE.toLong()).toInt(), service.hasSafety())
             }
         world = snapshot

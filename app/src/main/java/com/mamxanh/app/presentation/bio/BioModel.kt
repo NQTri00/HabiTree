@@ -45,13 +45,15 @@ internal fun bioTier(value: String) =
 internal fun json(vararg pairs: Pair<String, Any?>) = JSONObject().apply { pairs.forEach { (k, v) -> put(k, v) } }
 
 internal data class BioWorld(
-    val data: JSONObject,
+    val data: JSONObject = JSONObject(),
     val loading: Boolean = false,
     val native: Boolean = false,
     val liveTrees: List<BioShellTree> = emptyList(),
     val liveCoins: Int = 0,
     val liveOnboarded: Boolean = true,
+    val liveDate: String = "",
 ) {
+    val date get() = if (native) liveDate else data.s("date")
     val state get() = data.o("state")
     val catalog get() = data.o("catalog")
     val trees get() = state.a("trees").objects()
@@ -120,8 +122,6 @@ internal data class BioWorld(
             owned(data.a("achievements").objects(), "title", "criterion")
             owned(data.a("insights").objects(), "suggestion")
             owned(listOf(data.o("review")), "consistent", "improve")
-            val palettes = data.o("palettes")
-            palettes.keys().forEach { key -> owned(listOf(palettes.o(key)), "name") }
             owned(data.o("state").a("memories").objects(), "title")
             owned(data.o("state").a("trees").objects(), "name")
             return BioWorld(data)

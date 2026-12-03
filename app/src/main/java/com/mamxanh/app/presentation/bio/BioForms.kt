@@ -117,13 +117,13 @@ internal fun focusRouteContent(
     val focus = world.state.o("focus")
     return FocusRouteContent(
         state =
-            selection?.display(bioDisplayDate(world.data.s("date"))) ?: FocusDisplay(
+            selection?.display(bioDisplayDate(world.date)) ?: FocusDisplay(
                 title = focus.s("title", AppText.text(TextKey.CopyMotKhoangRiengMinh9ead0d)),
                 present = focus.s("id").isNotBlank(),
                 running = focus.s("state") == "RUNNING",
                 onBreak = focus.b("break"),
                 remaining = focus.i("remaining", 1500),
-                date = bioDisplayDate(world.data.s("date")),
+                date = bioDisplayDate(world.date),
                 minutes = focusMinutes(world, ui, argument),
                 task = focusTask(ui, argument),
                 eligibleTasks =

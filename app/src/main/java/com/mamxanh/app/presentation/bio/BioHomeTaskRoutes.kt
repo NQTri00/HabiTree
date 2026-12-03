@@ -139,8 +139,7 @@ internal fun homeRouteContent(
         state =
             HomeScreenState(
                 date =
-                    world.data
-                        .s("date")
+                    world.date
                         .split('-')
                         .takeLast(2)
                         .reversed()

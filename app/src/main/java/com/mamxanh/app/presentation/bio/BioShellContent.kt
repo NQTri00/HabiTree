@@ -53,7 +53,7 @@ internal fun statisticsRouteContent(
 }
 
 internal fun BioWorld.statisticsDayLabels(): List<String> =
-    bioDates(data.s("date"), 7).map { date ->
+    bioDates(date, 7).map { date ->
         val calendar =
             java.util.Calendar.getInstance().apply {
                 time = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).parse(date)!!

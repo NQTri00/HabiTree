@@ -51,7 +51,7 @@ private fun BioCalendar(
     val records = recordOverride ?: world.data.optJSONArray("days")
     val byDate = records?.objects()?.associateBy { it.s("date") }.orEmpty()
     val days =
-        bioDates(world.data.s("date"), count).mapIndexed { index, date ->
+        bioDates(world.date, count).mapIndexed { index, date ->
             val record = if (dayStates == null) byDate[date]?.s("state") else dayStates[date]
             val status =
                 when {
