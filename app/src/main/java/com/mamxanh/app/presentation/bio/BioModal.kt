@@ -57,7 +57,7 @@ import org.koin.androidx.compose.koinViewModel
     val plantStock = if (world.native) planting?.count(id) ?: 0 else world.count(id)
     val accessory =
         if (world.native && type == "accessory") {
-            bindLiveAccessory(ui, id, ui.accessoryTargetArgument, ui.homeTreeState.selectedId, world)
+            bindLiveAccessory(ui, id, ui.accessoryTargetArgument, ui.selectedHomeTreeId, world)
         } else {
             null
         }
@@ -88,7 +88,7 @@ import org.koin.androidx.compose.koinViewModel
         when {
             type != "accessory" -> null
             world.native -> accessory?.selected
-            else -> ui.preview.shopSelection.accessoryTarget(living.map { it.id }, ui.homeTreeState.selectedId)
+            else -> ui.preview.shopSelection.accessoryTarget(living.map { it.id }, ui.selectedHomeTreeId)
         }
     val target = living.firstOrNull { it.id == targetId }
     val quantity = if (world.native) shop?.quantity(id) ?: 1 else ui.preview.shopSelection.quantity

@@ -12,7 +12,6 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.*
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.mamxanh.app.core.components.design.*
 import com.mamxanh.app.feature.home.domain.model.HomeTaskSummary
@@ -43,18 +42,15 @@ import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
-internal fun liveHomeRouteContent(
+internal fun BindLiveHome(
     world: BioWorld,
     ui: BioController,
-    short: Boolean,
-    accessories: AccessorySnapshot?,
-): HomeRouteContent {
-    val viewModel = koinViewModel<HomeViewModel>()
+    viewModel: HomeViewModel,
+) {
     val tasks = koinViewModel<TaskListViewModel>(key = "home-task-work")
     val trees = koinViewModel<TreeViewModel>(key = "home-tree-care")
-    val state by viewModel.state.collectAsStateWithLifecycle()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(world, ui.homeTreeState.selectedId) {
+    LaunchedEffect(world) {
         if (!world.loading) viewModel.dispatch(HomeAction.Refresh)
     }
     LaunchedEffect(viewModel, tasks, trees, lifecycle, ui) {
@@ -70,30 +66,39 @@ internal fun liveHomeRouteContent(
                 }
             }
             viewModel.events.collect { event ->
-                if (ui.route != "home") return@collect
-                when (event) {
-                    is HomeEvent.Shortcut -> ui.openHomeShortcut(event.action)
-                    HomeEvent.ChooseTree -> ui.show("tree-picker")
-                    is HomeEvent.TreeSelected -> {
-                        ui.homeTreeState.selectedId = event.id
-                        if (ui.modal == "tree-picker") ui.modal = ""
-                    }
-                    HomeEvent.ClaimReward -> tasks.dispatch(TaskListAction.ClaimReward)
-                    is HomeEvent.OpenTree -> ui.go("tree", event.id.toString())
-                    is HomeEvent.OpenTask -> ui.go(if (event.startTimer) "focus" else "task", event.id)
-                    is HomeEvent.CompleteTask -> tasks.dispatch(TaskListAction.Complete(event.id, timer = false))
-                    is HomeEvent.DecorateTree -> ui.go("tree", event.id.toString(), treeTab = "decor")
-                    is HomeEvent.WaterTree -> trees.dispatch(TreeAction.Water(event.id))
-                    is HomeEvent.FertilizeTree -> ui.show("fertilizer-help", event.id.toString())
-                    is HomeEvent.Feedback -> ui.message = event.message
-                    HomeEvent.OpenTasks -> ui.go("tasks")
-                    HomeEvent.OpenGarden -> ui.go("garden")
-                    HomeEvent.OpenShop -> ui.go("shop")
+                if (event is HomeEvent.TreeSelected) {
+                    if (ui.modal == "tree-picker") ui.modal = ""
+                } else if (event is HomeEvent.Feedback && ui.modal == "tree-picker") {
+                    ui.modalMessage = event.message
+                } else if (ui.route == "home") {
+                    ui.handleHomeEvent(event, tasks, trees)
                 }
             }
         }
     }
-    return homeRouteContent(world, ui, short, state, viewModel::dispatch, accessories)
+}
+
+private fun BioController.handleHomeEvent(
+    event: HomeEvent,
+    tasks: TaskListViewModel,
+    trees: TreeViewModel,
+) {
+    when (event) {
+        is HomeEvent.Shortcut -> openHomeShortcut(event.action)
+        HomeEvent.ChooseTree -> show("tree-picker")
+        is HomeEvent.TreeSelected -> Unit
+        HomeEvent.ClaimReward -> tasks.dispatch(TaskListAction.ClaimReward)
+        is HomeEvent.OpenTree -> go("tree", event.id.toString())
+        is HomeEvent.OpenTask -> go(if (event.startTimer) "focus" else "task", event.id)
+        is HomeEvent.CompleteTask -> tasks.dispatch(TaskListAction.Complete(event.id, timer = false))
+        is HomeEvent.DecorateTree -> go("tree", event.id.toString(), treeTab = "decor")
+        is HomeEvent.WaterTree -> trees.dispatch(TreeAction.Water(event.id))
+        is HomeEvent.FertilizeTree -> show("fertilizer-help", event.id.toString())
+        is HomeEvent.Feedback -> message = event.message
+        HomeEvent.OpenTasks -> go("tasks")
+        HomeEvent.OpenGarden -> go("garden")
+        HomeEvent.OpenShop -> go("shop")
+    }
 }
 
 private fun BioController.openHomeShortcut(action: HomeScreenAction) {
@@ -115,7 +120,7 @@ internal fun homeRouteContent(
     dispatch: ((HomeAction) -> Unit)? = null,
     accessories: AccessorySnapshot? = null,
 ): HomeRouteContent {
-    val tree = if (liveState == null) world.tree(ui.homeTreeState.selectedId) else null
+    val tree = if (liveState == null) world.tree(ui.selectedHomeTreeId) else null
     val dashboardTrees = liveState?.dashboard?.trees.orEmpty()
     val selected = dashboardTrees.firstOrNull { it.id.toString() == liveState?.selectedTreeId }
     val next =

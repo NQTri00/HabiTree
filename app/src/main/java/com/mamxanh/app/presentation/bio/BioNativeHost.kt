@@ -23,7 +23,7 @@ import com.mamxanh.app.core.presentation.navigation.HabiTreeRouteRegistry
 import com.mamxanh.app.data.BackupService
 import com.mamxanh.app.data.TaskReminders
 import com.mamxanh.app.feature.garden.domain.usecase.GardenRepository
-import com.mamxanh.app.feature.home.domain.usecase.HomeTreeSelection
+import com.mamxanh.app.feature.home.presentation.ui.home.HomeViewModel
 import com.mamxanh.app.feature.settings.presentation.NotificationPermissionResult
 import com.mamxanh.app.feature.settings.presentation.ui.backup.BackupAction
 import com.mamxanh.app.feature.settings.presentation.ui.backup.BackupDisplay
@@ -32,6 +32,7 @@ import com.mamxanh.shared.data.sql.*
 import com.mamxanh.shared.model.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
+import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import java.util.*
 
@@ -43,7 +44,8 @@ import java.util.*
     onExternalHandled: () -> Unit = {},
 ) {
     val garden = koinInject<GardenRepository>()
-    val homeSelection = koinInject<HomeTreeSelection>()
+    val home = koinViewModel<HomeViewModel>()
+    val homeState by home.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val reference = remember { BioWorld.reference(context) }
     val permissionPrefs = remember { context.getSharedPreferences("engagement_permissions", Context.MODE_PRIVATE) }
@@ -58,9 +60,14 @@ import java.util.*
     val backupModel = backupViewModel()
     val backupState by backupModel.state.collectAsStateWithLifecycle()
     ui.backupWorking = { backupState.working }
-    val homeSpecies = world.treeSpecies(ui.homeTreeState.selectedId).orEmpty()
-    LaunchedEffect(homeSpecies, world.loading) {
-        if (!world.loading)withContext(Dispatchers.IO) { HabiTreeLauncherIcon.update(context.applicationContext, homeSpecies) }
+    ui.nativeHomeSelection = { homeState.selectedTreeId }
+    val homeSpecies = world.treeSpecies(ui.selectedHomeTreeId).orEmpty()
+    LaunchedEffect(homeSpecies, world.loading, homeState.isLoading) {
+        if (!world.loading &&
+            !homeState.isLoading
+        ) {
+            withContext(Dispatchers.IO) { HabiTreeLauncherIcon.update(context.applicationContext, homeSpecies) }
+        }
     }
 
     suspend fun refresh() {
@@ -69,10 +76,8 @@ import java.util.*
                 nativeWorld(storage, reference, garden) to
                     BackupDisplay((service.sizeBytes() / 1024).coerceAtMost(Int.MAX_VALUE.toLong()).toInt(), service.hasSafety())
             }
-        if (world.loading) ui.homeTreeState.selectedId = homeSelection.savedId()
         world = snapshot
         backupModel.dispatch(BackupAction.MetadataLoaded(backup))
-        ui.homeTreeState.reconcile(homeSelection, world.treeIds)
     }
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(storage, lifecycleOwner) {
@@ -173,5 +178,7 @@ import java.util.*
         Modifier.fillMaxSize().safeDrawingPadding().imePadding(),
         koinInject<HabiTreeRouteRegistry>(),
         refreshWorld = ::refresh,
+        home = home,
+        homeState = homeState,
     )
 }

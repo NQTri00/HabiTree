@@ -48,7 +48,7 @@ internal fun inventoryRouteContent(
         item = { index, modifier ->
             val target =
                 ui.preview.shopSelection.targetTree
-                    .ifBlank { ui.homeTreeState.selectedId }
+                    .ifBlank { ui.selectedHomeTreeId }
             BioProduct(world, ui, items[index], modifier, inventory = true, target = target)
         },
     )
@@ -61,7 +61,7 @@ internal fun inventoryRouteContent(
 ): InventoryRouteContent {
     val state = live.state
     val items = liveProducts(state.tab).filter { state.contains(it.id) }
-    val target = ui.accessoryTargetArgument.ifBlank { ui.homeTreeState.selectedId }
+    val target = ui.accessoryTargetArgument.ifBlank { ui.selectedHomeTreeId }
     return InventoryRouteContent(
         tab = state.tab,
         itemCount = items.size,
@@ -89,7 +89,7 @@ internal fun shopRouteContent(
     val items = catalogProducts(world, tab)
     val target =
         ui.preview.shopSelection.targetTree
-            .ifBlank { ui.homeTreeState.selectedId }
+            .ifBlank { ui.selectedHomeTreeId }
     return ShopRouteContent(
         tab = tab,
         shoppingTree = world.tree(argument)?.let { ShopTreeContext(it.s("id"), it.s("name"), it.s("species")) },
@@ -110,7 +110,7 @@ internal fun shopRouteContent(
 ): ShopRouteContent {
     val state = live.state
     val items = liveProducts(state.tab)
-    val target = argument.ifBlank { ui.accessoryTargetArgument }.ifBlank { ui.homeTreeState.selectedId }
+    val target = argument.ifBlank { ui.accessoryTargetArgument }.ifBlank { ui.selectedHomeTreeId }
     val selected = accessoryCatalog?.trees?.firstOrNull { it.id == argument }
     return ShopRouteContent(
         tab = state.tab,

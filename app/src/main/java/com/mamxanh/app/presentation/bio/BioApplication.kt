@@ -22,6 +22,8 @@ import com.mamxanh.app.feature.garden.presentation.navigation.LocalGardenRouteCo
 import com.mamxanh.app.feature.home.presentation.navigation.LocalHomeRouteContent
 import com.mamxanh.app.feature.home.presentation.navigation.LocalOnboardingRouteContent
 import com.mamxanh.app.feature.home.presentation.ui.home.HomeAction
+import com.mamxanh.app.feature.home.presentation.ui.home.HomeState
+import com.mamxanh.app.feature.home.presentation.ui.home.HomeViewModel
 import com.mamxanh.app.feature.inventory.presentation.navigation.LocalInventoryRouteContent
 import com.mamxanh.app.feature.settings.presentation.navigation.LocalBackupRouteContent
 import com.mamxanh.app.feature.settings.presentation.navigation.LocalSettingsRouteContent
@@ -50,10 +52,12 @@ import com.mamxanh.shared.localization.TextKey
     modifier: Modifier = Modifier,
     routes: HabiTreeRouteRegistry = previewRouteRegistry,
     refreshWorld: suspend () -> Unit = {},
+    home: HomeViewModel? = null,
+    homeState: HomeState? = null,
 ) {
     ui.world = world
     val livePlanting = if (world.native) bindLivePlanting(world, ui) else null
-    val treeHomeSelection = if (world.native && ui.route == "tree") bindTreeHomeSelection(world, ui) else null
+    if (home != null) BindLiveHome(world, ui, home)
     val accessoryCatalog =
         if (world.native && ui.route in setOf("home", "shop", "inventory", "tree")) {
             bindLiveAccessoryCatalog(world, ui.modal)
@@ -74,7 +78,7 @@ import com.mamxanh.shared.localization.TextKey
             ui.message = ""
         }
     }
-    BioTheme(world, ui.homeTreeState.selectedId) {
+    BioTheme(world, ui.selectedHomeTreeId) {
         BoxWithConstraints(modifier.fillMaxSize().background(bp.bg)) {
             val gutter =
                 if (maxWidth < AppDimensions.Dp359) {
@@ -193,15 +197,10 @@ import com.mamxanh.shared.localization.TextKey
                     }
                 },
                 LocalHomeRouteContent provides {
-                    if (world.native) {
-                        liveHomeRouteContent(
-                            world,
-                            ui,
-                            shortScreen,
-                            accessoryCatalog,
-                        )
-                    } else {
+                    if (home == null || homeState == null) {
                         homeRouteContent(world, ui, shortScreen)
+                    } else {
+                        homeRouteContent(world, ui, shortScreen, homeState, home::dispatch, accessoryCatalog)
                     }
                 },
                 LocalOnboardingRouteContent provides {
@@ -219,7 +218,7 @@ import com.mamxanh.shared.localization.TextKey
                 LocalTreeRouteContent provides { argument ->
                     if (world.native) {
                         liveTreeRouteContent(world, ui, argument, compactScreen, accessoryCatalog) { id ->
-                            treeHomeSelection?.dispatch(HomeAction.SelectTree(id))
+                            home?.dispatch(HomeAction.SelectTree(id))
                         }
                     } else {
                         treeRouteContent(world, ui, argument, compactScreen)
@@ -274,7 +273,7 @@ import com.mamxanh.shared.localization.TextKey
                 }
                 if (ui.modal.isNotBlank()) {
                     CompositionLocalProvider(LocalBioButtonSize provides AppTypography.SIZE_13) {
-                        BioModal(world, ui, livePlanting, liveShop, treeHomeSelection, activeFocus = liveFocus)
+                        BioModal(world, ui, livePlanting, liveShop, home, activeFocus = liveFocus)
                     }
                 }
             }

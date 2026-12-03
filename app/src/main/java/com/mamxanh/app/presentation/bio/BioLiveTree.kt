@@ -7,9 +7,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
-import com.mamxanh.app.feature.home.presentation.ui.home.HomeAction
-import com.mamxanh.app.feature.home.presentation.ui.home.HomeEvent
-import com.mamxanh.app.feature.home.presentation.ui.home.HomeViewModel
 import com.mamxanh.app.feature.tree.domain.repository.AccessorySnapshot
 import com.mamxanh.app.feature.tree.presentation.navigation.TreeRouteContent
 import com.mamxanh.app.feature.tree.presentation.ui.detail.TreeAction
@@ -17,32 +14,6 @@ import com.mamxanh.app.feature.tree.presentation.ui.detail.TreeEvent
 import com.mamxanh.app.feature.tree.presentation.ui.detail.TreeState
 import com.mamxanh.app.feature.tree.presentation.ui.detail.TreeViewModel
 import org.koin.androidx.compose.koinViewModel
-
-@Composable
-internal fun bindTreeHomeSelection(
-    world: BioWorld,
-    ui: BioController,
-): HomeViewModel {
-    val model = koinViewModel<HomeViewModel>(key = "tree-picker-home")
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val pickerOpen = ui.modal == "tree-picker"
-    LaunchedEffect(model, world, pickerOpen) {
-        if (pickerOpen && !world.loading) model.dispatch(HomeAction.Refresh)
-    }
-    LaunchedEffect(model, lifecycle, ui) {
-        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            model.events.collect { event ->
-                if (event is HomeEvent.TreeSelected) {
-                    ui.homeTreeState.selectedId = event.id
-                    if (ui.route == "tree" && ui.modal == "tree-picker") ui.modal = ""
-                } else if (event is HomeEvent.Feedback && ui.route == "tree" && ui.modal == "tree-picker") {
-                    ui.modalMessage = event.message
-                }
-            }
-        }
-    }
-    return model
-}
 
 @Composable
 internal fun liveTreeRouteContent(

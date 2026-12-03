@@ -23,6 +23,8 @@ import org.json.JSONObject
     var modal by mutableStateOf(initialModal)
     var modalId by mutableStateOf("")
     val homeTreeState = HomeTreeState()
+    var nativeHomeSelection: (() -> String)? = null
+    val selectedHomeTreeId: String get() = nativeHomeSelection?.invoke() ?: homeTreeState.selectedId
     val preview by lazy(LazyThreadSafetyMode.NONE) { BioPreviewState() }
     var pendingTreeTab by mutableStateOf<String?>(null)
     var pendingShopTab by mutableStateOf<String?>(null)
@@ -52,9 +54,9 @@ import org.json.JSONObject
         target: String,
     ) {
         if (world?.native == true) {
-            accessoryTargetArgument = target.ifBlank { accessoryTargetArgument.ifBlank { homeTreeState.selectedId } }
+            accessoryTargetArgument = target.ifBlank { accessoryTargetArgument.ifBlank { selectedHomeTreeId } }
         } else {
-            preview.shopSelection.targetTree = target.ifBlank { preview.shopSelection.targetTree.ifBlank { homeTreeState.selectedId } }
+            preview.shopSelection.targetTree = target.ifBlank { preview.shopSelection.targetTree.ifBlank { selectedHomeTreeId } }
         }
         show("accessory", sku)
     }
@@ -146,7 +148,7 @@ import org.json.JSONObject
     }
 
     fun openAccessoryShop(tree: String = "") {
-        openTreeShop("accessories", tree.ifBlank { homeTreeState.selectedId })
+        openTreeShop("accessories", tree.ifBlank { selectedHomeTreeId })
     }
 
     fun openCareShop(tree: String) {

@@ -35,7 +35,7 @@ internal fun BioHero(
             dead = tree.s("state") == "dead",
             watered = tree.b("watered"),
             busy = ui.busy,
-            selectedOnHome = ui.homeTreeState.selectedId == treeId,
+            selectedOnHome = ui.selectedHomeTreeId == treeId,
             canBrowseTrees = world.trees.size > 1,
             accessoryIcon = tree.s("decor").takeIf { it.isNotBlank() && world.owned(it) > 0 }?.let(::accessoryIcon),
         ),

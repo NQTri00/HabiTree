@@ -106,7 +106,7 @@ internal fun liveTreeContent(
                         dead = tree.growth == "dead",
                         watered = tree.watered,
                         busy = ui.busy || live.state.isLoading,
-                        selectedOnHome = ui.homeTreeState.selectedId == id,
+                        selectedOnHome = ui.selectedHomeTreeId == id,
                         canBrowseTrees = tree.treeIds.size > 1,
                         accessoryIcon = tree.decoration.takeIf { tree.accessoryOwned }?.let(::accessoryIcon),
                     ),

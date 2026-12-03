@@ -20,7 +20,6 @@ import com.mamxanh.app.feature.home.presentation.ui.home.HomeViewModel
 import com.mamxanh.core.ui.R
 import com.mamxanh.shared.localization.AppText
 import com.mamxanh.shared.model.catalog
-import org.koin.androidx.compose.koinViewModel
 
 @Composable
 internal fun BioTreePickerBody(
@@ -167,14 +166,8 @@ internal fun BioPlantBody(
 internal fun BioBoundTreePicker(
     world: BioWorld,
     ui: BioController,
-    treeHomeSelection: HomeViewModel?,
+    home: HomeViewModel?,
 ) {
-    val home =
-        when {
-            !world.native -> null
-            ui.route == "home" -> koinViewModel<HomeViewModel>()
-            else -> treeHomeSelection
-        }
     val homeState = home?.state?.collectAsStateWithLifecycle()?.value
     val choices =
         homeState?.dashboard?.trees?.map {
@@ -182,7 +175,7 @@ internal fun BioBoundTreePicker(
         } ?: world.previewHomeTreeChoices()
     BioTreePickerBody(
         choices,
-        ui.homeTreeState.selectedId,
+        ui.selectedHomeTreeId,
         loading = homeState?.isLoading == true,
         onPlant = { ui.show("seed-picker") },
     ) { id ->
