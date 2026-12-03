@@ -20,7 +20,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.mamxanh.app.core.presentation.navigation.HabiTreeRouteRegistry
 import com.mamxanh.app.data.TaskReminders
-import com.mamxanh.app.feature.garden.domain.usecase.GardenRepository
 import com.mamxanh.app.feature.home.presentation.ui.home.HomeAction
 import com.mamxanh.app.feature.home.presentation.ui.home.HomeViewModel
 import com.mamxanh.app.feature.settings.presentation.NotificationPermissionResult
@@ -41,7 +40,6 @@ import java.util.*
     externalTask: Long = 0,
     onExternalHandled: () -> Unit = {},
 ) {
-    val garden = koinInject<GardenRepository>()
     val home = koinViewModel<HomeViewModel>()
     val homeState by home.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -70,7 +68,7 @@ import java.util.*
     }
 
     suspend fun refresh() {
-        world = withContext(Dispatchers.IO) { nativeWorld(storage, garden) }
+        world = withContext(Dispatchers.IO) { nativeWorld(storage) }
         home.dispatch(HomeAction.Refresh)
     }
     val lifecycleOwner = LocalLifecycleOwner.current

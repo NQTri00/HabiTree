@@ -11,6 +11,8 @@ interface GameDatabase {
 
     fun restore(backup: com.mamxanh.shared.data.sql.GameBackup)
 
+    fun gameStatus(): GameStatus
+
     fun livingGarden(): LivingGardenSnapshot
 
     fun designGarden(action: LivingGardenAction): ActionResult

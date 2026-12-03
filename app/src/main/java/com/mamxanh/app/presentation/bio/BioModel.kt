@@ -51,6 +51,7 @@ internal data class BioWorld(
     val liveCoins: Int = 0,
     val liveOnboarded: Boolean = true,
     val liveDate: String = "",
+    val storageRevision: Long = 0,
 ) {
     val date get() = if (native) liveDate else data.s("date")
     val state get() = data.o("state")

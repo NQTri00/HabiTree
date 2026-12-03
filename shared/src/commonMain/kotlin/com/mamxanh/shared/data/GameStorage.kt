@@ -20,6 +20,8 @@ class GameStorage(
 
     fun restore(backup: com.mamxanh.shared.data.sql.GameBackup) = database.restore(backup).also { changed() }
 
+    fun gameStatus() = database.gameStatus()
+
     fun livingGarden() = database.livingGarden()
 
     fun designGarden(action: com.mamxanh.shared.model.LivingGardenAction) = database.designGarden(action).also { changed() }

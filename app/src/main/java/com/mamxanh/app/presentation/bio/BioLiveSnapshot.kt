@@ -1,28 +1,18 @@
 package com.mamxanh.app.presentation.bio
 
-import com.mamxanh.app.feature.garden.domain.usecase.GardenRepository
 import com.mamxanh.shared.data.GameStorage
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import com.mamxanh.shared.time.currentDateKey
 
-private fun currentDate(): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+internal fun loadingNativeWorld(): BioWorld = BioWorld(loading = true, native = true, liveDate = currentDateKey())
 
-internal fun loadingNativeWorld(): BioWorld = BioWorld(loading = true, native = true, liveDate = currentDate())
-
-internal fun nativeWorld(
-    storage: GameStorage,
-    garden: GardenRepository,
-): BioWorld {
-    val g = garden.loadGarden()
-    val e = storage.engagementSnapshot()
+internal fun nativeWorld(storage: GameStorage): BioWorld {
+    val revision = storage.changes.value
+    val status = storage.gameStatus()
     return BioWorld(
-        liveDate = currentDate(),
+        liveDate = currentDateKey(),
         native = true,
-        liveCoins = g.coins,
-        liveOnboarded = e.onboarded,
+        liveCoins = status.coins,
+        liveOnboarded = status.onboarded,
+        storageRevision = revision,
     )
 }
-
-
-/** Native database/OS adapter. The presentation used here is also the preview target. */

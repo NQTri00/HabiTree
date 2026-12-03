@@ -87,6 +87,19 @@ class PhaseFiveBackupTest {
         )
     }
 
+    @Test fun shellStatusTracksOnboardingPurchasesAndRestore() {
+        val original = snapshot()
+        assertEquals(GameStatus(coins = 5000, onboarded = false), game.gameStatus())
+
+        assertTrue(game.engage(EngagementAction.Onboard("succulent", "", emptyList(), "status-onboard", skip = true)).success)
+        assertTrue(game.purchase("fertilizer", 1, "status-purchase").success)
+        assertEquals(GameStatus(coins = game.garden().coins, onboarded = true), game.gameStatus())
+        assertTrue(game.gameStatus().coins < 5000)
+
+        game.restore(original)
+        assertEquals(GameStatus(coins = 5000, onboarded = false), game.gameStatus())
+    }
+
     @Test fun everyPersistentTableIsRegistered() {
         assertEquals(34, snapshot().tables.size)
     }
