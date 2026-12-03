@@ -11,6 +11,9 @@ internal object BioShellTokens {
     val NarrowGutter = AppDimensions.Dp16
     val StandardGutter = AppDimensions.Dp20
     val WideGutter = AppDimensions.Dp22
+    val FocusSideBySideWidth = AppDimensions.Dp600
+    val CompactFocusTopInset = AppDimensions.Dp12
+    val CompactFocusSectionGap = AppDimensions.Dp8
     val CompactTopInset = AppDimensions.Dp14
     val NarrowTopInset = AppDimensions.Dp16
     val StandardTopInset = AppDimensions.Dp20

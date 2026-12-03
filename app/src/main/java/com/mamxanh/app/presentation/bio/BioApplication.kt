@@ -89,14 +89,19 @@ import com.mamxanh.shared.localization.TextKey
                 }
             val compactScreen = maxHeight < BioShellTokens.CompactHeight
             val shortScreen = maxHeight < BioShellTokens.ShortHeight
+            val inlineLandscapeFocus =
+                compactScreen && maxWidth >= BioShellTokens.FocusSideBySideWidth && ui.route == "focus" &&
+                    !(liveFocus?.hasSession ?: world.state.o("focus").s("id").isNotBlank())
             val topInset =
                 when {
+                    inlineLandscapeFocus -> BioShellTokens.CompactFocusTopInset
                     compactScreen -> BioShellTokens.CompactTopInset
                     maxWidth < BioShellTokens.NarrowWidth -> BioShellTokens.NarrowTopInset
                     else -> BioShellTokens.StandardTopInset
                 }
-            val actionDockVisible = compactScreen && ui.route in listOf("task-new", "templates", "focus")
-            val navigationVisible = ui.route !in listOf("onboard", "data") && !actionDockVisible
+            val compactActions = compactScreen && ui.route in listOf("task-new", "templates", "focus")
+            val actionDockVisible = compactActions && !inlineLandscapeFocus
+            val navigationVisible = ui.route !in listOf("onboard", "data") && !compactActions
             CompositionLocalProvider(
                 LocalBioExpanded provides (!world.native && ui.preview.expanded),
                 LocalStatisticsRouteContent provides {
@@ -173,7 +178,7 @@ import com.mamxanh.shared.localization.TextKey
                         world,
                         ui,
                         argument,
-                        if (compactScreen) {
+                        if (actionDockVisible) {
                             null
                         } else {
                             { if (liveFocus == null) BioFocusActions(world, ui) else liveFocus.Actions(world) }
@@ -238,7 +243,10 @@ import com.mamxanh.shared.localization.TextKey
                         }
                     BioHeader(title, world.coins, primary, { ui.back() }, { ui.go("more") }, showWallet = ui.route != "onboard")
                     if (ui.busy)LinearProgressIndicator(Modifier.fillMaxWidth(), color = bp.deep, trackColor = bp.soft)
-                    BioRouteDisplay(world, ui, routes, holders, gutter, topInset, Modifier.weight(1f).fillMaxWidth())
+                    BioRouteDisplay(
+                        world, ui, routes, holders, gutter, topInset, Modifier.weight(1f).fillMaxWidth(),
+                        focusSetupGap = if (inlineLandscapeFocus) BioShellTokens.CompactFocusSectionGap else null,
+                    )
                     if (actionDockVisible) {
                         BioActionDock {
                             when (ui.route) {

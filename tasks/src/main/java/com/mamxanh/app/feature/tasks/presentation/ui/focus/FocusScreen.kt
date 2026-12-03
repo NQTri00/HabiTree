@@ -20,13 +20,14 @@ private object FocusLayout {
     val TimerDiameter = AppDimensions.Dp240
     val SideBySideMinimumWidth = AppDimensions.Dp600
     val TimerToSetupGap = AppDimensions.Dp20
-    val SetupFieldGap = AppDimensions.Dp10
+    val SetupFieldGap = AppDimensions.Dp8
+    val InlineActionsBottomGap = AppDimensions.Dp6
     val PortraitSetupGap = AppDimensions.Dp15
     val PresetToDurationGap = AppDimensions.Dp12
     val RingStroke = AppDimensions.Dp8
-    const val TIMER_WEIGHT = 1f
+    const val TIMER_WEIGHT = 0.855f
     const val SETUP_WEIGHT = 2f
-    const val PRESETS_WEIGHT = 1.6f
+    const val PRESETS_WEIGHT = 1.27f
     const val CUSTOM_DURATION_WEIGHT = 1f
 }
 
@@ -41,6 +42,7 @@ fun ColumnScope.FocusScreen(
     val minutes = state.minutes
     val configuration = LocalConfiguration.current
     val landscape = configuration.screenHeightDp < AppThemeEffects.COMPACT_HEIGHT
+    val wideSetup = !present && landscape && configuration.screenWidthDp >= FocusLayout.SideBySideMinimumWidth.value
     val portraitSetup = !present && !landscape
     val ringSize =
         when {
@@ -66,7 +68,7 @@ fun ColumnScope.FocusScreen(
             align = TextAlign.Center,
         )
     } else if (landscape) {
-        Bt(stringResource(R.string.copy_tap_trung_964002), size = AppTypography.SIZE_22, bold = true)
+        Bt(stringResource(R.string.copy_tap_trung_964002), size = if (wideSetup) AppTypography.SIZE_27 else AppTypography.SIZE_22, bold = true)
     } else {
         BioIntro(
             stringResource(R.string.copy_tap_trung_964002),
@@ -77,7 +79,7 @@ fun ColumnScope.FocusScreen(
     }
     val planned = minutes.toIntOrNull()?.takeIf { state.task != "0" || it in FreeFocusMinutes }
     val remaining = if (present) state.remaining else planned?.coerceIn(0, 240)?.times(60) ?: state.remaining
-    if (!present && landscape && configuration.screenWidthDp >= FocusLayout.SideBySideMinimumWidth.value) {
+    if (wideSetup) {
         Row(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(FocusLayout.TimerToSetupGap),
@@ -108,6 +110,7 @@ fun ColumnScope.FocusScreen(
         }
     }
     if (!portraitSetup) actions?.invoke()
+    if (wideSetup && actions != null) Spacer(Modifier.height(FocusLayout.InlineActionsBottomGap))
     if (present) {
         BioDetails(stringResource(R.string.copy_phien_dang_luu_d6c8c9)) {
             Bt(
@@ -185,8 +188,13 @@ private fun FocusSetupFields(
                 horizontalArrangement = Arrangement.spacedBy(FocusLayout.PresetToDurationGap),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(Modifier.weight(FocusLayout.PRESETS_WEIGHT)) { BioChips(presets, "", onMinutes) }
-                FocusDurationField(minutes, onMinutes, Modifier.weight(FocusLayout.CUSTOM_DURATION_WEIGHT))
+                Box(Modifier.weight(FocusLayout.PRESETS_WEIGHT)) { BioChips(presets, minutes, onMinutes) }
+                FocusDurationField(
+                    minutes,
+                    onMinutes,
+                    Modifier.weight(FocusLayout.CUSTOM_DURATION_WEIGHT),
+                    compactLabel = true,
+                )
             }
         } else {
             BioChips(presets, "", onMinutes)
@@ -218,10 +226,11 @@ private fun FocusDurationField(
     minutes: String,
     onMinutes: (String) -> Unit,
     modifier: Modifier = Modifier,
+    compactLabel: Boolean = false,
 ) {
     val invalid = (minutes.toIntOrNull() ?: 0) !in FreeFocusMinutes
     BioField(
-        stringResource(R.string.copy_phut_tap_trung_5_120_ca7d24),
+        stringResource(if (compactLabel) R.string.copy_phut_tap_trung_459fbd else R.string.copy_phut_tap_trung_5_120_ca7d24),
         minutes,
         onMinutes,
         modifier,

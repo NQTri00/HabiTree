@@ -25,6 +25,7 @@ internal fun BioRouteDisplay(
     gutter: Dp,
     topInset: Dp,
     modifier: Modifier = Modifier,
+    focusSetupGap: Dp? = null,
 ) {
     NavDisplay(
         backStack = ui.backStack.map(routes::keyFor),
@@ -58,7 +59,14 @@ internal fun BioRouteDisplay(
                                         top = topInset,
                                         bottom = BioShellTokens.ContentBottomInset,
                                     ),
-                                verticalArrangement = Arrangement.spacedBy(BioShellTokens.ContentSectionGap),
+                                verticalArrangement =
+                                    Arrangement.spacedBy(
+                                        if (destination.routeId == "focus") {
+                                            focusSetupGap ?: BioShellTokens.ContentSectionGap
+                                        } else {
+                                            BioShellTokens.ContentSectionGap
+                                        },
+                                    ),
                             ) {
                                 if (world.loading) {
                                     LinearProgressIndicator(

@@ -63,6 +63,7 @@ internal class LiveFocus(
     private val dispatch: (FocusAction) -> Unit,
 ) {
     val busy: Boolean get() = state.busy
+    val hasSession: Boolean get() = state.display(engagement, "").present
 
     fun end() = dispatch(FocusAction.End)
 
