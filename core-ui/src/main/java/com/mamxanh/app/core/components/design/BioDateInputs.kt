@@ -31,6 +31,7 @@ import java.util.Locale
     modifier: Modifier,
     onClick: () -> Unit,
 ) {
+    val visibleValue = shown.ifBlank { placeholder }
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp7)) {
         if (label.isNotBlank())Bt(label, size = AppTypography.SIZE_12)
         Row(
@@ -47,13 +48,13 @@ import java.util.Locale
                     RoundedCornerShape(AppDimensions.Dp12),
                 ).clickable(role = Role.Button, onClick = onClick)
                 .semantics(mergeDescendants = true) {
-                    contentDescription =
-                        label
+                    if (label.isNotBlank()) contentDescription = label
+                    stateDescription = visibleValue
                 }.padding(AppDimensions.Dp12),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Bt(
-                shown.ifBlank { placeholder },
+                visibleValue,
                 Modifier.weight(1f),
                 size = AppTypography.SIZE_14,
                 tint = if (shown.isBlank())bp.muted else bp.ink,

@@ -4,6 +4,7 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.graphics.*
@@ -210,18 +211,23 @@ internal fun templatesRouteContent(
     )
 }
 
+@Composable
 internal fun settingsRouteContent(
     world: BioWorld,
     ui: BioController,
 ): SettingsRouteContent {
     val settings = world.settings
     val options = ui.preview.settingsRequests.reminderOptions { settings.b(it) }
+    var start by rememberSaveable { mutableStateOf(settings.s("quietStart", "22:00")) }
+    var end by rememberSaveable { mutableStateOf(settings.s("quietEnd", "07:00")) }
     return SettingsRouteContent(
-        state = SettingsDisplay(options, settings.s("quietStart", "22:00"), settings.s("quietEnd", "07:00")),
+        state = SettingsDisplay(options, start, end),
         onLanguage = { Unit },
         onToggle = ui.preview.settingsRequests::setReminder,
-        onSave = { start, end ->
-            Unit
+        onSave = { _, _ -> },
+        editQuietHours = { updatedStart, updatedEnd ->
+            start = updatedStart
+            end = updatedEnd
         },
         onLink = { link ->
             when (link) {

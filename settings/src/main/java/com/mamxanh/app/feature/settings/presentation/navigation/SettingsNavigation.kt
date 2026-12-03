@@ -29,7 +29,7 @@ class SettingsRouteContent(
     val onToggle: (String, Boolean) -> Unit,
     val onSave: (String, String) -> Unit,
     val onLink: (SettingsLink) -> Unit,
-    val editQuietHours: ((String, String) -> Unit)? = null,
+    val editQuietHours: (String, String) -> Unit,
     val busy: Boolean = false,
 )
 

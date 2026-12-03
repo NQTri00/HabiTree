@@ -18,17 +18,15 @@ fun SettingsScreen(
     onToggle: (String, Boolean) -> Unit,
     onSave: (String, String) -> Unit,
     onLink: (SettingsLink) -> Unit,
-    editQuietHours: ((String, String) -> Unit)? = null,
+    editQuietHours: (String, String) -> Unit,
     busy: Boolean = false,
 ) {
     val languageTitle = stringResource(R.string.app_language_title)
     val languageDescription = stringResource(R.string.app_language_description)
     val vietnamese = stringResource(R.string.app_language_vi)
     val english = stringResource(R.string.app_language_en)
-    var previewStart by rememberSaveable { mutableStateOf(state.quietStart) }
-    var previewEnd by rememberSaveable { mutableStateOf(state.quietEnd) }
-    val start = if (editQuietHours == null) previewStart else state.quietStart
-    val end = if (editQuietHours == null) previewEnd else state.quietEnd
+    val start = state.quietStart
+    val end = state.quietEnd
     Bt(
         stringResource(R.string.copy_theo_nhip_cua_ban_8e2e15),
         size = AppTypography.SIZE_27,
@@ -63,16 +61,10 @@ fun SettingsScreen(
     BioDetails(stringResource(R.string.copy_gio_yen_lang_112f45)) {
         Row(horizontalArrangement = Arrangement.spacedBy(AppDimensions.Dp12)) {
             BioTimeField(stringResource(R.string.copy_bat_dau_b3cacc), start, {
-                if (editQuietHours == null) previewStart = it else editQuietHours(it, end)
+                editQuietHours(it, end)
             }, Modifier.weight(1f))
             ;BioTimeField(stringResource(R.string.copy_ket_thuc_351849), end, {
-                if (editQuietHours ==
-                    null
-                ) {
-                    previewEnd = it
-                } else {
-                    editQuietHours(start, it)
-                }
+                editQuietHours(start, it)
             }, Modifier.weight(1f))
         }
     }
@@ -92,17 +84,23 @@ fun SettingsScreen(
 @Preview(showBackground = true, widthDp = 375)
 @Composable
 private fun SettingsScreenPreview() {
+    var start by rememberSaveable { mutableStateOf("22:00") }
+    var end by rememberSaveable { mutableStateOf("07:00") }
     Column(verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp18)) {
         SettingsScreen(
             SettingsDisplay(
                 mapOf("paused" to false, "treeReminders" to true, "breakPrompts" to false, "reducedMotion" to false),
-                "22:00",
-                "07:00",
+                start,
+                end,
             ),
             {},
             { _, _ -> },
             { _, _ -> },
             {},
+            editQuietHours = { updatedStart, updatedEnd ->
+                start = updatedStart
+                end = updatedEnd
+            },
         )
     }
 }

@@ -442,8 +442,13 @@ class NavigationRestorationTest {
                         option = it.getString(CopyR.string.copy_goi_y_nghi_sau_25_phut_6e7319)
                     }
                     awaitLabel(settingsHeading)
-                    instrumentation.waitForIdleSync()
                     clickLabel(option, scrollForward = true)
+                    clickLabel(AppText.text(TextKey.CopyGioYenLang112f45), scrollForward = true)
+                    val start = awaitLabel(AppText.text(TextKey.CopyBatDauB3cacc), clickable = true, scrollForward = true)
+                    assertEquals(
+                        String.format(Locale.US, "%02d:%02d", previous.quietStart / 60, previous.quietStart % 60),
+                        start.stateDescription?.toString(),
+                    )
                     val save = AppText.text(TextKey.CopyLuuTuyChon3847ca)
                     revealLabel(save)
                     clickLabel(save)
