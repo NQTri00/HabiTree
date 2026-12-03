@@ -72,6 +72,7 @@ import com.mamxanh.core.ui.R
             if (showWallet) {
                 Row(
                     Modifier
+                        .heightIn(min = AppDimensions.Dp36)
                         .background(
                             AppColors.SwatchFFFFFDF5,
                             RoundedCornerShape(AppDimensions.Dp30),
@@ -87,7 +88,7 @@ import com.mamxanh.core.ui.R
                     Bt(coins.toString(), size = AppTypography.SIZE_12, mono = true)
                 }
             }
-            if (primary)BioIconButton("more", onMore)
+            if (primary) BioIconButton("more", onMore, tint = bp.muted)
         }
         Box(
             Modifier
