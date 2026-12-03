@@ -12,6 +12,28 @@ import com.mamxanh.app.core.components.design.*
 import com.mamxanh.app.feature.garden.presentation.ui.livinggarden.Encyclopedia
 import com.mamxanh.core.ui.R
 
+private object GardenTokens {
+    val CareActionGap = AppDimensions.Dp10
+    val PlotNumberInset = AppDimensions.Dp6
+    val EmptyPlotNumberGap = AppDimensions.Dp6
+    val EmptyPlotArtworkHeight = AppDimensions.Dp110
+    val PlotArtworkHeight = AppDimensions.Dp105
+    val PlotOutlineRadius = AppDimensions.Dp14
+    val PlotOutlineWidth = AppDimensions.Dp1
+    val PlotOutlineDash = AppDimensions.Dp3
+    val PlotOutlineGap = AppDimensions.Dp3
+    val PlotNameTopGap = AppDimensions.Dp25
+    val PlotProgressTopGap = AppDimensions.Dp6
+    val PlotWaterStatusTopGap = AppDimensions.Dp16
+    const val EMPTY_PLOT_ALPHA = AppOpacity.VALUE_5
+    const val PLOT_CARD_PADDING = AppSpacing.VALUE_12
+    const val PLOT_ARTWORK_RADIUS = AppRadii.VALUE_14
+    const val EMPTY_PLOT_ICON_SIZE = AppIcons.SIZE_28
+    const val PLOT_NAME_SIZE = AppTypography.SIZE_13
+    const val PLOT_NUMBER_SIZE = AppTypography.SIZE_10
+    const val PLOT_METADATA_SIZE = AppTypography.SIZE_10
+}
+
 @Composable
 fun BioGardenScreen(
     state: GardenDisplayState,
@@ -29,7 +51,7 @@ fun BioGardenScreen(
             BioIconButton("bag", { onAction(GardenAction.Inventory) })
         },
     )
-    Row(horizontalArrangement = Arrangement.spacedBy(AppDimensions.Dp10)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(GardenTokens.CareActionGap)) {
         BioButton(stringResource(R.string.copy_tuoi_tat_ca_3d814a), {
             onAction(GardenAction.WaterAll)
         }, Modifier.weight(1f), "water", enabled = state.canWater)
@@ -55,36 +77,36 @@ fun BioGardenScreen(
         val emptyPlot = t == null && !locked
         BioCard(
             modifier,
-            tint = if (emptyPlot) AppColors.White.copy(alpha = AppOpacity.VALUE_5) else bp.surface,
-            padding = AppSpacing.VALUE_12,
+            tint = if (emptyPlot) AppColors.White.copy(alpha = GardenTokens.EMPTY_PLOT_ALPHA) else bp.surface,
+            padding = GardenTokens.PLOT_CARD_PADDING,
             onClick = { onAction(GardenAction.Plot(entry)) },
         ) {
             if (emptyPlot) {
                 Bt(
                     String.format("%02d", plot),
-                    Modifier.padding(start = AppDimensions.Dp6),
-                    size = AppTypography.SIZE_10,
+                    Modifier.padding(start = GardenTokens.PlotNumberInset),
+                    size = GardenTokens.PLOT_NUMBER_SIZE,
                     tint = bp.muted,
                     mono = true,
                 )
-                Spacer(Modifier.height(AppDimensions.Dp6))
+                Spacer(Modifier.height(GardenTokens.EmptyPlotNumberGap))
             }
             Box(
                 Modifier
                     .fillMaxWidth()
                     .height(
-                        if (emptyPlot)AppDimensions.Dp110 else AppDimensions.Dp105,
-                    ).background(if (locked)AppColors.Transparent else bp.soft, bioShape(AppRadii.VALUE_14)),
+                        if (emptyPlot) GardenTokens.EmptyPlotArtworkHeight else GardenTokens.PlotArtworkHeight,
+                    ).background(if (locked)AppColors.Transparent else bp.soft, bioShape(GardenTokens.PLOT_ARTWORK_RADIUS)),
                 contentAlignment = Alignment.Center,
             ) {
-                if (t != null)BioPlant(t.species, Modifier.fillMaxSize(), t.dead)else Bi("plus", size = AppIcons.SIZE_28)
+                if (t != null)BioPlant(t.species, Modifier.fillMaxSize(), t.dead)else Bi("plus", size = GardenTokens.EMPTY_PLOT_ICON_SIZE)
                 if (t !=
                     null
                 ) {
                     Bt(
                         String.format("%02d", plot),
-                        Modifier.align(Alignment.TopStart).padding(AppDimensions.Dp6),
-                        size = AppTypography.SIZE_10,
+                        Modifier.align(Alignment.TopStart).padding(GardenTokens.PlotNumberInset),
+                        size = GardenTokens.PLOT_NUMBER_SIZE,
                         tint = bp.muted,
                         mono = true,
                     )
@@ -97,32 +119,32 @@ fun BioGardenScreen(
                             plotLine,
                             cornerRadius =
                                 androidx.compose.ui.geometry
-                                    .CornerRadius(AppDimensions.Dp14.toPx()),
+                                    .CornerRadius(GardenTokens.PlotOutlineRadius.toPx()),
                             style =
                                 androidx.compose.ui.graphics.drawscope.Stroke(
-                                    AppDimensions.Dp1.toPx(),
+                                    GardenTokens.PlotOutlineWidth.toPx(),
                                     pathEffect =
                                         PathEffect.dashPathEffect(
-                                            floatArrayOf(AppDimensions.Dp3.toPx(), AppDimensions.Dp3.toPx()),
+                                            floatArrayOf(GardenTokens.PlotOutlineDash.toPx(), GardenTokens.PlotOutlineGap.toPx()),
                                         ),
                                 ),
                         )
                     }
                 }
             }
-            Spacer(Modifier.height(AppDimensions.Dp25))
+            Spacer(Modifier.height(GardenTokens.PlotNameTopGap))
             Bt(
                 t?.name ?: if (locked)stringResource(R.string.copy_them_o_trong_9979ac) else stringResource(R.string.copy_gieo_cay_31adde),
-                size = AppTypography.SIZE_13,
+                size = GardenTokens.PLOT_NAME_SIZE,
                 semi = true,
             )
             if (t !=
                 null
             ) {
-                Spacer(Modifier.height(AppDimensions.Dp6))
+                Spacer(Modifier.height(GardenTokens.PlotProgressTopGap))
                 BioProgress(t.progress / 100f)
-                Bt("${t.progress}% · ${t.stageLabel}", size = AppTypography.SIZE_10, tint = bp.muted)
-                Spacer(Modifier.height(AppDimensions.Dp16))
+                Bt("${t.progress}% · ${t.stageLabel}", size = GardenTokens.PLOT_METADATA_SIZE, tint = bp.muted)
+                Spacer(Modifier.height(GardenTokens.PlotWaterStatusTopGap))
                 Bt(
                     if (t.dead) {
                         stringResource(R.string.copy_kho_heo_bf546a)
@@ -131,7 +153,7 @@ fun BioGardenScreen(
                     } else {
                         stringResource(R.string.copy_can_tuoi_a0957f)
                     },
-                    size = AppTypography.SIZE_10,
+                    size = GardenTokens.PLOT_METADATA_SIZE,
                     tint = bp.muted,
                 )
             } else {
@@ -144,7 +166,7 @@ fun BioGardenScreen(
                     } else {
                         stringResource(R.string.copy_mot_khoi_dau_moi_280995)
                     },
-                    size = AppTypography.SIZE_10,
+                    size = GardenTokens.PLOT_METADATA_SIZE,
                     tint = bp.muted,
                 )
             }
