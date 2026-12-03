@@ -20,6 +20,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import com.mamxanh.app.core.components.design.*
 import com.mamxanh.core.ui.R
@@ -103,6 +105,7 @@ fun TreeHero(
         Spacer(Modifier.height(AppDimensions.Dp2))
         val artHeight =
             when {
+                home && landscape && !narrow -> AppDimensions.Dp104
                 landscape -> AppDimensions.Dp100
                 home && short -> AppDimensions.HomeShortHeroArtworkHeight
                 home -> AppDimensions.HomeHeroArtworkHeight
@@ -113,9 +116,9 @@ fun TreeHero(
         Box(
             Modifier.fillMaxWidth().height(artHeight).then(
                 if (home) {
-                    Modifier.clickable {
-                        onAction(TreeHeroAction.OpenTree)
-                    }
+                    Modifier
+                        .semantics { contentDescription = state.name }
+                        .clickable { onAction(TreeHeroAction.OpenTree) }
                 } else {
                     Modifier
                 },

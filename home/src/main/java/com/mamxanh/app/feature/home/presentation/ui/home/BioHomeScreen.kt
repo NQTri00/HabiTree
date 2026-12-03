@@ -114,14 +114,7 @@ private fun HomeGreeting(
             }
             Bt(
                 stringResource(R.string.copy_ngay_moi_mam_moi_236a07),
-                size =
-                    if (narrow ||
-                        landscape
-                    ) {
-                        AppTypography.SIZE_22
-                    } else {
-                        AppTypography.HOME_GREETING_SIZE
-                    },
+                size = if (narrow) AppTypography.SIZE_22 else AppTypography.HOME_GREETING_SIZE,
                 line =
                     if (narrow ||
                         landscape
@@ -145,7 +138,10 @@ private fun HomeGreeting(
                     AppDimensions.Dp1,
                     bp.line,
                     RoundedCornerShape(AppDimensions.Dp8),
-                ).padding(horizontal = AppDimensions.Dp10, vertical = AppDimensions.Dp9),
+                ).padding(
+                    horizontal = AppDimensions.Dp10,
+                    vertical = if (landscape && !narrow) AppDimensions.Dp10 else AppDimensions.Dp9,
+                ),
         ) {
             Bt(date, size = AppTypography.SIZE_11, tint = bp.muted, mono = true, line = AppTypography.LINE_HEIGHT_14_3)
         }
