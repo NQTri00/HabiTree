@@ -18,7 +18,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
-import com.mamxanh.app.BuildConfig
 import com.mamxanh.app.core.presentation.navigation.HabiTreeRouteRegistry
 import com.mamxanh.app.data.BackupService
 import com.mamxanh.app.data.TaskReminders
@@ -26,7 +25,6 @@ import com.mamxanh.app.feature.garden.domain.usecase.GardenRepository
 import com.mamxanh.app.feature.home.presentation.ui.home.HomeViewModel
 import com.mamxanh.app.feature.settings.presentation.NotificationPermissionResult
 import com.mamxanh.app.feature.settings.presentation.ui.backup.BackupAction
-import com.mamxanh.app.feature.settings.presentation.ui.backup.BackupDisplay
 import com.mamxanh.shared.data.GameStorage
 import com.mamxanh.shared.data.sql.*
 import com.mamxanh.shared.model.*
@@ -48,7 +46,7 @@ import java.util.*
     val homeState by home.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val permissionPrefs = remember { context.getSharedPreferences("engagement_permissions", Context.MODE_PRIVATE) }
-    val service = remember { BackupService(context.applicationContext, storage, BuildConfig.VERSION_NAME) }
+    val service = koinInject<BackupService>()
     val ui =
         rememberSaveable(saver = BioController.Saver) {
             BioController()
@@ -59,6 +57,9 @@ import java.util.*
     val backupModel = backupViewModel()
     val backupState by backupModel.state.collectAsStateWithLifecycle()
     ui.backupWorking = { backupState.working }
+    LaunchedEffect(ui.route, backupModel) {
+        if (ui.route == "data") backupModel.dispatch(BackupAction.RefreshMetadata)
+    }
     ui.nativeHomeSelection = { homeState.selectedTreeId }
     val homeSpecies = world.treeSpecies(ui.selectedHomeTreeId).orEmpty()
     LaunchedEffect(homeSpecies, world.loading, homeState.isLoading) {
@@ -70,13 +71,7 @@ import java.util.*
     }
 
     suspend fun refresh() {
-        val (snapshot, backup) =
-            withContext(Dispatchers.IO) {
-                nativeWorld(storage, garden) to
-                    BackupDisplay((service.sizeBytes() / 1024).coerceAtMost(Int.MAX_VALUE.toLong()).toInt(), service.hasSafety())
-            }
-        world = snapshot
-        backupModel.dispatch(BackupAction.MetadataLoaded(backup))
+        world = withContext(Dispatchers.IO) { nativeWorld(storage, garden) }
     }
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(storage, lifecycleOwner) {

@@ -4,9 +4,7 @@ import com.mamxanh.app.core.presentation.UiAction
 import com.mamxanh.app.feature.settings.presentation.BackupImportSummary
 
 sealed interface BackupAction : UiAction {
-    data class MetadataLoaded(
-        val display: BackupDisplay,
-    ) : BackupAction
+    data object RefreshMetadata : BackupAction
 
     data class Screen(
         val action: BackupScreenAction,

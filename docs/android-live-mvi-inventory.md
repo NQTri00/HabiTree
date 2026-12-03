@@ -160,7 +160,7 @@ A bounded standalone launch of the cached ktlint 1.5.0 CLI reached its entry poi
 | achievements | AchievementsViewModel loads feature records. | Read-only screen and shell Back. |
 | timeline | JournalViewModel loads memories and owns drafts, notes, and related links. | Host converts timestamp and typed entity links for display and navigation. |
 | settings | SettingsViewModel observes the reminder repository revision and reloads saved settings. It owns the draft and permission actions. | Host handles language and OS permission integration. The Settings route no longer reads the shell reminder snapshot. |
-| data | BackupViewModel owns operation and confirmation state and receives typed outcomes. | Host owns Android file operations and the inspected backup payload, and returns typed metadata to the feature. The feature restores the pending picker request until Android returns a document or cancellation. |
+| data | BackupViewModel owns operation and confirmation state and receives typed outcomes. | The Android adapter owns document operations and the inspected backup payload. BackupViewModel loads database size and recovery-copy availability through BackupMetadataRepository when Data opens and after operations finish. The feature restores the pending picker request until Android returns a document or cancellation. |
 | encyclopedia | CatalogViewModel loads discovery and goal data and owns species navigation. | Static catalog assets. |
 | species | CatalogViewModel loads collection records and typed tree cards for the active species, and emits tree and Shop links. | Static species descriptions and artwork come from the catalog assets. |
 | more | Shell menu opens registered destinations. | Shell-only. |

@@ -3,19 +3,24 @@
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.mamxanh.app.core.presentation.BaseViewModel
+import com.mamxanh.app.feature.settings.domain.repository.BackupMetadataRepository
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 class BackupViewModel(
     private val savedState: SavedStateHandle,
+    private val metadata: BackupMetadataRepository,
 ) : BaseViewModel<BackupState, BackupEvent, BackupAction>(
         pickerOperations
             .firstOrNull { it.name == savedState.get<String>(PICKER_KEY) }
             ?.let { BackupState(pending = it, awaitingDocument = true) }
             ?: BackupState(),
     ) {
+    private var metadataRefresh: Job? = null
+
     override fun handleAction(action: BackupAction) {
         when (action) {
-            is BackupAction.MetadataLoaded -> mutableState.value = state.value.copy(display = action.display)
+            BackupAction.RefreshMetadata -> refreshMetadata()
             is BackupAction.Screen -> onScreen(action.action)
             BackupAction.ClearNext -> if (state.value.pending == null) send(BackupEvent.ConfirmFinalClear)
             is BackupAction.Confirm -> start(action.operation)
@@ -42,8 +47,18 @@ class BackupViewModel(
                     } else {
                         state.value.copy(pending = null, importSummary = null)
                     }
+                refreshMetadata()
                 send(BackupEvent.Completed(action.operation, action.success, action.message))
             }
+        }
+    }
+
+    private fun refreshMetadata() {
+        metadataRefresh?.cancel()
+        metadataRefresh = viewModelScope.launch {
+            val current = metadata.read()
+            val kilobytes = (current.sizeBytes / 1024).coerceIn(0, Int.MAX_VALUE.toLong()).toInt()
+            mutableState.value = state.value.copy(display = BackupDisplay(kilobytes, current.hasRecoveryCopy))
         }
     }
 

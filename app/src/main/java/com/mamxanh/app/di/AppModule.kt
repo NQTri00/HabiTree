@@ -1,6 +1,8 @@
 package com.mamxanh.app.di
 
+import com.mamxanh.app.BuildConfig
 import com.mamxanh.app.core.config.HabiTreeConfigProvider
+import com.mamxanh.app.data.BackupService
 import com.mamxanh.app.core.domain.RepositoryResult
 import com.mamxanh.app.core.presentation.navigation.HabiTreeFeatureDestination
 import com.mamxanh.app.core.presentation.navigation.HabiTreeRouteRegistry
@@ -16,6 +18,8 @@ import com.mamxanh.app.feature.inventory.data.di.inventoryDataModule
 import com.mamxanh.app.feature.inventory.presentation.di.inventoryPresentationModule
 import com.mamxanh.app.feature.settings.data.di.settingsDataModule
 import com.mamxanh.app.feature.settings.domain.model.TaskReminderSettings
+import com.mamxanh.app.feature.settings.domain.repository.BackupMetadata
+import com.mamxanh.app.feature.settings.domain.repository.BackupMetadataRepository
 import com.mamxanh.app.feature.settings.domain.usecase.SaveReminderSettingsUseCase
 import com.mamxanh.app.feature.settings.presentation.di.settingsPresentationModule
 import com.mamxanh.app.feature.shop.data.di.shopDataModule
@@ -32,6 +36,8 @@ import com.mamxanh.app.feature.tree.presentation.di.treePresentationModule
 import com.mamxanh.shared.data.GameDatabase
 import com.mamxanh.shared.di.sharedModule
 import com.mamxanh.shared.network.NetworkConfig
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 import org.koin.dsl.onClose
@@ -77,4 +83,13 @@ fun appModule(configProvider: HabiTreeConfigProvider = HabiTreeConfigProvider())
         )
         single { GardenDatabase(androidContext()) } onClose { it?.close() }
         single<GameDatabase> { get<GardenDatabase>() }
+        single { BackupService(androidContext(), get(), BuildConfig.VERSION_NAME) }
+        single<BackupMetadataRepository> {
+            val backupService = get<BackupService>()
+            BackupMetadataRepository {
+                withContext(Dispatchers.IO) {
+                    BackupMetadata(backupService.sizeBytes(), backupService.hasSafety())
+                }
+            }
+        }
     }
