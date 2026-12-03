@@ -175,6 +175,8 @@ The completed build and test entries below describe historical checkpoints. The 
 
   The published `273ef46` checkpoint includes the verified signed debug APK, the 1,680-file source hierarchy across 46 owners, and all 522 Compose preview images. The archive records the same-renderer comparison for the 99 images that differ from the archived baseline. All 17 app unit tests, 34 Android app tests, and 128 SQLite tests passed. The release tag resolves to the verified source revision, and GitHub asset digests match all three local uploads. [Checkpoint release](https://github.com/NQTri00/HabiTree/releases/tag/android-migration-local-273ef46)
 
+  The published `6d4d3f4` checkpoint includes the signed APK, all 522 byte-matched Compose PNGs and the exact 1,681-file hierarchy across 46 owners. One clean Android 15 verification package passed every one of the 36 app cases in separate instrumentation processes. The SQLite suite passed all 128 cases together. The archive contains all case logs and the local runner. The release tag and all three asset digests were verified. [Checkpoint release](https://github.com/NQTri00/HabiTree/releases/tag/android-migration-local-6d4d3f4)
+
 ## Domain, data, and delivery boundaries
 
 - [x] **M01 · Canonical domain ownership.** Replace Android feature-domain aliases to `shared` with canonical platform-independent contracts and models. Update repositories, bindings, and callers, preserving stored names and IDs. Verify one definition per type and no Android dependencies in domain.
