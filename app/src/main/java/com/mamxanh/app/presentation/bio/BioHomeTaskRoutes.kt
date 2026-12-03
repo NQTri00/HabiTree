@@ -108,124 +108,119 @@ private fun BioController.openHomeShortcut(action: HomeScreenAction) {
     }
 }
 
-internal fun homeRouteContent(
+internal fun previewHomeRouteContent(
     world: BioWorld,
     ui: BioController,
     short: Boolean,
-    liveState: HomeState? = null,
-    dispatch: ((HomeAction) -> Unit)? = null,
-    accessories: AccessorySnapshot? = null,
 ): HomeRouteContent {
-    val tree = if (liveState == null) world.tree(ui.selectedHomeTreeId) else null
-    val dashboardTrees = liveState?.dashboard?.trees.orEmpty()
-    val selected = dashboardTrees.firstOrNull { it.id.toString() == liveState?.selectedTreeId }
+    val tree = world.tree(ui.selectedHomeTreeId)
     val next =
-        if (liveState != null) {
-            null
-        } else {
-            world.tasks.firstOrNull {
-                !it.b("done") &&
-                    !it.b("finished") &&
-                    it.s("lifecycle", "ACTIVE") == "ACTIVE" &&
-                    it.b("scheduledToday", true)
-            }
+        world.tasks.firstOrNull {
+            !it.b("done") && !it.b("finished") && it.s("lifecycle", "ACTIVE") == "ACTIVE" && it.b("scheduledToday", true)
         }
     val phase = world.data.o("phase")
     return HomeRouteContent(
         state =
             HomeScreenState(
-                date =
-                    world.date
-                        .split('-')
-                        .takeLast(2)
-                        .reversed()
-                        .joinToString("-"),
-                completed = liveState?.dashboard?.completedTasks ?: phase.i("completed"),
-                required = liveState?.dashboard?.totalTasks ?: phase.i("required"),
-                earned = liveState?.dashboard?.earnedToday ?: world.state.i("earned"),
-                streak = liveState?.dashboard?.streak ?: phase.i("streak"),
+                date = homeDate(world.date),
+                completed = phase.i("completed"),
+                required = phase.i("required"),
+                earned = world.state.i("earned"),
+                streak = phase.i("streak"),
             ),
-        onAction = { action ->
-            if (dispatch == null) ui.openHomeShortcut(action) else dispatch(HomeAction.Shortcut(action))
-        },
-        tree =
-            when {
-                selected != null && dispatch != null -> {
-                    {
-                        val id = selected.id.toString()
-                        val care = selected.status
-                        val stageLabel =
-                            when {
-                                !care.alive -> TextKey.CopyDaKhoHeoA9c1b9
-                                care.mature -> TextKey.CopyTruongThanh8c14d7
-                                else -> TextKey.CopyDangLon40daab
-                            }
-                        val caption =
-                            when {
-                                !care.alive -> TextKey.CopyMamXanhDaDungLai6dabc6
-                                care.mature -> TextKey.CopyDaTruongThanh54f165
-                                else -> TextKey.CopyDangLonCungBan6913c2
-                            }
-                        val decoration = accessories?.trees?.firstOrNull { it.id == id }?.decoration
-                        TreeHero(
-                            TreeHeroState(
-                                species = selected.speciesId,
-                                name = AppText.plantName(selected.speciesId, selected.name),
-                                stageLabel = AppText.text(stageLabel),
-                                growthCaption = AppText.text(caption),
-                                stage = care.stageIndex + 1,
-                                stages = lifecycleProfiles.firstOrNull { it.id == selected.speciesId }?.stageCount ?: 6,
-                                progress = care.percentage,
-                                home = true,
-                                compact = short,
-                                dead = !care.alive,
-                                watered = care.waterActive,
-                                busy = ui.busy,
-                                selectedOnHome = true,
-                                canBrowseTrees = dashboardTrees.size > 1,
-                                accessoryIcon = decoration?.takeIf { accessories?.owns(it) == true }?.let(::accessoryIcon),
-                            ),
-                        ) { action ->
-                            when (action) {
-                                TreeHeroAction.ChooseTree -> dispatch(HomeAction.ChooseTree)
-                                TreeHeroAction.OpenTree -> dispatch(HomeAction.OpenTree(selected.id))
-                                TreeHeroAction.Water -> dispatch(HomeAction.WaterTree(selected.id))
-                                TreeHeroAction.Decorate -> dispatch(HomeAction.DecorateTree(id))
-                                TreeHeroAction.PinTree, TreeHeroAction.PreviousTree, TreeHeroAction.NextTree -> Unit
-                            }
-                        }
-                    }
-                }
-                tree != null -> {
-                    { BioHero(world, ui, tree, true, short) }
-                }
-                else -> null
-            },
-        nextTask =
-            when {
-                dispatch == null -> next?.let { task -> { BioTaskRow(task, ui) } }
-                else ->
-                    liveState?.dashboard?.nextTasks?.firstOrNull()?.let { task ->
-                        {
-                            val item = task.toTaskListItem()
-                            TaskListRow(item, ui.busy, { dispatch(HomeAction.OpenTask(item.id)) }, {
-                                dispatch(
-                                    if (item.timer) HomeAction.OpenTask(item.id, startTimer = true) else HomeAction.CompleteTask(item.id),
-                                )
-                            })
-                        }
-                    }
-            },
-        reward =
-            if (liveState == null) {
-                if (phase.b("canClaim") && !world.state.b("claimed")) ({ BioReward(world, ui) }) else null
-            } else if (liveState.dashboard.canClaimReward && dispatch != null) {
-                { HomeReward(false, true) { dispatch(HomeAction.ClaimReward) } }
-            } else {
-                null
-            },
+        onAction = ui::openHomeShortcut,
+        tree = tree?.let { { BioHero(world, ui, it, true, short) } },
+        nextTask = next?.let { { BioTaskRow(it, ui) } },
+        reward = if (phase.b("canClaim") && !world.state.b("claimed")) ({ BioReward(world, ui) }) else null,
     )
 }
+
+internal fun liveHomeRouteContent(
+    date: String,
+    short: Boolean,
+    busy: Boolean,
+    state: HomeState,
+    dispatch: (HomeAction) -> Unit,
+    accessories: AccessorySnapshot?,
+): HomeRouteContent {
+    val dashboard = state.dashboard
+    val selected = dashboard.trees.firstOrNull { it.id.toString() == state.selectedTreeId }
+    return HomeRouteContent(
+        state =
+            HomeScreenState(
+                date = homeDate(date),
+                completed = dashboard.completedTasks,
+                required = dashboard.totalTasks,
+                earned = dashboard.earnedToday,
+                streak = dashboard.streak,
+            ),
+        onAction = { dispatch(HomeAction.Shortcut(it)) },
+        tree =
+            selected?.let {
+                {
+                    val id = selected.id.toString()
+                    val care = selected.status
+                    val stageLabel =
+                        when {
+                            !care.alive -> TextKey.CopyDaKhoHeoA9c1b9
+                            care.mature -> TextKey.CopyTruongThanh8c14d7
+                            else -> TextKey.CopyDangLon40daab
+                        }
+                    val caption =
+                        when {
+                            !care.alive -> TextKey.CopyMamXanhDaDungLai6dabc6
+                            care.mature -> TextKey.CopyDaTruongThanh54f165
+                            else -> TextKey.CopyDangLonCungBan6913c2
+                        }
+                    val decoration = accessories?.trees?.firstOrNull { it.id == id }?.decoration
+                    TreeHero(
+                        TreeHeroState(
+                            species = selected.speciesId,
+                            name = AppText.plantName(selected.speciesId, selected.name),
+                            stageLabel = AppText.text(stageLabel),
+                            growthCaption = AppText.text(caption),
+                            stage = care.stageIndex + 1,
+                            stages = lifecycleProfiles.firstOrNull { it.id == selected.speciesId }?.stageCount ?: 6,
+                            progress = care.percentage,
+                            home = true,
+                            compact = short,
+                            dead = !care.alive,
+                            watered = care.waterActive,
+                            busy = busy,
+                            selectedOnHome = true,
+                            canBrowseTrees = dashboard.trees.size > 1,
+                            accessoryIcon = decoration?.takeIf { accessories?.owns(it) == true }?.let(::accessoryIcon),
+                        ),
+                    ) { action ->
+                        when (action) {
+                            TreeHeroAction.ChooseTree -> dispatch(HomeAction.ChooseTree)
+                            TreeHeroAction.OpenTree -> dispatch(HomeAction.OpenTree(selected.id))
+                            TreeHeroAction.Water -> dispatch(HomeAction.WaterTree(selected.id))
+                            TreeHeroAction.Decorate -> dispatch(HomeAction.DecorateTree(id))
+                            TreeHeroAction.PinTree, TreeHeroAction.PreviousTree, TreeHeroAction.NextTree -> Unit
+                        }
+                    }
+                }
+            },
+        nextTask =
+            dashboard.nextTasks.firstOrNull()?.let { task ->
+                {
+                    val item = task.toTaskListItem()
+                    TaskListRow(item, busy, { dispatch(HomeAction.OpenTask(item.id)) }, {
+                        dispatch(if (item.timer) HomeAction.OpenTask(item.id, startTimer = true) else HomeAction.CompleteTask(item.id))
+                    })
+                }
+            },
+        reward = if (dashboard.canClaimReward) ({ HomeReward(false, true) { dispatch(HomeAction.ClaimReward) } }) else null,
+    )
+}
+
+private fun homeDate(date: String): String =
+    date
+        .split('-')
+        .takeLast(2)
+        .reversed()
+        .joinToString("-")
 
 private fun HomeTaskSummary.toTaskListItem(): TaskListItem =
     TaskListItem(

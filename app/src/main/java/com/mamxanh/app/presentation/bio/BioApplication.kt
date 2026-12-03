@@ -207,9 +207,9 @@ import com.mamxanh.shared.localization.TextKey
                 },
                 LocalHomeRouteContent provides {
                     if (home == null || homeState == null) {
-                        homeRouteContent(world, ui, shortScreen)
+                        previewHomeRouteContent(world, ui, shortScreen)
                     } else {
-                        homeRouteContent(world, ui, shortScreen, homeState, home::dispatch, accessoryCatalog)
+                        liveHomeRouteContent(world.date, shortScreen, ui.busy, homeState, home::dispatch, accessoryCatalog)
                     }
                 },
                 LocalOnboardingRouteContent provides {
