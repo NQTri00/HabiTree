@@ -59,11 +59,17 @@ private object GardenHelperPool {
     }
 }
 
+interface NewGardenInitializer {
+    fun initializeNewGarden(connection: GameSqlConnection)
+}
+
 private class GardenSqliteHelper(
-    context: Context,
+    private val context: Context,
 ) : SQLiteOpenHelper(context, "mam_xanh.db", null, GameSchema.VERSION) {
     override fun onCreate(db: SQLiteDatabase) {
-        GameSchema.create(AndroidGameSqlConnection { db })
+        val connection = AndroidGameSqlConnection { db }
+        GameSchema.create(connection)
+        (context as? NewGardenInitializer)?.initializeNewGarden(connection)
     }
 
     override fun onUpgrade(

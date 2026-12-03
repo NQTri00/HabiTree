@@ -46,6 +46,12 @@ android {
         getByName("release") {
             signingConfig = signingConfigs.findByName("production")
         }
+        create("fullAccess") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".fullaccess"
+            versionNameSuffix = "-full-access"
+            matchingFallbacks += listOf("debug")
+        }
         create("verification") {
             initWith(getByName("debug"))
             // A distinct package allows fresh-data checks without resetting an existing garden.

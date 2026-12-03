@@ -6,7 +6,7 @@ import com.mamxanh.app.di.appModule
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
 
-class MamXanhApplication : Application() {
+open class MamXanhApplication : Application() {
     override fun attachBaseContext(base: android.content.Context) {
         super.attachBaseContext(
             com.mamxanh.app.core.components.localization.AppLanguageController

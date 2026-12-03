@@ -8,6 +8,10 @@ Revision `77deaa4` aligns dialog header spacing and corners with the approved we
 
 The current route and popup ownership is recorded in the [live MVI inventory](android-live-mvi-inventory.md). The [migration checklist](android-migration-plan.md) tracks the remaining work on feature ownership, visual parity, independent publication and production verification.
 
+## Full Access APK
+
+The `:app:assembleFullAccess` task builds the separate `com.mamxanh.app.fullaccess` package. A new local garden starts with 1,000,000 coins and one mature tree of each catalog species. The regular APK and its saved garden use their existing package and database. Publish both artifacts together so the download names identify the editions.
+
 ## Shop domain checkpoint
 
 At `f47e3e2`, Android Shop owns a JVM domain contract and maps existing purchase transactions at the data boundary. Inventory owns its data binding. Focus owns its persisted session commands. A clean app export also resolved the independently built `core-domain` and `core-utils` artifacts from their pinned local Maven coordinates and passed its app unit tests.
