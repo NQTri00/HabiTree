@@ -20,6 +20,7 @@ object AppTypography {
     const val LINE_HEIGHT_30_8 = 30.8f
     const val LINE_HEIGHT_35_1 = 35.1f
     const val LINE_HEIGHT_37_7 = 37.7f
+    const val DISCLOSURE_MARKER_SIZE = 20
     const val HOME_GREETING_SIZE = 25
     const val HOME_GREETING_COMPACT_LINE_HEIGHT = 28.6f
     const val HOME_GREETING_LINE_HEIGHT = 32.5f

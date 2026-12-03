@@ -243,7 +243,11 @@ import com.mamxanh.core.ui.R
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Bt(title, Modifier.weight(1f), size = AppTypography.SIZE_13, semi = true)
-            Bi(if (open) "minus" else "plus", size = AppIcons.SIZE_14, tint = bp.ink)
+            Bt(
+                if (open) "\u2212" else "+",
+                Modifier.clearAndSetSemantics {},
+                size = AppTypography.DISCLOSURE_MARKER_SIZE,
+            )
         }
         if (open) {
             Column(
