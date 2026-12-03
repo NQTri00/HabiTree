@@ -44,8 +44,8 @@ import com.mamxanh.core.ui.R
                     } else {
                         AppDimensions.Dp20
                     },
-                top = AppDimensions.Dp10,
-                bottom = AppDimensions.Dp8,
+                top = if (primary) AppDimensions.Dp14 else AppDimensions.Dp10,
+                bottom = if (primary) AppDimensions.Dp6 else AppDimensions.Dp8,
             ),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(AppDimensions.Dp4),
@@ -56,7 +56,7 @@ import com.mamxanh.core.ui.R
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(AppDimensions.Dp7),
                 ) {
-                    Bi("brand")
+                    Bi("leaf")
                     Bt(
                         stringResource(R.string.app_name),
                         size = AppTypography.SIZE_18,
