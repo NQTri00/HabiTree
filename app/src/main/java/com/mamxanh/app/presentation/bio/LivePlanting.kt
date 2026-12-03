@@ -64,11 +64,17 @@ internal class LivePlanting(
 
     fun count(seed: String): Int = state.stock[seed] ?: 0
 
-    fun setName(name: String) = dispatch(PlantingAction.SetName(name))
+    fun setName(
+        seed: String,
+        name: String,
+    ) = dispatch(PlantingAction.SetName(seed, name))
 
-    fun selectPlot(plot: String) {
-        plot.toIntOrNull()?.let { dispatch(PlantingAction.SelectPlot(it)) }
+    fun selectPlot(
+        seed: String,
+        plot: String,
+    ) {
+        plot.toIntOrNull()?.let { dispatch(PlantingAction.SelectPlot(seed, it)) }
     }
 
-    fun plant() = dispatch(PlantingAction.Plant)
+    fun plant(seed: String) = dispatch(PlantingAction.Plant(seed))
 }

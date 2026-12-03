@@ -55,10 +55,14 @@ class PlantingViewModel(
                     }
             }
             is PlantingAction.SelectPlot -> {
-                if (action.plotId in current.eligible) update(current.copy(plotId = action.plotId))
+                if (action.seed == current.seed && action.plotId in current.eligible) update(current.copy(plotId = action.plotId))
             }
-            is PlantingAction.SetName -> update(current.copy(name = action.name.take(100)))
-            PlantingAction.Plant -> plant(current)
+            is PlantingAction.SetName -> {
+                if (action.seed == current.seed) update(current.copy(name = action.name.take(100)))
+            }
+            is PlantingAction.Plant -> {
+                if (action.seed == current.seed) plant(current)
+            }
             PlantingAction.Close -> {
                 load?.cancel()
                 update(PlantingState())

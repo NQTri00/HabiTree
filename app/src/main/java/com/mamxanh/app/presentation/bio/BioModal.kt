@@ -108,7 +108,7 @@ import org.koin.androidx.compose.koinViewModel
     val total = purchase.total
     val full =
         when {
-            type == "plant" && planting != null -> planting.full
+            type == "plant" && planting != null -> planting.state.seed == id && planting.full
             type == "purchase" && shop != null -> !shop.state.isLoading && !shop.state.wallet.hasPlantingPlot
             !world.native && (type == "plant" || type == "purchase") -> world.emptyPlots().isEmpty()
             else -> false

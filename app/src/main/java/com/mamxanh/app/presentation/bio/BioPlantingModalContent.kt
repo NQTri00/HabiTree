@@ -193,29 +193,40 @@ internal fun BioBoundPlantDialog(
     plantStock: Int,
     planting: LivePlanting?,
 ) {
-    var plantName by rememberSaveable(id) { mutableStateOf("") }
-    var selectedPlot by rememberSaveable(id) {
-        mutableStateOf(if (world.native) "" else ui.preview.plantingSelection.initialDialogPlot(world.emptyPlots()))
+    if (world.native) {
+        val binding = planting ?: return
+        val draft = binding.state.takeIf { it.seed == id }
+        BioPlantBody(
+            id,
+            seedName,
+            full,
+            plantStock,
+            draft?.name.orEmpty(),
+            draft?.plotId?.toString().orEmpty(),
+            draft?.eligible.orEmpty(),
+            onName = { binding.setName(id, it) },
+            onPlot = { binding.selectPlot(id, it) },
+            onPlant = { binding.plant(id) },
+            canPlant = draft != null && plantStock > 0 && !ui.busy && binding.canPlant,
+        )
+    } else {
+        val plots = world.emptyPlots()
+        var plantName by rememberSaveable(id) { mutableStateOf("") }
+        var selectedPlot by rememberSaveable(id) { mutableStateOf(ui.preview.plantingSelection.initialDialogPlot(plots)) }
+        BioPlantBody(
+            id,
+            seedName,
+            full,
+            plantStock,
+            plantName,
+            selectedPlot,
+            plots,
+            onName = { plantName = it.take(100) },
+            onPlot = { selectedPlot = it },
+            onPlant = {},
+            canPlant = plantStock > 0 && !ui.busy,
+        )
     }
-    BioPlantBody(
-        id,
-        seedName,
-        full,
-        plantStock,
-        planting?.state?.name ?: plantName,
-        if (planting == null) {
-            selectedPlot
-        } else {
-            planting.state.plotId
-                ?.toString()
-                .orEmpty()
-        },
-        if (planting == null) world.emptyPlots() else planting.state.eligible,
-        onName = { if (planting == null) plantName = it.take(100) else planting.setName(it) },
-        onPlot = { if (planting == null) selectedPlot = it else planting.selectPlot(it) },
-        onPlant = { planting?.plant() },
-        canPlant = plantStock > 0 && !ui.busy && (planting?.canPlant ?: true),
-    )
 }
 
 @Preview(name = "Tree picker content", widthDp = 335, showBackground = true)

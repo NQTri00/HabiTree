@@ -9,14 +9,18 @@ sealed interface PlantingAction : UiAction {
     ) : PlantingAction
 
     data class SelectPlot(
+        val seed: String,
         val plotId: Int,
     ) : PlantingAction
 
     data class SetName(
+        val seed: String,
         val name: String,
     ) : PlantingAction
 
-    data object Plant : PlantingAction
+    data class Plant(
+        val seed: String,
+    ) : PlantingAction
 
     data object Close : PlantingAction
 }
