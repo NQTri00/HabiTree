@@ -202,8 +202,10 @@ import com.mamxanh.core.ui.R
     modifier: Modifier = Modifier,
     white: Boolean = false,
 ) {
+    val progress = if (value.isNaN()) 0f else value.coerceIn(0f, 1f)
     Box(
         modifier
+            .progressSemantics(progress)
             .fillMaxWidth()
             .height(
                 AppDimensions.Dp4,
@@ -211,7 +213,7 @@ import com.mamxanh.core.ui.R
                 RoundedCornerShape(AppDimensions.Dp4),
             ).background(if (white)AppColors.White.copy(alpha = AppOpacity.VALUE_65)else AppColors.SwatchFFD8DFCE),
     ) {
-        Box(Modifier.fillMaxHeight().fillMaxWidth(value.coerceIn(0f, 1f)).background(bp.deep))
+        Box(Modifier.fillMaxHeight().fillMaxWidth(progress).background(bp.deep))
     }
 }
 

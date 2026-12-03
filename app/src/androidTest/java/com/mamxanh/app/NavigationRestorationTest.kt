@@ -735,6 +735,23 @@ class NavigationRestorationTest {
     private fun reminderIntent(entity: Long) = Intent(context, MainActivity::class.java).putExtra("engagement_task", entity)
 
     @Test
+    fun taskProgressAndActiveTabAreAvailableToAccessibilityServices() {
+        prepareSelectableTrees()
+        ActivityScenario.launch<MainActivity>(Intent(context, MainActivity::class.java)).use {
+            val tasks = AppText.text(TextKey.CopyViec818768)
+            clickLabel(tasks)
+            awaitLabel(AppText.text(TextKey.CopyViecHomNay22a0a4))
+            assertTrue(generateSequence(awaitLabel(tasks)) { node -> node.parent }.any { it.isSelected })
+            val deadline = SystemClock.uptimeMillis() + 5_000
+            while (SystemClock.uptimeMillis() < deadline) {
+                if (appRoot()?.hasDeterminateProgress() == true) return
+                SystemClock.sleep(100)
+            }
+            error("The task summary should expose a progress range")
+        }
+    }
+
+    @Test
     fun encyclopediaKeepsTheCollectedSpeciesTreeAfterRecreation() {
         check(context.packageName != "com.mamxanh.app")
         val tree = prepareSelectableTrees().first()
@@ -870,6 +887,13 @@ class NavigationRestorationTest {
     private fun appRoot(): AccessibilityNodeInfo? =
         instrumentation.uiAutomation.rootInActiveWindow
             ?.takeIf { it.packageName?.toString() == context.packageName }
+
+    private fun AccessibilityNodeInfo.hasDeterminateProgress(): Boolean {
+        if (!isVisibleToUser) return false
+        val range = rangeInfo
+        if (range != null && range.min == 0f && range.max == 1f && range.current in 0f..1f) return true
+        return (0 until childCount).any { getChild(it)?.hasDeterminateProgress() == true }
+    }
 
     private fun AccessibilityNodeInfo.visibleLabels(): Sequence<String> =
         sequence {

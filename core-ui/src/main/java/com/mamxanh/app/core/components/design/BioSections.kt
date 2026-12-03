@@ -2,6 +2,8 @@ package com.mamxanh.app.core.components.design
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -100,6 +102,7 @@ import com.mamxanh.core.ui.R
     Row(
         Modifier
             .fillMaxWidth()
+            .selectableGroup()
             .background(
                 lerp(bp.bg, bp.accent, .4f),
                 RoundedCornerShape(AppDimensions.Dp15),
@@ -126,8 +129,7 @@ import com.mamxanh.core.ui.R
                         RoundedCornerShape(AppDimensions.Dp11),
                     ).semantics {
                         contentDescription = label
-                        this.selected = id == selected
-                    }.clickable(role = Role.Tab) { onSelect(id) }
+                    }.selectable(selected = id == selected, role = Role.Tab) { onSelect(id) }
                     .padding(horizontal = AppDimensions.Dp6, vertical = AppDimensions.Dp9),
                 contentAlignment = Alignment.Center,
             ) {

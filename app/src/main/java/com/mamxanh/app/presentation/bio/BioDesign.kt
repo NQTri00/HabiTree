@@ -2,6 +2,8 @@ package com.mamxanh.app.presentation.bio
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -12,7 +14,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.*
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.*
 import androidx.compose.ui.text.style.*
 import androidx.compose.ui.tooling.preview.Preview
@@ -88,7 +90,7 @@ import com.mamxanh.app.R as AppR
     Column(Modifier.fillMaxWidth().background(lerp(bp.bg, AppColors.White, .10f))) {
         HorizontalDivider(color = bp.line, thickness = AppDimensions.Dp1)
         Row(
-            Modifier.fillMaxWidth().height(if (largeText)AppDimensions.Dp110 else AppDimensions.Dp79).padding(
+            Modifier.fillMaxWidth().selectableGroup().height(if (largeText)AppDimensions.Dp110 else AppDimensions.Dp79).padding(
                 horizontal =
                     if (LocalConfiguration.current.screenWidthDp <
                         AppThemeEffects.COMPACT_WIDTH
@@ -137,10 +139,7 @@ import com.mamxanh.app.R as AppR
                         .background(
                             if (active)AppColors.White.copy(alpha = AppOpacity.VALUE_6)else AppColors.Transparent,
                             bioShape(AppRadii.VALUE_15),
-                        ).semantics {
-                            selected =
-                                active
-                        }.clickable(role = Role.Tab) { onGo(r) }
+                        ).selectable(selected = active, role = Role.Tab) { onGo(r) }
                         .padding(top = AppDimensions.Dp5, bottom = AppDimensions.Dp4),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp4),
