@@ -742,6 +742,8 @@ class NavigationRestorationTest {
         val treeName = AppText.plantName(tree.speciesId, tree.name)
         ActivityScenario.launch<MainActivity>(Intent(context, MainActivity::class.java)).use { scenario ->
             clickLabel(AppText.text(TextKey.CopyVuon9e4c10))
+            awaitLabel(AppText.text(TextKey.CopyVuonCuaBanAd1c1b))
+            awaitLabelGone(AppText.text(TextKey.Copy0Cay1OTrong964022, 0, 0))
             val encyclopedia = AppText.text(TextKey.CopyBachThaoF2ed64)
             clickLabel(encyclopedia, scrollForward = true)
             revealLabel(species)
@@ -842,7 +844,6 @@ class NavigationRestorationTest {
                 val end = bounds.centerY()
                 val output = instrumentation.uiAutomation.executeShellCommand("input swipe $x $start $x $end 450")
                 ParcelFileDescriptor.AutoCloseInputStream(output).use { it.readBytes() }
-                instrumentation.waitForIdleSync()
                 SystemClock.sleep(250)
             }
             SystemClock.sleep(100)
