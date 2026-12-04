@@ -122,15 +122,22 @@ import com.mamxanh.app.R as AppR
                 ),
             ).forEach { (r, icons, label) ->
                 val active = parent == r
+                val shape = bioShape(AppRadii.VALUE_15)
+                val selectedSurface =
+                    if (active) {
+                        Modifier
+                            .background(AppColors.White.copy(alpha = AppOpacity.VALUE_6), shape)
+                            .border(AppDimensions.Dp1, AppColors.White.copy(alpha = AppOpacity.VALUE_75), shape)
+                    } else {
+                        Modifier
+                    }
                 Column(
                     Modifier
                         .weight(
                             1f,
                         ).fillMaxHeight()
-                        .background(
-                            if (active)AppColors.White.copy(alpha = AppOpacity.VALUE_6)else AppColors.Transparent,
-                            bioShape(AppRadii.VALUE_15),
-                        ).selectable(selected = active, role = Role.Tab) { onGo(r) }
+                        .then(selectedSurface)
+                        .selectable(selected = active, role = Role.Tab) { onGo(r) }
                         .padding(top = AppDimensions.Dp5, bottom = AppDimensions.Dp4),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp4),
