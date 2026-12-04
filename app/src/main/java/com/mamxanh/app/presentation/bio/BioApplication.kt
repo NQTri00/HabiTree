@@ -33,6 +33,7 @@ import com.mamxanh.app.feature.stats.presentation.navigation.LocalAchievementsRo
 import com.mamxanh.app.feature.stats.presentation.navigation.LocalStatisticsRouteContent
 import com.mamxanh.app.feature.stats.presentation.navigation.LocalTimelineRouteContent
 import com.mamxanh.app.feature.stats.presentation.navigation.LocalWeeklyReviewRouteContent
+import com.mamxanh.app.feature.tasks.presentation.navigation.FocusRouteContent
 import com.mamxanh.app.feature.tasks.presentation.navigation.LocalFocusRouteContent
 import com.mamxanh.app.feature.tasks.presentation.navigation.LocalInsightsRouteContent
 import com.mamxanh.app.feature.tasks.presentation.navigation.LocalRestRouteContent
@@ -175,16 +176,17 @@ import com.mamxanh.shared.localization.TextKey
                     }
                 },
                 LocalTemplatesRouteContent provides {
-                    templatesRouteContent(
-                        world,
-                        ui,
-                        if (compactScreen) {
-                            null
-                        } else {
-                            { if (liveTemplates == null) BioTemplateActions(ui) else liveTemplates.Actions() }
-                        },
-                        selection = liveTemplates,
-                    )
+                    val actions: (@Composable () -> Unit)? =
+                        when {
+                            compactScreen -> null
+                            liveTemplates != null -> {
+                                { liveTemplates.Actions() }
+                            }
+                            else -> {
+                                { BioTemplateActions(ui) }
+                            }
+                        }
+                    liveTemplates?.content(actions) ?: previewTemplatesRouteContent(world, ui, actions)
                 },
                 LocalTaskListRouteContent provides {
                     if (world.native) liveTaskListRouteContent(ui) else taskListRouteContent(world, ui)
@@ -209,17 +211,30 @@ import com.mamxanh.shared.localization.TextKey
                     }
                 },
                 LocalFocusRouteContent provides { argument ->
-                    focusRouteContent(
-                        world,
-                        ui,
-                        argument,
-                        if (actionDockVisible) {
-                            null
-                        } else {
-                            { if (liveFocus == null) BioFocusActions(world, ui) else liveFocus.Actions(liveDataVersion.loading) }
-                        },
-                        selection = liveFocus,
-                    )
+                    if (liveFocus != null) {
+                        FocusRouteContent(
+                            state = liveFocus.display(bioDisplayDate(world.date)),
+                            onTask = liveFocus::selectTask,
+                            onMinutes = liveFocus::setMinutes,
+                            actions =
+                                if (actionDockVisible) {
+                                    null
+                                } else {
+                                    { liveFocus.Actions(liveDataVersion.loading) }
+                                },
+                        )
+                    } else {
+                        previewFocusRouteContent(
+                            world,
+                            ui,
+                            argument,
+                            if (actionDockVisible) {
+                                null
+                            } else {
+                                { BioFocusActions(world, ui) }
+                            },
+                        )
+                    }
                 },
                 LocalInventoryRouteContent provides {
                     if (world.native) liveInventoryRouteContent(liveDataVersion, ui, accessoryCatalog) else inventoryRouteContent(world, ui)

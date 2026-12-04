@@ -105,21 +105,12 @@ internal fun taskFormRouteContent(
     )
 }
 
-internal fun focusRouteContent(
+internal fun previewFocusRouteContent(
     world: BioWorld,
     ui: BioController,
     argument: String,
     actions: (@Composable () -> Unit)?,
-    selection: LiveFocus? = null,
 ): FocusRouteContent {
-    if (selection != null) {
-        return FocusRouteContent(
-            state = selection.display(bioDisplayDate(world.date)),
-            onTask = selection::selectTask,
-            onMinutes = selection::setMinutes,
-            actions = actions,
-        )
-    }
     val focus = world.state.o("focus")
     return FocusRouteContent(
         state =
@@ -202,20 +193,17 @@ internal fun BioTemplateRow(
     TemplateRow(template.toTemplateDisplay(), selected, onboarding, onChange)
 }
 
-internal fun templatesRouteContent(
+internal fun previewTemplatesRouteContent(
     world: BioWorld,
     ui: BioController,
     actions: (@Composable () -> Unit)?,
-    selection: LiveTemplates? = null,
-): TemplatesRouteContent {
-    val chosen = selection?.selected ?: selectedBioTemplates(ui).toSet()
-    return TemplatesRouteContent(
-        templates = displayedTemplates(world.takeUnless { it.native }),
-        chosen = chosen,
-        onToggle = selection?.let { it::toggle } ?: ui.preview.taskSelection::toggleTemplate,
+): TemplatesRouteContent =
+    TemplatesRouteContent(
+        templates = displayedTemplates(world),
+        chosen = selectedBioTemplates(ui).toSet(),
+        onToggle = ui.preview.taskSelection::toggleTemplate,
         actions = actions,
     )
-}
 
 @Composable
 internal fun settingsRouteContent(
