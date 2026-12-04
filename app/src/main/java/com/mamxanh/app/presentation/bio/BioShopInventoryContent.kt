@@ -29,7 +29,7 @@ private fun liveProducts(tab: String): List<BioProductDisplay> =
         else -> catalog.map { BioProductDisplay(it.id, it.name, it.price, seed = true, tier = it.tier) }
     }
 
-internal fun inventoryRouteContent(
+internal fun previewInventoryRouteContent(
     world: BioWorld,
     ui: BioController,
 ): InventoryRouteContent {
@@ -80,7 +80,7 @@ internal fun inventoryRouteContent(
     )
 }
 
-internal fun shopRouteContent(
+internal fun previewShopRouteContent(
     world: BioWorld,
     ui: BioController,
     argument: String,
@@ -102,7 +102,7 @@ internal fun shopRouteContent(
     )
 }
 
-internal fun shopRouteContent(
+internal fun liveShopRouteContent(
     ui: BioController,
     argument: String,
     live: LiveShop,

@@ -19,7 +19,6 @@ import com.mamxanh.app.core.components.design.AppRadii
 import com.mamxanh.app.core.components.design.AppTypography
 import com.mamxanh.app.feature.shop.presentation.ui.shop.PurchaseAvailability
 import com.mamxanh.app.feature.tree.domain.repository.AccessoryTree
-import com.mamxanh.app.feature.tree.presentation.ui.accessory.AccessoryAction
 import com.mamxanh.core.ui.R
 
 @Composable
@@ -133,15 +132,18 @@ internal fun BioPurchaseBody(
 @Composable
 internal fun BioAccessoryBody(
     id: String,
-    ui: BioController,
     price: Int,
     owned: Boolean,
     purchase: PurchaseAvailability,
     trees: List<AccessoryTree>,
     living: List<AccessoryTree>,
     target: AccessoryTree?,
-    live: LiveAccessory?,
     coins: Int,
+    equipping: Boolean,
+    buying: Boolean,
+    onSelect: (String) -> Unit,
+    onEquip: () -> Unit,
+    onBuy: () -> Unit,
 ) {
     Box(
         Modifier
@@ -174,7 +176,7 @@ internal fun BioAccessoryBody(
                     it.name
             },
             target?.id.orEmpty(),
-            onSelect = { if (live == null) ui.preview.shopSelection.targetTree = it else live.select(it) },
+            onSelect = onSelect,
         )
     } else {
         Bt(
@@ -211,7 +213,7 @@ internal fun BioAccessoryBody(
     val using = target?.decoration == id
     Column(verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp10)) {
         BioButton(
-            if (live?.state?.pending == AccessoryAction.Equip) {
+            if (equipping) {
                 stringResource(if (owned) R.string.shop_equipping_accessory else R.string.copy_dang_mua_c2f9ae)
             } else if (using) {
                 stringResource(R.string.copy_dang_dung_275ca2)
@@ -220,9 +222,7 @@ internal fun BioAccessoryBody(
             } else {
                 stringResource(R.string.copy_mua_deo_d9c74d)
             },
-            {
-                if (live != null) live.equip() else Unit
-            },
+            onEquip,
             Modifier.fillMaxWidth(),
             enabled =
                 purchase.canEquipAccessory(
@@ -232,10 +232,8 @@ internal fun BioAccessoryBody(
         )
         if (!owned) {
             val buyLabel =
-                if (live?.state?.pending == AccessoryAction.Buy) R.string.copy_dang_mua_c2f9ae else R.string.copy_chi_mua_vao_tui_cbc02d
-            BioButton(stringResource(buyLabel), {
-                if (live != null) live.buy() else Unit
-            }, Modifier.fillMaxWidth(), secondary = true, enabled = purchase.canBuyAccessory)
+                if (buying) R.string.copy_dang_mua_c2f9ae else R.string.copy_chi_mua_vao_tui_cbc02d
+            BioButton(stringResource(buyLabel), onBuy, Modifier.fillMaxWidth(), secondary = true, enabled = purchase.canBuyAccessory)
         }
     }
 }

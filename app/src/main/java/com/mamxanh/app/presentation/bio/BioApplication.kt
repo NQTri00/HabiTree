@@ -244,15 +244,19 @@ import com.mamxanh.shared.localization.TextKey
                     }
                 },
                 LocalInventoryRouteContent provides {
-                    if (world.native) liveInventoryRouteContent(liveDataVersion, ui, accessoryCatalog) else inventoryRouteContent(world, ui)
+                    if (world.native) {
+                        liveInventoryRouteContent(liveDataVersion, ui, accessoryCatalog)
+                    } else {
+                        previewInventoryRouteContent(world, ui)
+                    }
                 },
                 LocalShopRouteContent provides { argument ->
                     if (liveShop ==
                         null
                     ) {
-                        shopRouteContent(world, ui, argument)
+                        previewShopRouteContent(world, ui, argument)
                     } else {
-                        shopRouteContent(ui, argument, liveShop, accessoryCatalog)
+                        liveShopRouteContent(ui, argument, liveShop, accessoryCatalog)
                     }
                 },
                 LocalHomeRouteContent provides {

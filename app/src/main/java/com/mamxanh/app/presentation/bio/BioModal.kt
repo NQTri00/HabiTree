@@ -18,6 +18,7 @@ import com.mamxanh.app.feature.settings.presentation.ui.settings.SettingsAction
 import com.mamxanh.app.feature.shop.presentation.ui.shop.purchaseAvailability
 import com.mamxanh.app.feature.tasks.presentation.ui.detail.TaskDetailAction
 import com.mamxanh.app.feature.tree.domain.repository.AccessoryTree
+import com.mamxanh.app.feature.tree.presentation.ui.accessory.AccessoryAction
 import com.mamxanh.shared.model.gardenCosmetics
 import org.koin.androidx.compose.koinViewModel
 
@@ -176,7 +177,28 @@ import org.koin.androidx.compose.koinViewModel
                             }
                         },
                     )
-                "accessory" -> BioAccessoryBody(id, ui, price, owned, purchase, accessoryTrees, living, target, accessory, coins)
+                "accessory" ->
+                    BioAccessoryBody(
+                        id = id,
+                        price = price,
+                        owned = owned,
+                        purchase = purchase,
+                        trees = accessoryTrees,
+                        living = living,
+                        target = target,
+                        coins = coins,
+                        equipping = accessory?.state?.pending == AccessoryAction.Equip,
+                        buying = accessory?.state?.pending == AccessoryAction.Buy,
+                        onSelect = {
+                            if (world.native) {
+                                accessory?.select(it)
+                            } else {
+                                ui.preview.shopSelection.targetTree = it
+                            }
+                        },
+                        onEquip = { accessory?.equip() },
+                        onBuy = { accessory?.buy() },
+                    )
                 "plant" -> BioBoundPlantDialog(world, ui, id, details.name, full, plantStock, planting)
                 else ->
                     BioModalMessages(
