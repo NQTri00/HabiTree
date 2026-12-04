@@ -31,6 +31,7 @@ import com.mamxanh.shared.localization.TextKey
 import com.mamxanh.shared.model.EngagementAction
 import com.mamxanh.shared.model.TaskConfig
 import com.mamxanh.shared.model.Tree
+import com.mamxanh.shared.model.catalog
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
@@ -92,6 +93,28 @@ class NavigationRestorationTest {
         ActivityScenario.launch<MainActivity>(launch).use {
             awaitLabel(home)
             awaitLabelGone(AppText.text(TextKey.CopyMotViecNhoMotMamXanh225e73))
+        }
+    }
+
+    @Test
+    fun liveSeedPickerDisplaysStockAndOpensTheSelectedSeed() {
+        check(context.packageName != "com.mamxanh.app")
+        GardenDatabase(context).use { database ->
+            val storage = GameStorage(database)
+            if (!storage.engagementSnapshot().onboarded) {
+                val request = EngagementAction.Onboard("succulent", "", emptyList(), "seed-picker-onboard", skip = true)
+                assertTrue(storage.engage(request).success)
+            }
+        }
+        editGameFixture("INSERT OR REPLACE INTO inventory(item,quantity) VALUES('succulent',3)")
+        val seed = catalog.first { it.id == "succulent" }.name
+        ActivityScenario.launch<MainActivity>(Intent(context, MainActivity::class.java)).use {
+            clickLabel(AppText.text(TextKey.CopyGieoCayDauTienAfd3c1))
+            awaitLabel(AppText.text(TextKey.CopyGieoMotMamMoi2a80ed))
+            awaitLabel(AppText.text(TextKey.CopyCon0Hat149c5e, 3))
+            clickLabel(seed)
+            awaitLabel(AppText.text(TextKey.CopyTenCayTuyChon1af251))
+            awaitLabel(seed)
         }
     }
 

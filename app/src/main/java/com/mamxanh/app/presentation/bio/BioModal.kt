@@ -163,7 +163,18 @@ import org.koin.androidx.compose.koinViewModel
                     } else {
                         BioPreviewTreePicker(world, ui)
                     }
-                "seed-picker" -> BioSeedPickerBody(world, ui, planting)
+                "seed-picker" -> {
+                    val onSeed: (String) -> Unit = { ui.show("plant", it) }
+                    val onShop: () -> Unit = {
+                        ui.requestShopTab("seeds")
+                        ui.go("shop")
+                    }
+                    if (world.native) {
+                        if (planting != null) BioLiveSeedPicker(planting, onSeed, onShop)
+                    } else {
+                        BioPreviewSeedPicker(world, onSeed, onShop)
+                    }
+                }
                 "purchase" ->
                     BioPurchaseBody(
                         id = id,

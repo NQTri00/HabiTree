@@ -66,29 +66,48 @@ internal fun homeTreeChoice(
 
 internal fun BioWorld.previewHomeTreeChoices() = trees.map { homeTreeChoice(it.s("id"), it.s("name"), it.s("species")) }
 
+private data class SeedPickerChoice(
+    val id: String,
+    val name: String,
+    val stock: Int,
+)
+
 @Composable
-internal fun BioSeedPickerBody(
-    world: BioWorld,
-    ui: BioController,
-    planting: LivePlanting? = null,
+internal fun BioLiveSeedPicker(
+    planting: LivePlanting,
+    onSeed: (String) -> Unit,
+    onShop: () -> Unit,
 ) {
-    fun count(seed: String) = if (world.native) planting?.count(seed) ?: 0 else world.count(seed)
-    val seeds =
-        if (!world.native) {
-            world.species.map { it.s("id") to it.s("name") }
-        } else {
-            catalog.map { it.id to it.name }
-        }
-    val available = seeds.filter { (id, _) -> count(id) > 0 }
+    val seeds = catalog.map { SeedPickerChoice(it.id, it.name, planting.count(it.id)) }
+    BioSeedPickerBody(seeds, onSeed, onShop)
+}
+
+@Composable
+internal fun BioPreviewSeedPicker(
+    world: BioWorld,
+    onSeed: (String) -> Unit,
+    onShop: () -> Unit,
+) {
+    val seeds = world.species.map { SeedPickerChoice(it.s("id"), it.s("name"), world.count(it.s("id"))) }
+    BioSeedPickerBody(seeds, onSeed, onShop)
+}
+
+@Composable
+private fun BioSeedPickerBody(
+    seeds: List<SeedPickerChoice>,
+    onSeed: (String) -> Unit,
+    onShop: () -> Unit,
+) {
+    val available = seeds.filter { it.stock > 0 }
     Bt(stringResource(R.string.copy_hat_dang_co_chon_de_gieo_237689), size = AppTypography.SIZE_12, tint = bp.muted)
     Column(verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp9)) {
-        available.forEach { (id, name) ->
+        available.forEach { (id, name, stock) ->
             BioChoice(
                 name,
-                stringResource(R.string.copy_con_0_hat_149c5e, count(id)),
+                stringResource(R.string.copy_con_0_hat_149c5e, stock),
                 id,
                 false,
-                { ui.show("plant", id) },
+                { onSeed(id) },
                 "plus",
             )
         }
@@ -100,10 +119,7 @@ internal fun BioSeedPickerBody(
             tint = bp.muted,
         )
     }
-    BioButton(stringResource(R.string.copy_chon_hat_o_tiem_a4c334), {
-        ui.requestShopTab("seeds")
-        ;ui.go("shop")
-    }, Modifier.fillMaxWidth(), "shop", true)
+    BioButton(stringResource(R.string.copy_chon_hat_o_tiem_a4c334), onShop, Modifier.fillMaxWidth(), "shop", true)
 }
 
 @Composable
