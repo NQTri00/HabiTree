@@ -8,10 +8,8 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
@@ -26,25 +24,6 @@ private val DarkLeaf = AppColors.DarkLeaf
 private val Honey = AppColors.Honey
 private val InkBrown = AppColors.InkBrown
 private val Paper = AppColors.Paper
-
-private fun DrawScope.leaf(
-    x: Float,
-    y: Float,
-    width: Float,
-    height: Float,
-    color: Color = LeafGreen,
-    angle: Float = 0f,
-) {
-    rotate(angle, Offset(x, y)) {
-        val p =
-            Path().apply {
-                moveTo(x, y)
-                cubicTo(x - width * .6f, y - height * .25f, x - width * .75f, y - height, x, y - height)
-                cubicTo(x + width * .75f, y - height, x + width * .6f, y - height * .25f, x, y)
-            }
-        drawPath(p, Brush.verticalGradient(listOf(AppColors.SwatchFFBED45B, color), y - height, y))
-    }
-}
 
 @Composable
 fun SimpleGardenArt(

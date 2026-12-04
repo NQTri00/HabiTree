@@ -1,6 +1,5 @@
 package com.mamxanh.app.feature.tree.presentation.ui.detail.component
 
-import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -10,13 +9,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.BlurredEdgeTreatment
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -27,11 +23,6 @@ import com.mamxanh.app.core.components.design.*
 import com.mamxanh.core.ui.R
 
 private const val GRID_STROKE_PIXELS = 1f
-private const val PLANT_SHADOW_SATURATION = 0.22f
-private const val PLANT_SHADOW_LIGHTNESS = 0.30f
-private const val PLANT_SHADOW_ALPHA = 0.12f
-private val PlantShadowOffset = AppDimensions.Dp9
-private val PlantShadowBlur = AppDimensions.Dp5
 
 @Composable
 fun TreeHero(
@@ -39,7 +30,6 @@ fun TreeHero(
     onAction: (TreeHeroAction) -> Unit,
 ) {
     val home = state.home
-    val short = state.compact
     val dead = state.dead
     val p = bp
     val configuration = LocalConfiguration.current
@@ -107,9 +97,9 @@ fun TreeHero(
             when {
                 home && landscape && !narrow -> AppDimensions.Dp104
                 landscape -> AppDimensions.Dp100
-                home && short -> AppDimensions.HomeShortHeroArtworkHeight
+                home && state.compact -> AppDimensions.HomeShortHeroArtworkHeight
                 home -> AppDimensions.HomeHeroArtworkHeight
-                short -> AppDimensions.TreeShortHeroArtworkHeight
+                state.compact -> AppDimensions.TreeShortHeroArtworkHeight
                 narrow -> AppDimensions.TreeNarrowHeroArtworkHeight
                 else -> AppDimensions.Dp220
             }
@@ -127,13 +117,7 @@ fun TreeHero(
         ) {
             val plantHeight = if (home) artHeight else artHeight - AppDimensions.Dp12
             val artwork = Modifier.height(plantHeight).fillMaxWidth()
-            if (!dead && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                BioPlant(
-                    state.species,
-                    artwork.offset(y = PlantShadowOffset).blur(PlantShadowBlur, BlurredEdgeTreatment.Unbounded),
-                    tint = Color.hsl(p.hue, PLANT_SHADOW_SATURATION, PLANT_SHADOW_LIGHTNESS, PLANT_SHADOW_ALPHA),
-                )
-            }
+            TreeHeroPlantShadow(state.species, artwork, dead, p.hue)
             BioPlant(state.species, artwork, dead)
             val accessory = state.accessoryIcon
             if (accessory != null &&
