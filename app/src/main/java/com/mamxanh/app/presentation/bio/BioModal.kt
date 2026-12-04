@@ -155,7 +155,14 @@ import org.koin.androidx.compose.koinViewModel
         dismiss = dismiss,
         content = {
             when (type) {
-                "tree-picker" -> BioBoundTreePicker(world, ui, treeHomeSelection)
+                "tree-picker" ->
+                    if (world.native) {
+                        if (treeHomeSelection != null) {
+                            BioLiveTreePicker(treeHomeSelection) { ui.show("seed-picker") }
+                        }
+                    } else {
+                        BioPreviewTreePicker(world, ui)
+                    }
                 "seed-picker" -> BioSeedPickerBody(world, ui, planting)
                 "purchase" ->
                     BioPurchaseBody(
@@ -199,7 +206,14 @@ import org.koin.androidx.compose.koinViewModel
                         onEquip = { accessory?.equip() },
                         onBuy = { accessory?.buy() },
                     )
-                "plant" -> BioBoundPlantDialog(world, ui, id, details.name, full, plantStock, planting)
+                "plant" ->
+                    if (world.native) {
+                        if (planting != null) {
+                            BioLivePlantDialog(planting, id, details.name, full, plantStock, ui.busy)
+                        }
+                    } else {
+                        BioPreviewPlantDialog(world, ui, id, details.name, full, plantStock)
+                    }
                 else ->
                     BioModalMessages(
                         type,

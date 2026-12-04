@@ -163,70 +163,84 @@ internal fun BioPlantBody(
 }
 
 @Composable
-internal fun BioBoundTreePicker(
-    world: BioWorld,
-    ui: BioController,
-    home: HomeViewModel?,
+internal fun BioLiveTreePicker(
+    home: HomeViewModel,
+    onPlant: () -> Unit,
 ) {
-    val homeState = home?.state?.collectAsStateWithLifecycle()?.value
+    val state by home.state.collectAsStateWithLifecycle()
     val choices =
-        homeState?.dashboard?.trees?.map {
+        state.dashboard.trees.map {
             homeTreeChoice(it.id.toString(), AppText.plantName(it.speciesId, it.name), it.speciesId)
-        } ?: world.previewHomeTreeChoices()
-    BioTreePickerBody(
-        choices,
-        ui.selectedHomeTreeId,
-        loading = homeState?.isLoading == true,
-        onPlant = { ui.show("seed-picker") },
-    ) { id ->
-        if (home == null) ui.selectPreviewTree(id) else home.dispatch(HomeAction.SelectTree(id))
+        }
+    BioTreePickerBody(choices, state.selectedTreeId, loading = state.isLoading, onPlant = onPlant) {
+        home.dispatch(HomeAction.SelectTree(it))
     }
 }
 
 @Composable
-internal fun BioBoundPlantDialog(
+internal fun BioPreviewTreePicker(
+    world: BioWorld,
+    ui: BioController,
+) {
+    BioTreePickerBody(
+        world.previewHomeTreeChoices(),
+        ui.selectedHomeTreeId,
+        loading = false,
+        onPlant = { ui.show("seed-picker") },
+        onSelect = ui::selectPreviewTree,
+    )
+}
+
+@Composable
+internal fun BioLivePlantDialog(
+    planting: LivePlanting,
+    id: String,
+    seedName: String,
+    full: Boolean,
+    stock: Int,
+    busy: Boolean,
+) {
+    val draft = planting.state.takeIf { it.seed == id }
+    BioPlantBody(
+        id,
+        seedName,
+        full,
+        stock,
+        draft?.name.orEmpty(),
+        draft?.plotId?.toString().orEmpty(),
+        draft?.eligible.orEmpty(),
+        onName = { planting.setName(id, it) },
+        onPlot = { planting.selectPlot(id, it) },
+        onPlant = { planting.plant(id) },
+        canPlant = draft != null && stock > 0 && !busy && planting.canPlant,
+    )
+}
+
+@Composable
+internal fun BioPreviewPlantDialog(
     world: BioWorld,
     ui: BioController,
     id: String,
     seedName: String,
     full: Boolean,
-    plantStock: Int,
-    planting: LivePlanting?,
+    stock: Int,
 ) {
-    if (world.native) {
-        val binding = planting ?: return
-        val draft = binding.state.takeIf { it.seed == id }
-        BioPlantBody(
-            id,
-            seedName,
-            full,
-            plantStock,
-            draft?.name.orEmpty(),
-            draft?.plotId?.toString().orEmpty(),
-            draft?.eligible.orEmpty(),
-            onName = { binding.setName(id, it) },
-            onPlot = { binding.selectPlot(id, it) },
-            onPlant = { binding.plant(id) },
-            canPlant = draft != null && plantStock > 0 && !ui.busy && binding.canPlant,
-        )
-    } else {
-        val plots = world.emptyPlots()
-        var plantName by rememberSaveable(id) { mutableStateOf("") }
-        var selectedPlot by rememberSaveable(id) { mutableStateOf(ui.preview.plantingSelection.initialDialogPlot(plots)) }
-        BioPlantBody(
-            id,
-            seedName,
-            full,
-            plantStock,
-            plantName,
-            selectedPlot,
-            plots,
-            onName = { plantName = it.take(100) },
-            onPlot = { selectedPlot = it },
-            onPlant = {},
-            canPlant = plantStock > 0 && !ui.busy,
-        )
-    }
+    val plots = world.emptyPlots()
+    var plantName by rememberSaveable(id) { mutableStateOf("") }
+    var selectedPlot by rememberSaveable(id) { mutableStateOf(ui.preview.plantingSelection.initialDialogPlot(plots)) }
+    BioPlantBody(
+        id,
+        seedName,
+        full,
+        stock,
+        plantName,
+        selectedPlot,
+        plots,
+        onName = { plantName = it.take(100) },
+        onPlot = { selectedPlot = it },
+        onPlant = {},
+        canPlant = stock > 0 && !ui.busy,
+    )
 }
 
 @Preview(name = "Tree picker content", widthDp = 335, showBackground = true)
