@@ -40,26 +40,7 @@ fun EngagementScreen(
                 OnboardingScreen(state, onAct)
             } else {
                 Column(Modifier.fillMaxSize()) {
-                    Row(Modifier.fillMaxWidth().padding(horizontal = AppDimensions.Dp8), verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(onClick = { onOpen("", 0) }) { Text("‹", fontSize = AppTypography.Sp24, color = Deep) }
-                        Text(
-                            when (state.route) {
-                                "FOCUS" -> AppText.text(TextKey.CopyTapTrung964002)
-                                "TEMPLATES" -> AppText.text(TextKey.CopyViecMau535dc1)
-                                "REVIEW" -> AppText.text(TextKey.CopyNhinLaiTuanFf3f0c)
-                                "REST" -> AppText.text(TextKey.CopyLichNghi588c3f)
-                                "ACHIEVEMENTS" -> AppText.text(TextKey.CopyDauMocDffd66)
-                                "TIMELINE" -> AppText.text(TextKey.CopyKyNiemE3e113)
-                                "SETTINGS" -> AppText.text(TextKey.CopyTuyChon598c1b)
-                                "INSIGHTS" -> AppText.text(TextKey.CopyNhipThoiQuen1b8324)
-                                else -> AppText.text(TextKey.CopyHanhTrinh566b59)
-                            },
-                            color = Deep,
-                            fontSize = AppTypography.Sp15,
-                            lineHeight = AppTypography.Sp20,
-                            fontWeight = FontWeight.Bold,
-                        )
-                    }
+                    EngagementHeader(state.route) { onOpen("", 0) }
                     val scroll = key(state.route, state.selectedTask) { rememberScrollState() }
                     Column(
                         Modifier
