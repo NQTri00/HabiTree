@@ -11,7 +11,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mamxanh.app.core.components.design.*
 import com.mamxanh.app.feature.garden.presentation.ui.garden.GardenIntent
 import com.mamxanh.app.feature.garden.presentation.ui.garden.GardenViewModel
-import com.mamxanh.app.feature.home.presentation.ui.home.HomeViewModel
 import com.mamxanh.app.feature.settings.presentation.ui.backup.BackupAction
 import com.mamxanh.app.feature.settings.presentation.ui.backup.BackupOperation
 import com.mamxanh.app.feature.settings.presentation.ui.settings.SettingsAction
@@ -27,7 +26,7 @@ import org.koin.androidx.compose.koinViewModel
     ui: BioController,
     planting: LivePlanting? = null,
     shop: LiveShop? = null,
-    treeHomeSelection: HomeViewModel? = null,
+    treeHomeSelection: LiveHome? = null,
     activeFocus: LiveFocus? = null,
 ) {
     val type = ui.modal

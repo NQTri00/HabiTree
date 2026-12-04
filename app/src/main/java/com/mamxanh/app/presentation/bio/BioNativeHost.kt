@@ -164,13 +164,13 @@ import java.util.*
             }
         }
     }
+    BindLiveHome(ui, home)
     BioApplication(
         world,
         ui,
         Modifier.fillMaxSize().safeDrawingPadding().imePadding(),
         koinInject<HabiTreeRouteRegistry>(),
         refreshWorld = ::refresh,
-        home = home,
-        homeState = homeState,
+        home = LiveHome(homeState, home::dispatch),
     )
 }

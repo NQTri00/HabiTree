@@ -11,12 +11,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.*
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mamxanh.app.core.components.design.*
 import com.mamxanh.app.core.components.design.AppDimensions
 import com.mamxanh.app.core.components.design.AppTypography
 import com.mamxanh.app.feature.home.presentation.ui.home.HomeAction
-import com.mamxanh.app.feature.home.presentation.ui.home.HomeViewModel
 import com.mamxanh.core.ui.R
 import com.mamxanh.shared.localization.AppText
 import com.mamxanh.shared.model.catalog
@@ -180,10 +178,10 @@ internal fun BioPlantBody(
 
 @Composable
 internal fun BioLiveTreePicker(
-    home: HomeViewModel,
+    home: LiveHome,
     onPlant: () -> Unit,
 ) {
-    val state by home.state.collectAsStateWithLifecycle()
+    val state = home.state
     val choices =
         state.dashboard.trees.map {
             homeTreeChoice(it.id.toString(), AppText.plantName(it.speciesId, it.name), it.speciesId)

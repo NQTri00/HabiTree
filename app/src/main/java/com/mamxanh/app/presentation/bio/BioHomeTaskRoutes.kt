@@ -41,6 +41,11 @@ import com.mamxanh.shared.model.lifecycleProfiles
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 
+internal class LiveHome(
+    val state: HomeState,
+    val dispatch: (HomeAction) -> Unit,
+)
+
 @Composable
 internal fun BindLiveHome(
     ui: BioController,
