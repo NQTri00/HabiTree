@@ -806,6 +806,36 @@ class NavigationRestorationTest {
     }
 
     @Test
+    fun restAndInsightsOpenFromTheirLiveRoutes() {
+        check(context.packageName != "com.mamxanh.app")
+        prepareSelectableTrees()
+        val title = "Insights calendar fixture"
+        GardenDatabase(context).use { database ->
+            assertTrue(GameStorage(database).saveTask(null, TaskConfig(title = title)).success)
+        }
+        val launch = Intent(context, MainActivity::class.java)
+        val more = AppText.text(TextKey.CopyThemChucNang545f7b)
+        ActivityScenario.launch<MainActivity>(launch).use { scenario ->
+            clickLabel(more)
+            clickLabel(AppText.text(TextKey.CopyNhinLaiTuanFf3f0c), scrollForward = true)
+            clickLabel(AppText.text(TextKey.CopyLichNghiBaoVe8eda57), scrollForward = true)
+            awaitLabel(AppText.text(TextKey.CopyNghiCungLaMotNhipE4f3b6))
+            awaitLabel(AppText.text(TextKey.CopyNgayNghiSapToiA8efda))
+            scenario.recreate()
+            awaitLabel(AppText.text(TextKey.CopyLenLichNghiD71876))
+        }
+        ActivityScenario.launch<MainActivity>(launch).use { scenario ->
+            clickLabel(more)
+            clickLabel(AppText.text(TextKey.CopyNhipThoiQuen1b8324), scrollForward = true)
+            clickLabel(title, scrollForward = true)
+            awaitLabel(AppText.text(TextKey.Copy7NgayFc11cc))
+            clickLabel(AppText.text(TextKey.Copy30NgayB37f06))
+            scenario.recreate()
+            awaitLabel(AppText.text(TextKey.Copy30NgayB37f06))
+        }
+    }
+
+    @Test
     fun encyclopediaKeepsTheCollectedSpeciesTreeAfterRecreation() {
         check(context.packageName != "com.mamxanh.app")
         val tree = prepareSelectableTrees().first()
