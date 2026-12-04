@@ -53,7 +53,8 @@ internal fun BioPurchaseBody(
             Bt(item.name, size = AppTypography.SIZE_17, bold = true)
             val price = stringResource(R.string.copy_0_xu_mon_3dd1cb, item.price)
             val inInventory = stringResource(R.string.copy_trong_tui_0_79a061, stock)
-            Bt("$price · $inInventory", size = AppTypography.SIZE_12, tint = bp.muted)
+            Bt(price, size = AppTypography.SIZE_12, tint = bp.muted)
+            Bt(inInventory, size = AppTypography.SIZE_12, tint = bp.muted)
         }
     }
     Bt(

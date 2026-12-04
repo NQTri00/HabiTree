@@ -108,7 +108,14 @@ internal fun BioModalSurface(
                     bold = true,
                     spacing = ModalTokens.TitleTracking,
                 )
-                BioIconButton("close", dismiss, enabled = !busy, iconSize = ModalTokens.CloseIconSize, tint = bp.muted)
+                BioIconButton(
+                    "close",
+                    dismiss,
+                    modifier = Modifier.offset(x = ModalTokens.HeaderActionGap),
+                    enabled = !busy,
+                    iconSize = ModalTokens.CloseIconSize,
+                    tint = bp.muted,
+                )
             }
             if (busy)LinearProgressIndicator(Modifier.fillMaxWidth(), color = bp.deep, trackColor = bp.soft)
             Column(
