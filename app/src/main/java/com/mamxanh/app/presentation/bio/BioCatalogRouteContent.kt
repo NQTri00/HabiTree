@@ -19,44 +19,37 @@ import com.mamxanh.shared.model.catalog
 import java.text.SimpleDateFormat
 import java.util.*
 
-internal fun encyclopediaRouteContent(
+internal fun previewEncyclopediaRouteContent(
     world: BioWorld,
     ui: BioController,
-    live: LiveCatalog? = null,
-): EncyclopediaRouteContent {
-    val species = if (live == null) emptyList() else catalog
-    val collection = live?.state?.collection
-    return EncyclopediaRouteContent(
-        discovered =
-            if (live == null) {
-                world.records.count { it.b("discovered") }
-            } else {
-                collection?.species?.count { it.discovered } ?: 0
-            },
-        speciesCount = if (live == null) world.species.size else species.size,
+): EncyclopediaRouteContent =
+    EncyclopediaRouteContent(
+        discovered = world.records.count { it.b("discovered") },
+        speciesCount = world.species.size,
         goals =
-            if (live != null) {
-                collection?.milestones?.toEncyclopediaGoals().orEmpty()
-            } else {
-                world.data.a("goals").objects().filter { it.s("id") !in listOf("expansion", "section") }.map {
-                    CollectionGoalDisplay(it.s("title"), it.i("n"), it.i("target", 1), it.s("reward"))
-                }
+            world.data.a("goals").objects().filter { it.s("id") !in listOf("expansion", "section") }.map {
+                CollectionGoalDisplay(it.s("title"), it.i("n"), it.i("target", 1), it.s("reward"))
             },
+        item = { index, modifier -> BioProduct(world, ui, world.species[index], modifier, encyclopedia = true) },
+    )
+
+internal fun liveEncyclopediaRouteContent(live: LiveCatalog): EncyclopediaRouteContent {
+    val collection = live.state.collection
+    return EncyclopediaRouteContent(
+        discovered = collection?.species?.count { it.discovered } ?: 0,
+        speciesCount = catalog.size,
+        goals = collection?.milestones?.toEncyclopediaGoals().orEmpty(),
         item = { index, modifier ->
-            if (live == null) {
-                BioProduct(world, ui, world.species[index], modifier, encyclopedia = true)
-            } else {
-                val item = species[index]
-                val entry = live.state.species(item.id)
-                BioProductCard(
-                    BioProductDisplay(item.id, item.name, item.price, seed = true, tier = item.tier),
-                    modifier,
-                    quantity = 0,
-                    equippedCan = "",
-                    catalogStatus = entry?.status ?: AppText.text(TextKey.CopyChuaKhamPhaC0b0cb),
-                    known = entry != null && (entry.discovered || entry.planted > 0 || entry.ownedSeeds > 0),
-                ) { live.openSpecies(item.id) }
-            }
+            val item = catalog[index]
+            val entry = live.state.species(item.id)
+            BioProductCard(
+                BioProductDisplay(item.id, item.name, item.price, seed = true, tier = item.tier),
+                modifier,
+                quantity = 0,
+                equippedCan = "",
+                catalogStatus = entry?.status ?: AppText.text(TextKey.CopyChuaKhamPhaC0b0cb),
+                known = entry != null && (entry.discovered || entry.planted > 0 || entry.ownedSeeds > 0),
+            ) { live.openSpecies(item.id) }
         },
     )
 }

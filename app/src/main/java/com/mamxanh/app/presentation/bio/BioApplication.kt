@@ -136,7 +136,9 @@ import com.mamxanh.shared.localization.TextKey
                 LocalGardenRouteContent provides {
                     if (world.native) liveGardenRouteContent(liveDataVersion, ui) else gardenRouteContent(world, ui)
                 },
-                LocalEncyclopediaRouteContent provides { encyclopediaRouteContent(world, ui, liveCatalog) },
+                LocalEncyclopediaRouteContent provides {
+                    if (liveCatalog == null) previewEncyclopediaRouteContent(world, ui) else liveEncyclopediaRouteContent(liveCatalog)
+                },
                 LocalSpeciesRouteContent provides { argument ->
                     if (liveCatalog ==
                         null
@@ -159,10 +161,18 @@ import com.mamxanh.shared.localization.TextKey
                     }
                 },
                 LocalRestRouteContent provides {
-                    restRouteContent(world, ui, if (world.native) bindLiveRest(liveDataVersion, ui) else null)
+                    if (world.native) {
+                        liveRestRouteContent(world.date, bindLiveRest(liveDataVersion, ui))
+                    } else {
+                        previewRestRouteContent(world, ui)
+                    }
                 },
                 LocalInsightsRouteContent provides { argument ->
-                    insightsRouteContent(world, ui, argument, if (world.native) bindLiveInsights(liveDataVersion, ui, argument) else null)
+                    if (world.native) {
+                        liveInsightsRouteContent(world.date, argument, bindLiveInsights(liveDataVersion, ui, argument))
+                    } else {
+                        previewInsightsRouteContent(world, ui, argument)
+                    }
                 },
                 LocalTemplatesRouteContent provides {
                     templatesRouteContent(

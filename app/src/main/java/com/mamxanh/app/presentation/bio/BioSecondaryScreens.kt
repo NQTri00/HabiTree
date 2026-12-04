@@ -41,29 +41,39 @@ internal fun bioDates(
     return (0 until count).map { format.format(c.time).also { c.add(Calendar.DATE, 1) } }
 }
 
+private fun calendarStatus(record: String?): TaskCalendarStatus =
+    when (record) {
+        "SUCCESS" -> TaskCalendarStatus.Completed
+        "REST" -> TaskCalendarStatus.Rest
+        "PROTECTED" -> TaskCalendarStatus.Protected
+        "MISSED" -> TaskCalendarStatus.Missed
+        else -> TaskCalendarStatus.Unrecorded
+    }
+
+@Composable
+private fun LiveCalendar(
+    date: String,
+    count: Int,
+    dayStates: Map<String, String>,
+) {
+    TaskCalendar(bioDates(date, count).map { TaskCalendarDay(it, calendarStatus(dayStates[it])) })
+}
+
 @Composable
 private fun BioCalendar(
     world: BioWorld,
-    count: Int = 7,
+    count: Int,
     recordOverride: JSONArray? = null,
-    dayStates: Map<String, String>? = null,
 ) {
     val records = recordOverride ?: world.data.optJSONArray("days")
     val byDate = records?.objects()?.associateBy { it.s("date") }.orEmpty()
     val days =
         bioDates(world.date, count).mapIndexed { index, date ->
-            val record = if (dayStates == null) byDate[date]?.s("state") else dayStates[date]
+            val record = byDate[date]?.s("state")
             val status =
                 when {
-                    record != null ->
-                        when (record) {
-                            "SUCCESS" -> TaskCalendarStatus.Completed
-                            "REST" -> TaskCalendarStatus.Rest
-                            "PROTECTED" -> TaskCalendarStatus.Protected
-                            "MISSED" -> TaskCalendarStatus.Missed
-                            else -> TaskCalendarStatus.Unrecorded
-                        }
-                    records != null || world.native -> TaskCalendarStatus.Unrecorded
+                    record != null -> calendarStatus(record)
+                    records != null -> TaskCalendarStatus.Unrecorded
                     index % 7 == 3 -> TaskCalendarStatus.Rest
                     index % 9 == 5 -> TaskCalendarStatus.Protected
                     index % 3 != 1 -> TaskCalendarStatus.Completed
@@ -74,55 +84,57 @@ private fun BioCalendar(
     TaskCalendar(days)
 }
 
-internal fun restRouteContent(
+internal fun previewRestRouteContent(
     world: BioWorld,
     ui: BioController,
-    live: LiveRest? = null,
 ): RestRouteContent =
     RestRouteContent(
         state =
             RestScreenState(
-                tomorrow =
-                    if (live == null) {
-                        world.data.s("tomorrow", "2026-11-18")
-                    } else {
-                        live.state.schedule
-                            ?.tomorrow
-                            .orEmpty()
-                    },
-                scheduledDays =
-                    if (live == null) {
-                        world.state.a("rest").strings()
-                    } else {
-                        live.state.schedule
-                            ?.days
-                            ?.filterValues { it == "REST" }
-                            ?.keys
-                            ?.toList()
-                            .orEmpty()
-                    },
-                tickets = if (live == null) world.state.i("tickets") else live.state.schedule?.tickets ?: 0,
-                canBuy = if (live == null) world.coins >= 250 else live.state.schedule?.canBuyTicket == true,
+                tomorrow = world.data.s("tomorrow", "2026-11-18"),
+                scheduledDays = world.state.a("rest").strings(),
+                tickets = world.state.i("tickets"),
+                canBuy = world.coins >= 250,
             ),
-        onSchedule = { live?.schedule(it) },
-        onBuy = { if (live == null) ui.show("ticket") else live.requestTicket() },
-        onProtect = { live?.protect(it) },
-        calendar = { BioCalendar(world, 30, dayStates = live?.state?.schedule?.days) },
-        controls =
-            live?.controls(
-                live.state.schedule
-                    ?.tomorrow
-                    .orEmpty(),
-            ),
+        onSchedule = {},
+        onBuy = { ui.show("ticket") },
+        onProtect = {},
+        calendar = { BioCalendar(world, 30) },
+        controls = null,
     )
 
-internal fun insightsRouteContent(
+internal fun liveRestRouteContent(
+    date: String,
+    live: LiveRest,
+): RestRouteContent {
+    val schedule = live.state.schedule
+    return RestRouteContent(
+        state =
+            RestScreenState(
+                tomorrow = schedule?.tomorrow.orEmpty(),
+                scheduledDays =
+                    schedule
+                        ?.days
+                        ?.filterValues { it == "REST" }
+                        ?.keys
+                        ?.toList()
+                        .orEmpty(),
+                tickets = schedule?.tickets ?: 0,
+                canBuy = schedule?.canBuyTicket == true,
+            ),
+        onSchedule = live::schedule,
+        onBuy = live::requestTicket,
+        onProtect = live::protect,
+        calendar = { LiveCalendar(date, 30, schedule?.days.orEmpty()) },
+        controls = live.controls(schedule?.tomorrow.orEmpty()),
+    )
+}
+
+internal fun previewInsightsRouteContent(
     world: BioWorld,
     ui: BioController,
     argument: String,
-    live: LiveInsights? = null,
 ): InsightsRouteContent {
-    if (live != null) return liveInsightsContent(world, argument, live)
     val task = world.task(argument)
     val id = task?.s("id").orEmpty()
     val insight =
@@ -173,8 +185,8 @@ internal fun insightsRouteContent(
     )
 }
 
-private fun liveInsightsContent(
-    world: BioWorld,
+internal fun liveInsightsRouteContent(
+    date: String,
     id: String,
     live: LiveInsights,
 ): InsightsRouteContent {
@@ -209,7 +221,7 @@ private fun liveInsightsContent(
         onAdjust = { live.requestAdjustment(id) },
         onSaveReminder = { minute, mode, follow -> live.saveReminder(id, InsightsReminderDraft(minute, mode, follow)) },
         onSettings = live::openSettings,
-        calendar = { BioCalendar(world, live.period.toInt(), dayStates = detail?.days.orEmpty()) },
+        calendar = { LiveCalendar(date, live.period.toInt(), detail?.days.orEmpty()) },
         reminderDraft = display?.let { live.state.reminders[id] ?: InsightsReminderDraft(it.minute, it.mode, it.followUp) },
         editReminder = { live.editReminder(id, it) },
         busy = live.state.busy,
