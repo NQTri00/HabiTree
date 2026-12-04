@@ -9,21 +9,14 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.unit.*
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mamxanh.app.core.components.design.*
-import com.mamxanh.app.feature.garden.presentation.ui.garden.GardenIntent
 import com.mamxanh.app.feature.garden.presentation.ui.garden.GardenViewModel
 import com.mamxanh.app.feature.settings.presentation.ui.backup.BackupAction
-import com.mamxanh.app.feature.settings.presentation.ui.backup.BackupOperation
 import com.mamxanh.app.feature.settings.presentation.ui.settings.SettingsAction
-import com.mamxanh.app.feature.shop.presentation.ui.shop.ShopPendingAction
 import com.mamxanh.app.feature.shop.presentation.ui.shop.purchaseAvailability
-import com.mamxanh.app.feature.tasks.presentation.ui.detail.TaskDetailAction
-import com.mamxanh.app.feature.tasks.presentation.ui.insights.InsightsAction
-import com.mamxanh.app.feature.tasks.presentation.ui.rest.RestAction
 import com.mamxanh.app.feature.tree.domain.repository.AccessoryTree
 import com.mamxanh.app.feature.tree.presentation.ui.accessory.AccessoryAction
 import com.mamxanh.shared.model.gardenCosmetics
 import org.koin.androidx.compose.koinViewModel
-import java.util.UUID
 
 @Composable internal fun BioModal(
     world: BioWorld,
@@ -251,106 +244,25 @@ import java.util.UUID
         },
         footer = {
             if (hasFooter) {
-                val archive =
-                    if (world.native &&
-                        type == "archive" &&
-                        ui.route == "task" &&
-                        ui.param == id
-                    ) {
-                        taskDetailViewModel(id)
+                val binding =
+                    if (world.native) {
+                        bindLiveModalConfirmation(
+                            ui = ui,
+                            shop = shop,
+                            permanent = permanent,
+                            owned = owned,
+                            activeFocus = activeFocus,
+                            garden = garden,
+                            gardenState = gardenState,
+                            treeDisposition = treeDisposition,
+                            settings = settingsModel,
+                            backup = backup,
+                        )
                     } else {
-                        null
+                        previewModalConfirmation(world, ui)
                     }
-                val archiveBusy =
-                    archive
-                        ?.state
-                        ?.collectAsStateWithLifecycle()
-                        ?.value
-                        ?.busy == true
-                val focus = activeFocus.takeIf { type == "focus-end" }
-                val rest = if (world.native && ui.route == "rest" && type == "ticket") restViewModel() else null
-                val restState = rest?.state?.collectAsStateWithLifecycle()?.value
-                val insights = if (world.native && ui.route == "insights" && type == "adjust") insightsViewModel() else null
-                val insightsBusy =
-                    insights
-                        ?.state
-                        ?.collectAsStateWithLifecycle()
-                        ?.value
-                        ?.busy == true
-                val checkout: ((ShopPendingAction) -> Unit)? =
-                    shop?.let { live ->
-                        { action ->
-                            if (ui.modal == "purchase" && ui.modalId == id) {
-                                live.confirmCheckout(id, action, ui.preferredPlantingPlot)
-                            }
-                        }
-                    }
-                val confirm: (() -> Unit)? =
-                    when (type) {
-                        "purchase" ->
-                            checkout?.let { submit ->
-                                {
-                                    submit(
-                                        when {
-                                            !permanent -> ShopPendingAction.Buy
-                                            owned -> ShopPendingAction.Equip
-                                            else -> ShopPendingAction.BuyAndEquip
-                                        },
-                                    )
-                                }
-                            }
-                        "plant", "fertilizer-help" -> {
-                            { ui.go("garden") }
-                        }
-                        "discard" -> ui::discard
-                        "focus-end" -> focus?.let { it::end }
-                        "ticket" -> rest?.let { model -> { model.dispatch(RestAction.BuyTicket) } }
-                        "adjust" -> insights?.let { model -> { model.dispatch(InsightsAction.ApplyAdjustment(id)) } }
-                        "unlock" ->
-                            id.toIntOrNull()?.let { plot ->
-                                garden?.let { model -> { model.dispatch(GardenIntent.UnlockPlot(plot)) } }
-                            }
-                        "water-all" ->
-                            garden?.let { model ->
-                                { model.dispatch(GardenIntent.WaterAll(UUID.randomUUID().toString())) }
-                            }
-                        "remove", "sell" -> treeDisposition?.confirm
-                        "archive" -> archive?.let { model -> { model.dispatch(TaskDetailAction.Archive) } }
-                        "permission" -> settingsModel?.let { model -> { model.dispatch(SettingsAction.RequestPermission) } }
-                        "clear" -> backup?.let { model -> { model.dispatch(BackupAction.ClearNext) } }
-                        "clear-final" -> backup?.let { model -> { model.dispatch(BackupAction.Confirm(BackupOperation.Clear)) } }
-                        "recover" -> backup?.let { model -> { model.dispatch(BackupAction.Confirm(BackupOperation.Recover)) } }
-                        "confirm-import" -> backup?.let { model -> { model.dispatch(BackupAction.Confirm(BackupOperation.Restore)) } }
-                        else -> null
-                    }
-                val previewConfirm: () -> Unit = {
-                    when (type) {
-                        "permission" -> ui.show("permission-choice")
-                        "clear" -> ui.show("clear-final")
-                        else -> Unit
-                    }
-                }
                 val canDismiss = !ui.busy && shop?.state?.isPurchasing != true
-                val available =
-                    when (type) {
-                        "purchase" -> purchase.canSubmit && !(owned && equippedCan == id)
-                        "unlock" ->
-                            if (world.native) {
-                                gardenState?.canUnlock(id.toIntOrNull()) == true
-                            } else {
-                                world.coins >= 400 + (world.state.i("unlocked", 5) - 5).coerceAtLeast(0) * 200
-                            }
-                        "ticket" -> if (world.native) restState?.schedule?.canBuyTicket == true else world.coins >= 250
-                        else -> true
-                    }
-                val treeBusy = world.native && disposition && (treeDisposition?.quote == null || treeDisposition.loading)
-                val working =
-                    archiveBusy ||
-                        focus?.busy == true ||
-                        gardenState?.isLoading == true ||
-                        treeBusy ||
-                        restState?.busy == true ||
-                        insightsBusy
+                val purchaseAvailable = type != "purchase" || purchase.canSubmit && !(owned && equippedCan == id)
                 BioModalFooter(
                     type = type,
                     id = id,
@@ -360,11 +272,11 @@ import java.util.UUID
                     owned = owned,
                     full = full,
                     dismiss = dismiss,
-                    confirm = confirm ?: if (world.native) ({}) else previewConfirm,
+                    confirm = binding.confirm ?: {},
                     canDismiss = canDismiss,
-                    canConfirm = canDismiss && !working && available && (confirm != null || !world.native),
-                    canCheckout = checkout != null || !world.native,
-                    confirmCheckout = checkout,
+                    canConfirm = canDismiss && purchaseAvailable && binding.available && binding.confirm != null,
+                    canCheckout = binding.checkout != null || !world.native,
+                    confirmCheckout = binding.checkout,
                     pendingPurchase = if (world.native) shop?.state?.pendingAction else ui.preview.purchase,
                     quantity = quantity,
                     equippedCan = equippedCan,
