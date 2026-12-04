@@ -17,6 +17,7 @@ import com.mamxanh.app.feature.tasks.presentation.ui.list.TaskListAction
 import com.mamxanh.app.feature.tasks.presentation.ui.list.TaskListItem
 import com.mamxanh.app.feature.tasks.presentation.ui.list.TaskListRow
 import com.mamxanh.app.feature.tasks.presentation.ui.list.TaskListState
+import com.mamxanh.shared.localization.AppLanguage
 import com.mamxanh.shared.localization.AppText
 import com.mamxanh.shared.localization.TextKey
 import org.json.JSONObject
@@ -87,12 +88,12 @@ internal fun taskListRouteContent(
     )
 }
 
-@Preview(name = "Task row", widthDp = 335, showBackground = true)
+@Preview(name = "Task row", widthDp = 335, showBackground = true, locale = "vi")
 @Composable
 private fun BioTaskRowPreview() {
     val context = LocalContext.current
-    val world = remember(context) { BioWorld.reference(context) }
-    val title = AppText.text(TextKey.CopyDoc10TrangSachA3c873)
+    val world = remember(context) { BioWorld.reference(context, AppLanguage.Vietnamese) }
+    val title = AppText.forLanguage(TextKey.CopyDoc10TrangSachA3c873, AppLanguage.Vietnamese)
     val task = remember(world, title) { JSONObject(world.tasks.first().toString()).put("title", title) }
     BioTheme(world, "1") { BioTaskRow(task, remember { BioController("tasks") }) }
 }

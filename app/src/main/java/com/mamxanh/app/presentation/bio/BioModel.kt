@@ -1,6 +1,7 @@
 package com.mamxanh.app.presentation.bio
 
 import android.content.Context
+import com.mamxanh.shared.localization.AppLanguage
 import com.mamxanh.shared.localization.AppText
 import com.mamxanh.shared.localization.TextKey
 import org.json.JSONArray
@@ -96,7 +97,10 @@ internal data class BioWorld(
     fun record(id: String) = records.firstOrNull { it.s("id") == id } ?: JSONObject()
 
     companion object {
-        fun reference(context: Context): BioWorld {
+        fun reference(
+            context: Context,
+            language: AppLanguage = AppText.language,
+        ): BioWorld {
             val data =
                 JSONObject(
                     context.assets
@@ -109,7 +113,9 @@ internal data class BioWorld(
                 items: List<JSONObject>,
                 vararg fields: String,
             ) {
-                items.forEach { item -> fields.forEach { field -> if (item.has(field))item.put(field, AppText.builtIn(item.s(field))) } }
+                items.forEach { item ->
+                    fields.forEach { field -> if (item.has(field)) item.put(field, AppText.builtIn(item.s(field), language)) }
+                }
             }
             val catalog = data.o("catalog")
             owned(catalog.a("species").objects(), "name", "description")

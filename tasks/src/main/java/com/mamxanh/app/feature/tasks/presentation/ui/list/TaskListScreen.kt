@@ -8,12 +8,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.tooling.preview.Preview
 import com.mamxanh.app.core.components.design.*
 import com.mamxanh.core.ui.R
+import com.mamxanh.shared.localization.AppLanguage
 import com.mamxanh.shared.localization.AppText
 import com.mamxanh.shared.localization.TextKey
 
@@ -127,6 +129,7 @@ fun TaskListRow(
     onOpen: () -> Unit,
     onComplete: () -> Unit,
 ) {
+    val language = AppLanguage.fromTag(LocalConfiguration.current.locales[0].toLanguageTag())
     val done = task.done
     val timer = task.timer
     val completionLabel =
@@ -179,7 +182,7 @@ fun TaskListRow(
                     if (done) {
                         stringResource(R.string.copy_da_xong_565e93)
                     } else {
-                        AppText.category(task.category) +
+                        AppText.category(task.category, language) +
                             (if (timer)stringResource(R.string.copy_0_phut_c0bcb0, task.minutes)else "")
                     },
                     size = AppTypography.SIZE_11,

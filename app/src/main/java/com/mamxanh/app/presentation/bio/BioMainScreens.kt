@@ -22,6 +22,7 @@ import com.mamxanh.app.core.components.design.AppSpacing
 import com.mamxanh.app.core.components.design.AppTypography
 import com.mamxanh.app.feature.home.presentation.ui.home.HomeReward
 import com.mamxanh.core.ui.R
+import com.mamxanh.shared.localization.AppLanguage
 import com.mamxanh.shared.localization.AppText
 import com.mamxanh.shared.localization.TextKey
 import org.json.JSONObject
@@ -249,11 +250,11 @@ internal fun BioProductCard(
     }
 }
 
-@Preview(name = "Shop products", widthDp = 335, showBackground = true)
+@Preview(name = "Shop products", widthDp = 335, showBackground = true, locale = "vi")
 @Composable
 private fun BioProductPreview() {
     val context = LocalContext.current
-    val world = remember(context) { BioWorld.reference(context) }
+    val world = remember(context) { BioWorld.reference(context, AppLanguage.Vietnamese) }
     val ui = remember { BioController() }
     BioTheme(world, "1") {
         Column {

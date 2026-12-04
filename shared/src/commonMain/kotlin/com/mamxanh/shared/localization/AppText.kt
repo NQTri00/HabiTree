@@ -85,13 +85,23 @@ object AppText {
     }
 
     /** Existing category storage values stay stable across language changes and upgrades. */
-    fun category(storageValue: String): String {
+    fun category(storageValue: String): String = category(storageValue, language)
+
+    fun category(
+        storageValue: String,
+        language: AppLanguage,
+    ): String {
         val key = GeneratedCopy.categories.firstOrNull { canonical(it) == storageValue } ?: return storageValue
-        return text(key)
+        return forLanguage(key, language)
     }
 
     /** Resolve old app-owned catalog/history labels at an explicit presentation boundary. */
-    fun builtIn(value: String): String {
+    fun builtIn(value: String): String = builtIn(value, language)
+
+    fun builtIn(
+        value: String,
+        language: AppLanguage,
+    ): String {
         val index = GeneratedCopy.vi.indexOf(value).takeIf { it >= 0 } ?: GeneratedCopy.en.indexOf(value).takeIf { it >= 0 } ?: return value
         return (if (language == AppLanguage.English)GeneratedCopy.en else GeneratedCopy.vi)[index]
     }
