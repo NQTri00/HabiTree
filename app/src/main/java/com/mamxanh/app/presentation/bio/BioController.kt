@@ -3,7 +3,6 @@ package com.mamxanh.app.presentation.bio
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.Saver
 import com.mamxanh.app.core.presentation.navigation.HabiTreeNavigator
-import com.mamxanh.app.feature.home.presentation.ui.home.HomeTreeState
 import org.json.JSONObject
 
 @Stable internal class BioController(
@@ -28,16 +27,16 @@ import org.json.JSONObject
             if (value != "discard") pendingDiscard = null
         }
     var modalId by mutableStateOf("")
-    val homeTreeState = HomeTreeState()
     var nativeHomeSelection: (() -> String)? = null
-    val selectedHomeTreeId: String get() = nativeHomeSelection?.invoke() ?: homeTreeState.selectedId
+    val selectedHomeTreeId: String
+        get() = if (world?.native == true) nativeHomeSelection?.invoke() ?: "0" else preview.homeTree.selectedId
     val preview by lazy(LazyThreadSafetyMode.NONE) { BioPreviewState() }
     var pendingTreeTab by mutableStateOf<String?>(null)
     var pendingShopTab by mutableStateOf<String?>(null)
     var message by mutableStateOf("")
     var modalMessage by mutableStateOf("")
     var backupWorking: (() -> Boolean)? = null
-    val busy: Boolean get() = backupWorking?.invoke() ?: preview.busy
+    val busy: Boolean get() = if (world?.native == true) backupWorking?.invoke() == true else preview.busy
     var preferredPlantingPlot by mutableStateOf<Int?>(null)
     var accessoryTargetArgument by mutableStateOf("")
         private set
@@ -105,7 +104,6 @@ import org.json.JSONObject
             "modalId" to modalId,
             "treeTabRequest" to pendingTreeTab.orEmpty(),
             "shopTabRequest" to pendingShopTab.orEmpty(),
-            "homeTree" to homeTreeState.selectedId,
             "targetTree" to accessoryTargetArgument,
             "plot" to preferredPlantingPlot?.toString().orEmpty(),
             "pendingRoute" to
@@ -135,7 +133,6 @@ import org.json.JSONObject
                     val s = JSONObject(raw)
                     BioController(s.s("route", "home"), s.s("param"), s.s("modal").takeUnless { it == "confirm-import" }.orEmpty()).apply {
                         modalId = s.s("modalId")
-                        homeTreeState.selectedId = s.s("homeTree", "0")
                         accessoryTargetArgument = s.s("targetTree")
                         preferredPlantingPlot = s.s("plot").toIntOrNull()
                         if (modal == "discard") {
@@ -279,7 +276,7 @@ import org.json.JSONObject
 
     fun selectPreviewTree(id: String) {
         if (world?.native == true) return
-        homeTreeState.selectedId = id
+        preview.homeTree.selectedId = id
         modal = ""
     }
 

@@ -77,7 +77,7 @@ import com.mamxanh.shared.localization.TextKey
         remember {
             BioController(route, param, modal).apply {
                 modalId = id
-                homeTreeState.selectedId = home
+                preview.homeTree.selectedId = home
                 preview.onboarding.step = step
                 if (requestedBusy) {
                     preview.busy = true

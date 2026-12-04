@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.mamxanh.app.feature.garden.presentation.ui.garden.GardenBrowseState
 import com.mamxanh.app.feature.garden.presentation.ui.garden.PlantingSelectionState
+import com.mamxanh.app.feature.home.presentation.ui.home.HomeTreeState
 import com.mamxanh.app.feature.home.presentation.ui.onboarding.OnboardingSelectionState
 import com.mamxanh.app.feature.settings.presentation.SettingsRequestState
 import com.mamxanh.app.feature.shop.presentation.ui.shop.ShopPendingAction
@@ -14,6 +15,7 @@ import com.mamxanh.app.feature.tasks.presentation.ui.list.TaskScreenSelection
 import com.mamxanh.app.feature.tree.presentation.ui.detail.TreeDetailSelection
 
 internal class BioPreviewState {
+    val homeTree = HomeTreeState()
     val treeDetail = TreeDetailSelection()
     val shopSelection = ShopSelectionState()
     val plantingSelection = PlantingSelectionState()
