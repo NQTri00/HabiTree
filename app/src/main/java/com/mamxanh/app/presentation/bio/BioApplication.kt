@@ -11,35 +11,9 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.*
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mamxanh.app.core.components.design.*
 import com.mamxanh.app.core.presentation.navigation.HabiTreeRouteRegistry
 import com.mamxanh.app.di.previewRouteRegistry
-import com.mamxanh.app.feature.catalog.presentation.navigation.LocalEncyclopediaRouteContent
-import com.mamxanh.app.feature.catalog.presentation.navigation.LocalSpeciesRouteContent
-import com.mamxanh.app.feature.garden.presentation.navigation.LocalGardenRouteContent
-import com.mamxanh.app.feature.home.presentation.navigation.LocalHomeRouteContent
-import com.mamxanh.app.feature.home.presentation.navigation.LocalOnboardingRouteContent
-import com.mamxanh.app.feature.home.presentation.ui.home.HomeAction
-import com.mamxanh.app.feature.inventory.presentation.navigation.LocalInventoryRouteContent
-import com.mamxanh.app.feature.settings.presentation.navigation.BackupRouteContent
-import com.mamxanh.app.feature.settings.presentation.navigation.LocalBackupRouteContent
-import com.mamxanh.app.feature.settings.presentation.navigation.LocalSettingsRouteContent
-import com.mamxanh.app.feature.settings.presentation.ui.backup.BackupAction
-import com.mamxanh.app.feature.shop.presentation.navigation.LocalShopRouteContent
-import com.mamxanh.app.feature.stats.presentation.navigation.LocalAchievementsRouteContent
-import com.mamxanh.app.feature.stats.presentation.navigation.LocalStatisticsRouteContent
-import com.mamxanh.app.feature.stats.presentation.navigation.LocalTimelineRouteContent
-import com.mamxanh.app.feature.stats.presentation.navigation.LocalWeeklyReviewRouteContent
-import com.mamxanh.app.feature.tasks.presentation.navigation.FocusRouteContent
-import com.mamxanh.app.feature.tasks.presentation.navigation.LocalFocusRouteContent
-import com.mamxanh.app.feature.tasks.presentation.navigation.LocalInsightsRouteContent
-import com.mamxanh.app.feature.tasks.presentation.navigation.LocalRestRouteContent
-import com.mamxanh.app.feature.tasks.presentation.navigation.LocalTaskDetailRouteContent
-import com.mamxanh.app.feature.tasks.presentation.navigation.LocalTaskFormRouteContent
-import com.mamxanh.app.feature.tasks.presentation.navigation.LocalTaskListRouteContent
-import com.mamxanh.app.feature.tasks.presentation.navigation.LocalTemplatesRouteContent
-import com.mamxanh.app.feature.tree.presentation.navigation.LocalTreeRouteContent
 import com.mamxanh.shared.localization.AppText
 import com.mamxanh.shared.localization.TextKey
 
@@ -109,180 +83,22 @@ import com.mamxanh.shared.localization.TextKey
             val compactActions = compactScreen && ui.route in listOf("task-new", "templates", "focus")
             val actionDockVisible = compactActions && !inlineLandscapeFocus
             val navigationVisible = ui.route !in listOf("onboard", "data") && !compactActions
-            CompositionLocalProvider(
-                LocalBioExpanded provides (!world.native && ui.preview.expanded),
-                LocalStatisticsRouteContent provides {
-                    if (world.native) liveStatisticsRouteContent(liveDataVersion, ui) else statisticsRouteContent(world, ui)
-                },
-                LocalWeeklyReviewRouteContent provides {
-                    if (world.native) {
-                        liveWeeklyReviewRouteContent(world.date, bindLiveJournal(ui, liveDataVersion, loadTimeline = false))
-                    } else {
-                        previewWeeklyReviewRouteContent(world, ui)
-                    }
-                },
-                LocalAchievementsRouteContent provides {
-                    if (world.native) liveAchievements(liveDataVersion, ui) else previewAchievements()
-                },
-                LocalTimelineRouteContent provides {
-                    if (world.native) {
-                        liveTimelineRouteContent(bindLiveJournal(ui, liveDataVersion, loadTimeline = true))
-                    } else {
-                        previewTimelineRouteContent(world, ui)
-                    }
-                },
-                LocalGardenRouteContent provides {
-                    if (world.native) liveGardenRouteContent(liveDataVersion, ui) else gardenRouteContent(world, ui)
-                },
-                LocalEncyclopediaRouteContent provides {
-                    if (liveCatalog == null) previewEncyclopediaRouteContent(world, ui) else liveEncyclopediaRouteContent(liveCatalog)
-                },
-                LocalSpeciesRouteContent provides { argument ->
-                    if (liveCatalog ==
-                        null
-                    ) {
-                        previewSpeciesRouteContent(world, ui, argument)
-                    } else {
-                        liveSpeciesRouteContent(argument, liveCatalog)
-                    }
-                },
-                LocalSettingsRouteContent provides {
-                    if (world.native) liveSettingsRouteContent(ui) else settingsRouteContent(world, ui)
-                },
-                LocalBackupRouteContent provides {
-                    if (world.native) {
-                        val model = backupViewModel()
-                        val backup by model.state.collectAsStateWithLifecycle()
-                        BackupRouteContent(backup.display) { model.dispatch(BackupAction.Screen(it)) }
-                    } else {
-                        previewBackupRouteContent(world, ui)
-                    }
-                },
-                LocalRestRouteContent provides {
-                    if (world.native) {
-                        liveRestRouteContent(world.date, bindLiveRest(liveDataVersion, ui))
-                    } else {
-                        previewRestRouteContent(world, ui)
-                    }
-                },
-                LocalInsightsRouteContent provides { argument ->
-                    if (world.native) {
-                        liveInsightsRouteContent(world.date, argument, bindLiveInsights(liveDataVersion, ui, argument))
-                    } else {
-                        previewInsightsRouteContent(world, ui, argument)
-                    }
-                },
-                LocalTemplatesRouteContent provides {
-                    val actions: (@Composable () -> Unit)? =
-                        when {
-                            compactScreen -> null
-                            liveTemplates != null -> {
-                                { liveTemplates.Actions() }
-                            }
-                            !world.native -> {
-                                { BioTemplateActions(ui) }
-                            }
-                            else -> null
-                        }
-                    if (world.native) {
-                        liveTemplates?.content(actions)
-                    } else {
-                        previewTemplatesRouteContent(world, ui, actions)
-                    }
-                },
-                LocalTaskListRouteContent provides {
-                    if (world.native) liveTaskListRouteContent(ui) else taskListRouteContent(world, ui)
-                },
-                LocalTaskDetailRouteContent provides { argument ->
-                    if (world.native) liveTaskDetailRouteContent(ui, argument) else taskDetailRouteContent(world, ui, argument)
-                },
-                LocalTaskFormRouteContent provides { argument ->
-                    if (world.native) {
-                        liveForm?.takeIf { ui.param == argument }?.content(compactScreen)
-                    } else {
-                        previewTaskFormRouteContent(
-                            world,
-                            ui,
-                            argument,
-                            if (compactScreen) {
-                                null
-                            } else {
-                                { BioTaskFormActions(world, ui) }
-                            },
-                        )
-                    }
-                },
-                LocalFocusRouteContent provides { argument ->
-                    if (world.native) {
-                        liveFocus?.takeIf { ui.param == argument }?.let { focus ->
-                            FocusRouteContent(
-                                state = focus.display(bioDisplayDate(world.date)),
-                                onTask = focus::selectTask,
-                                onMinutes = focus::setMinutes,
-                                actions =
-                                    if (actionDockVisible) {
-                                        null
-                                    } else {
-                                        { focus.Actions(liveDataVersion.loading) }
-                                    },
-                            )
-                        }
-                    } else {
-                        previewFocusRouteContent(
-                            world,
-                            ui,
-                            argument,
-                            if (actionDockVisible) {
-                                null
-                            } else {
-                                { BioFocusActions(world, ui) }
-                            },
-                        )
-                    }
-                },
-                LocalInventoryRouteContent provides {
-                    if (world.native) {
-                        liveInventoryRouteContent(liveDataVersion, ui, accessoryCatalog)
-                    } else {
-                        previewInventoryRouteContent(world, ui)
-                    }
-                },
-                LocalShopRouteContent provides { argument ->
-                    if (liveShop ==
-                        null
-                    ) {
-                        previewShopRouteContent(world, ui, argument)
-                    } else {
-                        liveShopRouteContent(ui, argument, liveShop, accessoryCatalog)
-                    }
-                },
-                LocalHomeRouteContent provides {
-                    if (liveHome == null) {
-                        previewHomeRouteContent(world, ui, shortScreen)
-                    } else {
-                        liveHomeRouteContent(world.date, shortScreen, ui.busy, liveHome.state, liveHome.dispatch, accessoryCatalog)
-                    }
-                },
-                LocalOnboardingRouteContent provides {
-                    if (world.native) {
-                        liveOnboardingRouteContent(
-                            ui,
-                            gutter.value.toInt(),
-                            refreshWorld,
-                        )
-                    } else {
-                        previewOnboardingRouteContent(world, ui, gutter.value.toInt())
-                    }
-                },
-                LocalTreeRouteContent provides { argument ->
-                    if (world.native) {
-                        liveTreeRouteContent(liveDataVersion, ui, argument, compactScreen, accessoryCatalog) { id ->
-                            liveHome?.dispatch?.invoke(HomeAction.SelectTree(id))
-                        }
-                    } else {
-                        treeRouteContent(world, ui, argument, compactScreen)
-                    }
-                },
+            BioRouteBindings(
+                world = world,
+                ui = ui,
+                liveDataVersion = liveDataVersion,
+                liveHome = liveHome,
+                liveCatalog = liveCatalog,
+                liveShop = liveShop,
+                liveForm = liveForm,
+                liveTemplates = liveTemplates,
+                liveFocus = liveFocus,
+                accessoryCatalog = accessoryCatalog,
+                gutter = gutter,
+                compactScreen = compactScreen,
+                shortScreen = shortScreen,
+                actionDockVisible = actionDockVisible,
+                refreshWorld = refreshWorld,
             ) {
                 Column(Modifier.fillMaxSize()) {
                     val title =
