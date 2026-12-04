@@ -182,11 +182,16 @@ import com.mamxanh.shared.localization.TextKey
                             liveTemplates != null -> {
                                 { liveTemplates.Actions() }
                             }
-                            else -> {
+                            !world.native -> {
                                 { BioTemplateActions(ui) }
                             }
+                            else -> null
                         }
-                    liveTemplates?.content(actions) ?: previewTemplatesRouteContent(world, ui, actions)
+                    if (world.native) {
+                        liveTemplates?.content(actions)
+                    } else {
+                        previewTemplatesRouteContent(world, ui, actions)
+                    }
                 },
                 LocalTaskListRouteContent provides {
                     if (world.native) liveTaskListRouteContent(ui) else taskListRouteContent(world, ui)
@@ -195,10 +200,10 @@ import com.mamxanh.shared.localization.TextKey
                     if (world.native) liveTaskDetailRouteContent(ui, argument) else taskDetailRouteContent(world, ui, argument)
                 },
                 LocalTaskFormRouteContent provides { argument ->
-                    if (liveForm != null && ui.param == argument) {
-                        liveForm.content(compactScreen)
+                    if (world.native) {
+                        liveForm?.takeIf { ui.param == argument }?.content(compactScreen)
                     } else {
-                        taskFormRouteContent(
+                        previewTaskFormRouteContent(
                             world,
                             ui,
                             argument,
@@ -211,18 +216,20 @@ import com.mamxanh.shared.localization.TextKey
                     }
                 },
                 LocalFocusRouteContent provides { argument ->
-                    if (liveFocus != null) {
-                        FocusRouteContent(
-                            state = liveFocus.display(bioDisplayDate(world.date)),
-                            onTask = liveFocus::selectTask,
-                            onMinutes = liveFocus::setMinutes,
-                            actions =
-                                if (actionDockVisible) {
-                                    null
-                                } else {
-                                    { liveFocus.Actions(liveDataVersion.loading) }
-                                },
-                        )
+                    if (world.native) {
+                        liveFocus?.takeIf { ui.param == argument }?.let { focus ->
+                            FocusRouteContent(
+                                state = focus.display(bioDisplayDate(world.date)),
+                                onTask = focus::selectTask,
+                                onMinutes = focus::setMinutes,
+                                actions =
+                                    if (actionDockVisible) {
+                                        null
+                                    } else {
+                                        { focus.Actions(liveDataVersion.loading) }
+                                    },
+                            )
+                        }
                     } else {
                         previewFocusRouteContent(
                             world,

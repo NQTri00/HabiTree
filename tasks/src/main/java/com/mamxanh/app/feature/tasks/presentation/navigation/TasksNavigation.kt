@@ -112,7 +112,7 @@ class TemplatesRouteContent(
 )
 
 val LocalTemplatesRouteContent =
-    compositionLocalOf<() -> TemplatesRouteContent> {
+    compositionLocalOf<() -> TemplatesRouteContent?> {
         error("Templates route requires its state and actions")
     }
 
@@ -149,7 +149,7 @@ class TaskFormRouteContent(
 )
 
 val LocalTaskFormRouteContent =
-    compositionLocalOf<(String) -> TaskFormRouteContent> {
+    compositionLocalOf<(String) -> TaskFormRouteContent?> {
         error("TaskForm route requires its state and actions")
     }
 
@@ -161,7 +161,7 @@ class FocusRouteContent(
 )
 
 val LocalFocusRouteContent =
-    compositionLocalOf<(String) -> FocusRouteContent> {
+    compositionLocalOf<(String) -> FocusRouteContent?> {
         error("Focus route requires its state and actions")
     }
 
@@ -188,7 +188,7 @@ val tasksFeatureNavigation =
             )
         }) { TaskDetailsKey(it) },
         HabiTreeFeatureDestination("task-new", content = {
-            val content = LocalTaskFormRouteContent.current(it.argument)
+            val content = LocalTaskFormRouteContent.current(it.argument) ?: return@HabiTreeFeatureDestination
             TaskFormScreen(
                 state = content.state,
                 actions = content.actions,
@@ -196,7 +196,7 @@ val tasksFeatureNavigation =
             )
         }) { TaskFormKey(it) },
         HabiTreeFeatureDestination("focus", content = {
-            val content = LocalFocusRouteContent.current(it.argument)
+            val content = LocalFocusRouteContent.current(it.argument) ?: return@HabiTreeFeatureDestination
             FocusScreen(
                 state = content.state,
                 onTask = content.onTask,
@@ -205,7 +205,7 @@ val tasksFeatureNavigation =
             )
         }) { FocusKey(it) },
         HabiTreeFeatureDestination("templates", content = {
-            val content = LocalTemplatesRouteContent.current()
+            val content = LocalTemplatesRouteContent.current() ?: return@HabiTreeFeatureDestination
             TaskTemplatesScreen(
                 templates = content.templates,
                 chosen = content.chosen,
