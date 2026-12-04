@@ -21,35 +21,20 @@ import com.mamxanh.core.ui.R
 internal fun BioModalFooter(
     type: String,
     id: String,
-    world: BioWorld,
-    ui: BioController,
     purchase: PurchaseAvailability,
     seed: Boolean,
     permanent: Boolean,
     owned: Boolean,
     full: Boolean,
     dismiss: () -> Unit,
-    confirmArchive: (() -> Unit)? = null,
-    archiveBusy: Boolean = false,
-    confirmFocusEnd: (() -> Unit)? = null,
-    focusBusy: Boolean = false,
-    confirmGardenAction: (() -> Unit)? = null,
-    gardenBusy: Boolean = false,
-    canUnlock: Boolean? = null,
-    confirmDisposition: (() -> Unit)? = null,
-    treeBusy: Boolean = false,
-    confirmTicket: (() -> Unit)? = null,
-    restBusy: Boolean = false,
-    canBuyTicket: Boolean? = null,
-    confirmAdjustment: (() -> Unit)? = null,
-    insightsBusy: Boolean = false,
+    confirm: () -> Unit,
+    canDismiss: Boolean,
+    canConfirm: Boolean,
+    canCheckout: Boolean,
     confirmCheckout: ((ShopPendingAction) -> Unit)? = null,
-    shopBuying: Boolean = false,
     pendingPurchase: ShopPendingAction? = null,
-    quantity: Int = ui.preview.shopSelection.quantity,
-    equippedCan: String = world.state.s("equipped"),
-    requestPermission: (() -> Unit)? = null,
-    backupAction: (() -> Unit)? = null,
+    quantity: Int = 1,
+    equippedCan: String = "",
 ) {
     HorizontalDivider(color = bp.line)
     Row(
@@ -70,7 +55,7 @@ internal fun BioModalFooter(
                 }
             BioButton(stringResource(buyLabel), {
                 confirmCheckout?.invoke(ShopPendingAction.Buy)
-            }, Modifier.weight(1f), secondary = true, enabled = purchase.canSubmit)
+            }, Modifier.weight(1f), secondary = true, enabled = canCheckout && purchase.canSubmit)
             BioButton(
                 stringResource(
                     when {
@@ -84,7 +69,7 @@ internal fun BioModalFooter(
                 },
                 Modifier.weight(1f),
                 enabled =
-                    !full && purchase.canSubmit,
+                    !full && canCheckout && purchase.canSubmit,
             )
         } else {
             BioButton(
@@ -99,7 +84,7 @@ internal fun BioModalFooter(
                 dismiss,
                 Modifier.weight(1f),
                 secondary = true,
-                enabled = !ui.busy && !shopBuying,
+                enabled = canDismiss,
             )
             val label =
                 when (type) {
@@ -123,7 +108,7 @@ internal fun BioModalFooter(
                         } else {
                             stringResource(R.string.copy_mua_c86bcd)
                         }
-                    ;"plant" -> stringResource(R.string.copy_xem_o_khoa_2d0677)
+                    "plant" -> stringResource(R.string.copy_xem_o_khoa_2d0677)
                     "water-all" -> stringResource(R.string.copy_tuoi_cay_0990f6)
                     "unlock" -> stringResource(R.string.copy_mo_o_6d274c)
                     "fertilizer-help" -> stringResource(R.string.copy_chon_cay_61f0ec)
@@ -140,46 +125,13 @@ internal fun BioModalFooter(
                     "focus-end" -> stringResource(R.string.copy_ket_thuc_351849)
                     else -> stringResource(R.string.copy_xac_nhan_1503b0)
                 }
-            val enabled =
-                !ui.busy &&
-                    !shopBuying &&
-                    !archiveBusy &&
-                    !focusBusy &&
-                    !gardenBusy &&
-                    !treeBusy &&
-                    !restBusy &&
-                    !insightsBusy &&
-                    when (type) {
-                        "purchase" -> purchase.canSubmit && !(owned && equippedCan == id)
-                        "unlock" ->
-                            canUnlock ?: (world.coins >= 400 + (world.state.i("unlocked", 5) - 5).coerceAtLeast(0) * 200)
-                        "ticket" -> canBuyTicket ?: (world.coins >= 250)
-                        else -> true
-                    }
-            BioButton(label, {
-                when (type) {
-                    "purchase" ->
-                        confirmCheckout?.invoke(
-                            when {
-                                !permanent -> ShopPendingAction.Buy
-                                owned -> ShopPendingAction.Equip
-                                else -> ShopPendingAction.BuyAndEquip
-                            },
-                        )
-                    "plant", "fertilizer-help" -> ui.go("garden")
-                    "discard" -> ui.discard()
-                    "focus-end" -> confirmFocusEnd?.invoke()
-                    "ticket" -> confirmTicket?.invoke()
-                    "adjust" -> confirmAdjustment?.invoke()
-                    "unlock", "water-all" -> confirmGardenAction?.invoke()
-                    "remove", "sell" -> confirmDisposition?.invoke()
-                    "archive" -> if (confirmArchive != null) confirmArchive() else Unit
-                    "permission" -> if (requestPermission != null) requestPermission() else ui.show("permission-choice")
-                    "clear" -> if (backupAction != null) backupAction() else ui.show("clear-final")
-                    "clear-final", "recover", "confirm-import" -> backupAction?.invoke()
-                    else -> Unit
-                }
-            }, Modifier.weight(1f), enabled = enabled, danger = type in listOf("remove", "sell", "clear-final"))
+            BioButton(
+                label,
+                confirm,
+                Modifier.weight(1f),
+                enabled = canConfirm,
+                danger = type in listOf("remove", "sell", "clear-final"),
+            )
         }
     }
 }
@@ -192,6 +144,21 @@ private fun BioModalFooterPreview() {
     val ui = remember { BioController("tree") }
     val purchase = ui.preview.shopSelection.purchaseAvailability(world.coins, 0, false, false, false)
     BioTheme(world, "1") {
-        Column { BioModalFooter("remove", "1", world, ui, purchase, false, false, false, false, {}) }
+        Column {
+            BioModalFooter(
+                type = "remove",
+                id = "1",
+                purchase = purchase,
+                seed = false,
+                permanent = false,
+                owned = false,
+                full = false,
+                dismiss = {},
+                confirm = {},
+                canDismiss = true,
+                canConfirm = true,
+                canCheckout = false,
+            )
+        }
     }
 }
