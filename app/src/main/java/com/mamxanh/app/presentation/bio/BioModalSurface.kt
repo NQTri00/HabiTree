@@ -30,8 +30,8 @@ private object ModalTokens {
     val Elevation = AppDimensions.Dp12
     val BorderWidth = AppDimensions.Dp1
     val ContentSideInset = AppDimensions.Dp16
-    val HeaderTopInset = AppDimensions.Dp14
-    val HeaderBottomInset = AppDimensions.Dp8
+    val HeaderTopInset = AppDimensions.Dp9
+    val HeaderBottomInset = AppDimensions.Dp3
     val HeaderActionGap = AppDimensions.Dp8
     val BodyTopInset = AppDimensions.Dp12
     val BodyBottomInset = AppDimensions.Dp18
