@@ -25,27 +25,20 @@ import com.mamxanh.core.ui.R
     onMore: () -> Unit,
     showWallet: Boolean = true,
 ) {
+    val configuration = LocalConfiguration.current
+    val compactWidth = configuration.screenWidthDp < AppThemeEffects.COMPACT_WIDTH
+    val tallPhone =
+        configuration.screenWidthDp <= AppThemeEffects.MOBILE_HEADER_MAX_WIDTH &&
+            configuration.screenHeightDp >= AppThemeEffects.COMPACT_HEIGHT
+    val useDesktopHeaderInset = primary && !tallPhone
+    val sideInset = if (compactWidth) AppDimensions.Dp14 else AppDimensions.Dp20
     Column(Modifier.fillMaxWidth()) {
         Row(
             Modifier.fillMaxWidth().height(AppDimensions.Dp71).padding(
-                start =
-                    if (LocalConfiguration.current.screenWidthDp <
-                        AppThemeEffects.COMPACT_WIDTH
-                    ) {
-                        AppDimensions.Dp14
-                    } else {
-                        AppDimensions.Dp20
-                    },
-                end =
-                    if (LocalConfiguration.current.screenWidthDp <
-                        AppThemeEffects.COMPACT_WIDTH
-                    ) {
-                        AppDimensions.Dp14
-                    } else {
-                        AppDimensions.Dp20
-                    },
-                top = if (primary) AppDimensions.Dp14 else AppDimensions.Dp10,
-                bottom = if (primary) AppDimensions.Dp6 else AppDimensions.Dp8,
+                start = sideInset,
+                end = sideInset,
+                top = if (useDesktopHeaderInset) AppDimensions.Dp14 else AppDimensions.Dp10,
+                bottom = if (useDesktopHeaderInset) AppDimensions.Dp6 else AppDimensions.Dp8,
             ),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(AppDimensions.Dp4),

@@ -16,6 +16,7 @@ object AppThemeEffects {
     const val MONOSPACE_TRACKING_CORRECTION = .05f
     const val COMPACT_WIDTH = 359
     const val COMPACT_HEIGHT = 500
+    const val MOBILE_HEADER_MAX_WIDTH = 740
     const val THREE_COLUMN_CATALOG_WIDTH = 360
     const val LARGE_FONT_SCALE = 1.2f
     const val COLLECTION_LARGE_FONT_SCALE = 1.25f
