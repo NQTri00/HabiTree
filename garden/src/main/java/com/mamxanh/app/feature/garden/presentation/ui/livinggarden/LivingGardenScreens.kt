@@ -30,15 +30,6 @@ internal fun newKey() =
         .randomUUID()
         .toString()
 
-internal fun dateLabel(at: Long) =
-    if (at <=
-        0
-    ) {
-        AppText.text(TextKey.CopyChuaGhiNhanF7654d)
-    } else {
-        java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.getDefault()).format(java.util.Date(at))
-    }
-
 @Composable
 fun LivingGardenScreen(
     state: LivingGardenUiState,

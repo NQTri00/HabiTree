@@ -255,55 +255,22 @@ fun GardenScreen(
         onDismissUnlock = { unlockingPlotId = null },
         onIntent = onIntent,
     )
-    selectedSeed?.let { seed ->
-        val available =
-            plots.any {
-                it.isUnlocked &&
-                    it.treeId == null &&
-                    (selectedPlotId == null || it.id == selectedPlotId)
-            }
-        if (available) {
-            PlantingDialog(
-                seed,
-                garden.inventory[seed.id] ?: 0,
-                targetPlotId = selectedPlotId ?: plots.firstOrNull { it.isUnlocked && it.treeId == null }?.id,
-                availablePlotIds = plots.filter { it.isUnlocked && it.treeId == null }.map { it.id },
-                onSelectPlot = { selectedPlotId = it },
-                onDismiss = onDismissPlanting,
-                onPlant = { name ->
-                    onIntent(GardenIntent.Plant(seed.id, name, selectedPlotId))
-                    onDismissPlanting()
-                },
-            )
-        } else {
-            MintDialog(AppText.text(TextKey.CopyChuaCoOTrong6abd67), onDismissPlanting, AppText.text(TextKey.CopyXemOKhoa2d0677), {
-                onDismissPlanting()
-                unlockingPlotId = plots.firstOrNull { !it.isUnlocked }?.id
-            }) {
-                Text(
-                    AppText.text(TextKey.CopyHatVanOTrongTuiMoThemOTrongDeGieoCay54d8b7),
-                    color = Muted,
-                    fontSize = AppTypography.Sp12,
-                    lineHeight = AppTypography.Sp17,
-                )
-            }
-        }
+    if (selectedSeed != null) {
+        GardenPlantingSelectionDialog(
+            seed = selectedSeed,
+            stock = garden.inventory[selectedSeed.id] ?: 0,
+            plots = plots,
+            selectedPlotId = selectedPlotId,
+            onSelectPlot = { selectedPlotId = it },
+            onShowLockedPlot = { unlockingPlotId = it },
+            onDismiss = onDismissPlanting,
+            onIntent = onIntent,
+        )
     }
     state.message?.let { message ->
         MintFeedback(message, { onIntent(GardenIntent.DismissMessage) })
     }
 }
-
-internal fun sampleGarden() =
-    Garden(
-        trees =
-            listOf(
-                Tree(1, "cherry", AppText.text(TextKey.CopyDaoHong76f74f), 68, "2026-01-01"),
-                Tree(2, "pine", AppText.text(TextKey.CopyThongNho84a4db), 24, "2026-01-02", wateredToday = true),
-                Tree(3, "succulent", AppText.text(TextKey.CopySenDaB2d005), 12, "2026-01-03"),
-            ),
-        inventory = mapOf("cherry" to 1, "pine" to 1),
-    )
 
 @Preview(name = "Nursery · normal", widthDp = 360, heightDp = 800)
 @Preview(name = "Nursery · large text", widthDp = 360, heightDp = 800, fontScale = 1.3f)
@@ -320,19 +287,7 @@ fun GardenScreenPopulatedPreview() {
 )
 @Composable
 fun GardenExtendedPlotsPreview() {
-    val fixture =
-        sampleGarden().copy(
-            plots =
-                listOf(
-                    GardenPlot(1, true, 1L),
-                    GardenPlot(2, true, 2L),
-                    GardenPlot(3, true),
-                    GardenPlot(4, true, 3L),
-                    GardenPlot(5, true),
-                    GardenPlot(6, false),
-                ),
-            coins = 120,
-        )
+    val fixture = extendedGardenPreview()
     MamXanhPreviewTheme { GardenScreen(GardenState(fixture, false), {}) }
 }
 

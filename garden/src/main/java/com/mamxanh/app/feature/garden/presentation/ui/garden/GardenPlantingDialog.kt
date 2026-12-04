@@ -110,6 +110,51 @@ private fun PlantingParchment(
     PlantingDialog(seed, count, targetPlotId, availablePlotIds, onSelectPlot, onDismiss, onPlant)
 }
 
+@Composable
+internal fun GardenPlantingSelectionDialog(
+    seed: Species,
+    stock: Int,
+    plots: List<GardenPlot>,
+    selectedPlotId: Int?,
+    onSelectPlot: (Int) -> Unit,
+    onShowLockedPlot: (Int?) -> Unit,
+    onDismiss: () -> Unit,
+    onIntent: (GardenIntent) -> Unit,
+) {
+    val available =
+        plots.any {
+            it.isUnlocked &&
+                it.treeId == null &&
+                (selectedPlotId == null || it.id == selectedPlotId)
+        }
+    if (available) {
+        PlantingDialog(
+            seed,
+            stock,
+            targetPlotId = selectedPlotId ?: plots.firstOrNull { it.isUnlocked && it.treeId == null }?.id,
+            availablePlotIds = plots.filter { it.isUnlocked && it.treeId == null }.map { it.id },
+            onSelectPlot = onSelectPlot,
+            onDismiss = onDismiss,
+            onPlant = { name ->
+                onIntent(GardenIntent.Plant(seed.id, name, selectedPlotId))
+                onDismiss()
+            },
+        )
+    } else {
+        MintDialog(AppText.text(TextKey.CopyChuaCoOTrong6abd67), onDismiss, AppText.text(TextKey.CopyXemOKhoa2d0677), {
+            onDismiss()
+            onShowLockedPlot(plots.firstOrNull { !it.isUnlocked }?.id)
+        }) {
+            Text(
+                AppText.text(TextKey.CopyHatVanOTrongTuiMoThemOTrongDeGieoCay54d8b7),
+                color = Muted,
+                fontSize = AppTypography.Sp12,
+                lineHeight = AppTypography.Sp17,
+            )
+        }
+    }
+}
+
 @Preview(
     name = "Planting parchment",
     widthDp = 360,

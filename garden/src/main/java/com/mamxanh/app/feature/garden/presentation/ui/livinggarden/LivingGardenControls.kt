@@ -22,6 +22,17 @@ import com.mamxanh.app.core.components.design.AppDimensions
 import com.mamxanh.app.core.components.design.AppOpacity
 import com.mamxanh.app.core.components.design.AppTypography
 import com.mamxanh.core.ui.R
+import com.mamxanh.shared.localization.AppText
+import com.mamxanh.shared.localization.TextKey
+
+internal fun dateLabel(at: Long) =
+    if (at <=
+        0
+    ) {
+        AppText.text(TextKey.CopyChuaGhiNhanF7654d)
+    } else {
+        java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.getDefault()).format(java.util.Date(at))
+    }
 
 @Composable internal fun GardenCaption(
     text: String,
