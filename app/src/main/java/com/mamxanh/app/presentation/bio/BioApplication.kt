@@ -243,13 +243,12 @@ import com.mamxanh.shared.localization.TextKey
                 LocalOnboardingRouteContent provides {
                     if (world.native) {
                         liveOnboardingRouteContent(
-                            world,
                             ui,
                             gutter.value.toInt(),
                             refreshWorld,
                         )
                     } else {
-                        onboardingRouteContent(world, ui, gutter.value.toInt())
+                        previewOnboardingRouteContent(world, ui, gutter.value.toInt())
                     }
                 },
                 LocalTreeRouteContent provides { argument ->

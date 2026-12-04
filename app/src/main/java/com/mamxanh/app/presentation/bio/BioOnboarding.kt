@@ -14,6 +14,7 @@ import com.mamxanh.app.feature.home.presentation.ui.onboarding.OnboardingDisplay
 import com.mamxanh.app.feature.home.presentation.ui.onboarding.OnboardingEvent
 import com.mamxanh.app.feature.home.presentation.ui.onboarding.OnboardingState
 import com.mamxanh.app.feature.home.presentation.ui.onboarding.OnboardingViewModel
+import com.mamxanh.app.feature.tasks.presentation.ui.templates.TaskTemplateDisplay
 import com.mamxanh.app.feature.tasks.presentation.ui.templates.TemplateRow
 import com.mamxanh.shared.localization.AppText
 import com.mamxanh.shared.localization.TextKey
@@ -23,7 +24,6 @@ import org.koin.androidx.compose.koinViewModel
 
 @Composable
 internal fun liveOnboardingRouteContent(
-    world: BioWorld,
     ui: BioController,
     gutter: Int,
     refreshWorld: suspend () -> Unit,
@@ -58,69 +58,76 @@ internal fun liveOnboardingRouteContent(
             }
         }
     }
-    return onboardingRouteContent(world, ui, gutter, state, viewModel::dispatch)
+    val seedNames = catalog.associate { it.id to it.name }
+    return buildOnboardingRouteContent(state, displayedTemplates(null), gutter, viewModel::dispatch) {
+        seedNames[it] ?: seedNames.values.first()
+    }
 }
 
-internal fun onboardingRouteContent(
+internal fun previewOnboardingRouteContent(
     world: BioWorld,
     ui: BioController,
     gutter: Int,
-    liveState: OnboardingState? = null,
-    dispatch: ((OnboardingAction) -> Unit)? = null,
 ): OnboardingRouteContent {
-    val templates = displayedTemplates(world.takeIf { liveState == null })
-    val category = liveState?.category ?: ui.preview.onboarding.category
-    val chosen = (liveState?.templateIds ?: ui.preview.onboarding.selectedTemplates).toSet()
-    val seed = liveState?.seed ?: ui.preview.onboarding.seed
-    val seedNames = if (liveState == null) emptyMap() else catalog.associate { it.id to it.name }
-    val byCategory = templates.sortedBy { it.category != category }
+    val preview = ui.preview
+    val selection = preview.onboarding
+    val state =
+        OnboardingState(
+            step = selection.step,
+            seed = selection.seed,
+            category = selection.category,
+            templateIds = selection.selectedTemplates.toList(),
+            reminders = preview.onboardingReminders,
+        )
+    val onAction: (OnboardingAction) -> Unit = { action ->
+        when (action) {
+            OnboardingAction.Back -> selection.previousStep()
+            OnboardingAction.Next -> selection.advance()
+            OnboardingAction.Skip -> ui.go("home", root = true)
+            is OnboardingAction.Choose ->
+                if (action.step == 1) selection.seed = action.id else selection.category = action.id
+            is OnboardingAction.Remind -> preview.onboardingReminders = action.enabled
+            is OnboardingAction.ToggleTemplate ->
+                if (!selection.toggleTemplate(action.id)) {
+                    ui.message = AppText.text(TextKey.CopyBanDaChon5ViecBoChonMotViecDeDoi95f1ae)
+                } else {
+                    Unit
+                }
+        }
+        Unit
+    }
+    return buildOnboardingRouteContent(state, displayedTemplates(world), gutter, onAction) {
+        world.species(it).s("name")
+    }
+}
 
+private fun buildOnboardingRouteContent(
+    state: OnboardingState,
+    templates: List<TaskTemplateDisplay>,
+    gutter: Int,
+    onAction: (OnboardingAction) -> Unit,
+    seedName: (String) -> String,
+): OnboardingRouteContent {
+    val chosen = state.templateIds.toSet()
+    val byCategory = templates.sortedBy { it.category != state.category }
     return OnboardingRouteContent(
         state =
             OnboardingDisplay(
-                step = liveState?.step ?: ui.preview.onboarding.step,
-                seed = seed,
-                category = category,
+                step = state.step,
+                seed = state.seed,
+                category = state.category,
                 selectedCount = chosen.size,
                 selectedTitles = templates.filter { it.id in chosen }.map { it.title },
-                seedNames =
-                    (listOf("succulent", "monstera", "snake") + seed).associateWith {
-                        if (liveState == null) world.species(it).s("name") else seedNames[it] ?: seedNames.values.first()
-                    },
+                seedNames = (listOf("succulent", "monstera", "snake") + state.seed).associateWith(seedName),
                 templateCount = byCategory.size,
-                remind = liveState?.reminders ?: ui.preview.onboardingReminders,
+                remind = state.reminders,
             ),
         gutter = gutter,
-        onAction =
-            dispatch ?: { action ->
-                when (action) {
-                    OnboardingAction.Back -> ui.preview.onboarding.previousStep()
-                    OnboardingAction.Next -> {
-                        ui.preview.onboarding.advance()
-                    }
-                    OnboardingAction.Skip -> ui.go("home", root = true)
-                    is OnboardingAction.Choose ->
-                        if (action.step ==
-                            1
-                        ) {
-                            ui.preview.onboarding.seed = action.id
-                        } else {
-                            ui.preview.onboarding.category = action.id
-                        }
-                    is OnboardingAction.Remind -> ui.preview.onboardingReminders = action.enabled
-                    is OnboardingAction.ToggleTemplate -> Unit
-                }
-                Unit
-            },
+        onAction = onAction,
         templateRow = { index ->
             val template = byCategory[index]
-            val id = template.id
-            TemplateRow(template, id in chosen, onboarding = true) {
-                if (dispatch != null) {
-                    dispatch(OnboardingAction.ToggleTemplate(id))
-                } else if (!ui.preview.onboarding.toggleTemplate(id)) {
-                    ui.message = AppText.text(TextKey.CopyBanDaChon5ViecBoChonMotViecDeDoi95f1ae)
-                }
+            TemplateRow(template, template.id in chosen, onboarding = true) {
+                onAction(OnboardingAction.ToggleTemplate(template.id))
             }
         },
     )
