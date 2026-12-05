@@ -60,6 +60,7 @@ def comparison_rows(
                 "android_size": "%d × %d" % android_size,
                 "web_size": "%d × %d" % web_size if web_size else "",
                 "android": str(path), "web": str(reference) if reference else "",
+                "web_source": "Supplied web capture" if override else "Archived web",
             })
     if references:
         raise ValueError(f"Unknown reference overrides: {sorted(references)}")
@@ -82,7 +83,7 @@ def gallery(rows: list[dict], revision: str) -> str:
             if row["locale"] != locale:
                 continue
             android = figure("Android Compose", row["android"], row["android_size"])
-            web = figure("Archived web", row["web"], row["web_size"]) if row["web_size"] else ""
+            web = figure(row["web_source"], row["web"], row["web_size"]) if row["web_size"] else ""
             cards.append(
                 f'<details><summary>{escape(row["scenario"])} · {escape(row["status"])}</summary>'
                 f'<div class="pair">{web}{android}</div></details>'
