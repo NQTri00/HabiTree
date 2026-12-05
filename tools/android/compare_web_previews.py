@@ -26,7 +26,12 @@ def png_dimensions(path: Path) -> tuple[int, int]:
     return struct.unpack(">II", header[16:])
 
 
-def comparison_rows(root: Path, web: Path, images: dict[str, list[Path]]) -> list[dict]:
+def comparison_rows(
+    root: Path,
+    web: Path,
+    images: dict[str, list[Path]],
+    references: dict[tuple[str, str], Path],
+) -> list[dict]:
     rows = []
     for locale, (manifest, archive) in LOCALES.items():
         for job in json.loads((root / manifest).read_text(encoding="utf-8-sig")):
@@ -40,10 +45,11 @@ def comparison_rows(root: Path, web: Path, images: dict[str, list[Path]]) -> lis
             if len(paths) != 1:
                 raise ValueError(f"Expected one image per screen or popup scenario: {method}")
             path = paths[0]
-            reference = web / archive / job["web"] if job.get("web") else None
+            override = references.pop((locale, job["name"]), None)
+            reference = override or (web / archive / job["web"] if job.get("web") else None)
             android_size = png_dimensions(path)
             web_size = png_dimensions(reference) if reference and reference.is_file() else None
-            if job.get("nativeOnly") or reference is None:
+            if reference is None or (job.get("nativeOnly") and override is None):
                 status = "Android only"
             elif web_size is None:
                 status = "Missing archive image"
@@ -55,6 +61,8 @@ def comparison_rows(root: Path, web: Path, images: dict[str, list[Path]]) -> lis
                 "web_size": "%d × %d" % web_size if web_size else "",
                 "android": str(path), "web": str(reference) if reference else "",
             })
+    if references:
+        raise ValueError(f"Unknown reference overrides: {sorted(references)}")
     return rows
 
 
@@ -102,6 +110,7 @@ def main() -> None:
     parser.add_argument("--web", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--revision", required=True)
+    parser.add_argument("--references", type=Path, help="CSV of locale, scenario and web image overrides.")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[2]
     report = read_render_report(args.render)
@@ -113,7 +122,17 @@ def main() -> None:
             raise ValueError(f"Preview has no image: {item['methodFqn']}")
         images.setdefault(item["methodFqn"], []).append(Path(item["imagePath"]).resolve())
 
-    rows = comparison_rows(root, args.web.resolve(), images)
+    references = {}
+    if args.references:
+        with args.references.open(encoding="utf-8-sig", newline="") as stream:
+            for row in csv.DictReader(stream):
+                key = (row["locale"], row["scenario"])
+                if key in references:
+                    raise ValueError(f"Duplicate reference override: {key}")
+                reference = (args.references.resolve().parent / row["web"]).resolve(strict=True)
+                png_dimensions(reference)
+                references[key] = reference
+    rows = comparison_rows(root, args.web.resolve(), images, references)
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
     with (output / "comparison.csv").open("w", encoding="utf-8", newline="") as stream:
