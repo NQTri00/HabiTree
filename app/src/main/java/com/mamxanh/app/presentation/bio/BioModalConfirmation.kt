@@ -37,6 +37,11 @@ internal fun bindLiveModalConfirmation(
 ): BioModalConfirmation {
     val type = ui.modal
     val id = ui.modalId
+    val route = ui.route
+    val argument = ui.param
+
+    fun isCurrentConfirmation() = ui.modal == type && ui.modalId == id && ui.route == route && ui.param == argument
+
     val archive = if (type == "archive" && ui.route == "task" && ui.param == id) taskDetailViewModel(id) else null
     val archiveState = archive?.state?.collectAsStateWithLifecycle()?.value
     val focus = activeFocus.takeIf { type == "focus-end" }
@@ -47,7 +52,7 @@ internal fun bindLiveModalConfirmation(
     val checkout: ((ShopPendingAction) -> Unit)? =
         shop?.takeIf { type == "purchase" }?.let { live ->
             { action ->
-                if (ui.modal == "purchase" && ui.modalId == id) {
+                if (isCurrentConfirmation()) {
                     live.confirmCheckout(id, action, ui.preferredPlantingPlot)
                 }
             }
@@ -99,7 +104,8 @@ internal fun bindLiveModalConfirmation(
             "adjust" -> insightsState?.busy == false
             else -> true
         }
-    return BioModalConfirmation(confirm, available, checkout)
+    val confirmCurrent = confirm?.let { submit -> { if (isCurrentConfirmation()) submit() } }
+    return BioModalConfirmation(confirmCurrent, available, checkout)
 }
 
 internal fun previewModalConfirmation(
