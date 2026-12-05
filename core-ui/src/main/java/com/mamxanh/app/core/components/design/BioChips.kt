@@ -37,6 +37,14 @@ fun BioChips(
     options: List<Pair<String, String>>,
     selected: String,
     onSelect: (String) -> Unit,
+) = BioChips(options, selected, ChipTokens.LabelSize, onSelect)
+
+@Composable
+fun BioChips(
+    options: List<Pair<String, String>>,
+    selected: String,
+    labelSize: Int,
+    onSelect: (String) -> Unit,
 ) {
     Row(
         modifier =
@@ -61,7 +69,7 @@ fun BioChips(
                         .padding(horizontal = ChipTokens.HorizontalPadding, vertical = ChipTokens.VerticalPadding),
                 contentAlignment = Alignment.Center,
             ) {
-                Bt(label, size = ChipTokens.LabelSize, maxLines = 1)
+                Bt(label, size = labelSize, maxLines = 1)
             }
         }
     }

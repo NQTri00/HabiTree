@@ -67,6 +67,7 @@ fun TaskListScreen(
             "archived" to stringResource(R.string.copy_luu_tru_7e7c5f),
         ),
         filter,
+        labelSize = AppTypography.SIZE_12,
     ) { onAction(TaskListAction.Filter(it)) }
     val list = state.items
     Column(
