@@ -201,7 +201,7 @@ private fun FocusSetupFields(
                 )
             }
         } else {
-            BioChips(presets, "", onMinutes)
+            BioChips(presets, minutes, onMinutes)
             FocusDurationField(minutes, onMinutes)
         }
     }
