@@ -95,7 +95,7 @@ class InsightsRouteContent(
     val onSettings: () -> Unit,
     val calendar: @Composable () -> Unit,
     val reminderDraft: InsightsReminderDraft? = null,
-    val editReminder: ((InsightsReminderDraft) -> Unit)? = null,
+    val editReminder: (InsightsReminderDraft) -> Unit = {},
     val busy: Boolean = false,
 )
 

@@ -3,6 +3,7 @@ package com.mamxanh.app.presentation.bio
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.platform.LocalContext
@@ -130,6 +131,7 @@ internal fun liveRestRouteContent(
     )
 }
 
+@Composable
 internal fun previewInsightsRouteContent(
     world: BioWorld,
     ui: BioController,
@@ -171,6 +173,9 @@ internal fun previewInsightsRouteContent(
             )
         }
     val period = ui.preview.insightDays
+    var minute by rememberSaveable(id) { mutableStateOf(display?.minute.orEmpty()) }
+    var mode by rememberSaveable(id) { mutableStateOf(display?.mode.orEmpty()) }
+    var followUp by rememberSaveable(id) { mutableStateOf(display?.followUp == true) }
     return InsightsRouteContent(
         task = display,
         tasks = if (display == null) world.tasks.map { InsightTaskLink(it.s("id"), it.s("title")) } else emptyList(),
@@ -182,6 +187,12 @@ internal fun previewInsightsRouteContent(
         onSaveReminder = { _, _, _ -> },
         onSettings = { ui.go("settings") },
         calendar = { BioCalendar(world, period.toInt(), insight?.optJSONArray("days")) },
+        reminderDraft = display?.let { InsightsReminderDraft(minute, mode, followUp) },
+        editReminder = {
+            minute = it.minute
+            mode = it.mode
+            followUp = it.followUp
+        },
     )
 }
 
