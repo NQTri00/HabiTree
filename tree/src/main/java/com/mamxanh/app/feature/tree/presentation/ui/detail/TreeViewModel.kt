@@ -67,8 +67,14 @@ class TreeViewModel(
                 mutableState.value = mutableState.value.copy(dispositionId = null, quote = null)
                 return
             }
-            TreeAction.OpenAccessoryShop -> viewModelScope.launch { emitEvent(TreeEvent.OpenAccessoryShop) }
-            is TreeAction.OpenAccessory -> viewModelScope.launch { emitEvent(TreeEvent.OpenAccessory(intent.sku)) }
+            TreeAction.OpenAccessoryShop -> {
+                viewModelScope.launch { emitEvent(TreeEvent.OpenAccessoryShop) }
+                return
+            }
+            is TreeAction.OpenAccessory -> {
+                viewModelScope.launch { emitEvent(TreeEvent.OpenAccessory(intent.sku)) }
+                return
+            }
             TreeAction.OpenFertilizerShop -> {
                 viewModelScope.launch { emitEvent(TreeEvent.OpenFertilizerShop) }
                 return
