@@ -28,7 +28,7 @@ import com.mamxanh.shared.localization.TextKey
     refreshWorld: suspend () -> Unit = {},
     home: LiveHome? = null,
 ) {
-    ui.world = world
+    ui.isNativeHost = world.native
     val liveDataVersion = world.liveDataVersion
     val livePlanting = if (world.native) bindLivePlanting(liveDataVersion, ui) else null
     val accessoryCatalog =

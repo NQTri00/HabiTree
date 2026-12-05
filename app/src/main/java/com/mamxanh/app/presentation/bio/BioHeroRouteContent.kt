@@ -48,8 +48,8 @@ internal fun BioHero(
             TreeHeroAction.ChooseTree -> ui.show("tree-picker")
             TreeHeroAction.PinTree -> ui.selectPreviewTree(treeId)
             TreeHeroAction.OpenTree -> ui.go("tree", treeId)
-            TreeHeroAction.PreviousTree -> ui.browsePreviewTree(forward = false)
-            TreeHeroAction.NextTree -> ui.browsePreviewTree(forward = true)
+            TreeHeroAction.PreviousTree -> ui.browsePreviewTree(world.treeIds, forward = false)
+            TreeHeroAction.NextTree -> ui.browsePreviewTree(world.treeIds, forward = true)
             TreeHeroAction.Water -> if (water != null) water() else Unit
             TreeHeroAction.Decorate -> ui.go("tree", treeId, treeTab = "decor")
         }

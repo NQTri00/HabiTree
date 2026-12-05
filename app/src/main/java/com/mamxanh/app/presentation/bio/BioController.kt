@@ -29,14 +29,14 @@ import org.json.JSONObject
     var modalId by mutableStateOf("")
     var nativeHomeSelection: (() -> String)? = null
     val selectedHomeTreeId: String
-        get() = if (world?.native == true) nativeHomeSelection?.invoke() ?: "0" else preview.homeTree.selectedId
+        get() = if (isNativeHost) nativeHomeSelection?.invoke() ?: "0" else preview.homeTree.selectedId
     val preview by lazy(LazyThreadSafetyMode.NONE) { BioPreviewState() }
     var pendingTreeTab by mutableStateOf<String?>(null)
     var pendingShopTab by mutableStateOf<String?>(null)
     var message by mutableStateOf("")
     var modalMessage by mutableStateOf("")
     var backupWorking: (() -> Boolean)? = null
-    val busy: Boolean get() = if (world?.native == true) backupWorking?.invoke() == true else preview.busy
+    val busy: Boolean get() = if (isNativeHost) backupWorking?.invoke() == true else preview.busy
     var preferredPlantingPlot by mutableStateOf<Int?>(null)
     var accessoryTargetArgument by mutableStateOf("")
         private set
@@ -50,7 +50,7 @@ import org.json.JSONObject
 
     fun openSeedPicker(plot: Int?) {
         preferredPlantingPlot = plot
-        if (world?.native != true) preview.plantingSelection.select(plot?.toString().orEmpty())
+        if (!isNativeHost) preview.plantingSelection.select(plot?.toString().orEmpty())
         show("seed-picker")
     }
 
@@ -58,7 +58,7 @@ import org.json.JSONObject
         sku: String,
         target: String,
     ) {
-        if (world?.native == true) {
+        if (isNativeHost) {
             accessoryTargetArgument = target.ifBlank { accessoryTargetArgument.ifBlank { selectedHomeTreeId } }
         } else {
             preview.shopSelection.targetTree = target.ifBlank { preview.shopSelection.targetTree.ifBlank { selectedHomeTreeId } }
@@ -69,7 +69,7 @@ import org.json.JSONObject
     fun resetShopContext() {
         preferredPlantingPlot = null
         accessoryTargetArgument = ""
-        if (world?.native != true) {
+        if (!isNativeHost) {
             preview.shopSelection.targetTree = ""
             preview.plantingSelection.clear()
         }
@@ -83,10 +83,10 @@ import org.json.JSONObject
     var openNotificationSettings: () -> Unit = {}
     var taskFormNavigation: TaskFormNavigation? = null
     private val taskFormDirty: Boolean
-        get() = if (world?.native == true) taskFormNavigation?.isDirty?.invoke() == true else preview.taskDraft.isDirty
+        get() = if (isNativeHost) taskFormNavigation?.isDirty?.invoke() == true else preview.taskDraft.isDirty
     private val taskFormBusy: Boolean get() = taskFormNavigation?.isBusy?.invoke() == true
     private var pendingDiscard: DiscardNavigation? = null
-    var world: BioWorld? = null
+    var isNativeHost = false
 
     var onLeaveFocus: (() -> Unit)? = null
 
@@ -170,12 +170,12 @@ import org.json.JSONObject
         tree: String,
     ) {
         requestShopTab(tab)
-        if (world?.native == true) accessoryTargetArgument = tree else preview.shopSelection.targetTree = tree
+        if (isNativeHost) accessoryTargetArgument = tree else preview.shopSelection.targetTree = tree
         go("shop", tree)
     }
 
     fun requestShopTab(tab: String) {
-        if (world?.native == true) pendingShopTab = tab else preview.shopSelection.shopTab = tab
+        if (isNativeHost) pendingShopTab = tab else preview.shopSelection.shopTab = tab
     }
 
     fun go(
@@ -194,16 +194,16 @@ import org.json.JSONObject
             return
         }
         if (next != route)pauseFocus()
-        if (world?.native != true && next == "focus" && id.isNotBlank() && (route != "focus" || id != param)) {
+        if (!isNativeHost && next == "focus" && id.isNotBlank() && (route != "focus" || id != param)) {
             preview.taskSelection.clearFocus()
         }
         navigator.goTo(BioDestination(next, id), replaceStack = root)
         modal = ""
         message = ""
         if (next == "tree") {
-            if (world?.native == true) pendingTreeTab = treeTab ?: "care" else preview.treeDetail.open(treeTab)
+            if (isNativeHost) pendingTreeTab = treeTab ?: "care" else preview.treeDetail.open(treeTab)
         }
-        if (world?.native != true && next == "task-new") preview.clearFields()
+        if (!isNativeHost && next == "task-new") preview.clearFields()
     }
 
     fun back() {
@@ -224,7 +224,7 @@ import org.json.JSONObject
 
     fun discard() {
         val deferred = pendingDiscard ?: return
-        if (world?.native == true) {
+        if (isNativeHost) {
             taskFormNavigation?.discard?.invoke()
         } else {
             preview.clearFields()
@@ -246,19 +246,19 @@ import org.json.JSONObject
         modal = type
         modalId = id
         modalMessage = ""
-        if (world?.native != true) preview.shopSelection.updateQuantity(1)
+        if (!isNativeHost) preview.shopSelection.updateQuantity(1)
         message = ""
     }
 
     fun result(result: BioResult) {
-        if (world?.native != true) {
+        if (!isNativeHost) {
             preview.busy = false
             preview.purchase = null
         }
         if (result.success) {
             modal = ""
             if (result.route.isNotBlank()) {
-                if (world?.native != true && route == "task-new") {
+                if (!isNativeHost && route == "task-new") {
                     preview.clearFields()
                 }
                 go(result.route, result.param, root = result.route in listOf("home", "tasks", "garden", "shop", "stats"))
@@ -275,14 +275,16 @@ import org.json.JSONObject
     }
 
     fun selectPreviewTree(id: String) {
-        if (world?.native == true) return
+        if (isNativeHost) return
         preview.homeTree.selectedId = id
         modal = ""
     }
 
-    fun browsePreviewTree(forward: Boolean) {
-        if (world?.native == true) return
-        val ids = world?.treeIds.orEmpty()
+    fun browsePreviewTree(
+        ids: List<String>,
+        forward: Boolean,
+    ) {
+        if (isNativeHost) return
         val current = ids.indexOf(param).coerceAtLeast(0)
         if (ids.isNotEmpty()) {
             param = ids[(current + (if (forward) 1 else ids.size - 1)) % ids.size]
