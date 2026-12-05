@@ -1,12 +1,16 @@
 package com.mamxanh.app.feature.tree.presentation.ui.detail.component
 
 import android.os.Build
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.tooling.preview.Preview
 import com.mamxanh.app.core.components.design.AppDimensions
 import com.mamxanh.app.core.components.design.BioPlant
 
@@ -29,5 +33,15 @@ internal fun TreeHeroPlantShadow(
             artwork.offset(y = PlantShadowOffset).blur(PlantShadowBlur, BlurredEdgeTreatment.Unbounded),
             tint = Color.hsl(hue, PLANT_SHADOW_SATURATION, PLANT_SHADOW_LIGHTNESS, PLANT_SHADOW_ALPHA),
         )
+    }
+}
+
+@Preview(name = "Cherry artwork with shadow", widthDp = 200, heightDp = 200, apiLevel = 35, showBackground = true)
+@Composable
+private fun TreeHeroPlantShadowPreview() {
+    val artwork = Modifier.size(AppDimensions.Dp140)
+    Box(Modifier.size(AppDimensions.Dp200), contentAlignment = Alignment.Center) {
+        TreeHeroPlantShadow("cherry", artwork, dead = false, hue = 340f)
+        BioPlant("cherry", artwork)
     }
 }
