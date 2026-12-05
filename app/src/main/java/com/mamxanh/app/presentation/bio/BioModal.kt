@@ -89,6 +89,7 @@ import org.koin.androidx.compose.koinViewModel
         }
     val target = living.firstOrNull { it.id == targetId }
     val quantity = if (world.native) shop?.quantity(id) ?: 1 else ui.preview.shopSelection.quantity
+    val checkoutUnavailable = world.native && type == "purchase" && (product == null || wallet == null)
     val purchase =
         purchaseAvailability(
             coins,
@@ -96,6 +97,7 @@ import org.koin.androidx.compose.koinViewModel
             owned,
             permanent,
             ui.busy ||
+                checkoutUnavailable ||
                 shop?.state?.isPurchasing == true ||
                 shop?.state?.isLoading == true ||
                 accessory?.busy == true ||

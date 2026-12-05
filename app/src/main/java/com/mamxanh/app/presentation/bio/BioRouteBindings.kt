@@ -79,15 +79,17 @@ internal fun BioRouteBindings(
             if (world.native) liveGardenRouteContent(liveDataVersion, ui) else gardenRouteContent(world, ui)
         },
         LocalEncyclopediaRouteContent provides {
-            if (liveCatalog == null) previewEncyclopediaRouteContent(world, ui) else liveEncyclopediaRouteContent(liveCatalog)
+            if (world.native) {
+                liveEncyclopediaRouteContent(requireNotNull(liveCatalog))
+            } else {
+                previewEncyclopediaRouteContent(world, ui)
+            }
         },
         LocalSpeciesRouteContent provides { argument ->
-            if (liveCatalog ==
-                null
-            ) {
-                previewSpeciesRouteContent(world, ui, argument)
+            if (world.native) {
+                liveSpeciesRouteContent(argument, requireNotNull(liveCatalog))
             } else {
-                liveSpeciesRouteContent(argument, liveCatalog)
+                previewSpeciesRouteContent(world, ui, argument)
             }
         },
         LocalSettingsRouteContent provides {
@@ -192,19 +194,18 @@ internal fun BioRouteBindings(
             }
         },
         LocalShopRouteContent provides { argument ->
-            if (liveShop ==
-                null
-            ) {
-                previewShopRouteContent(world, ui, argument)
+            if (world.native) {
+                liveShopRouteContent(ui, argument, requireNotNull(liveShop), accessoryCatalog)
             } else {
-                liveShopRouteContent(ui, argument, liveShop, accessoryCatalog)
+                previewShopRouteContent(world, ui, argument)
             }
         },
         LocalHomeRouteContent provides {
-            if (liveHome == null) {
-                previewHomeRouteContent(world, ui, shortScreen)
+            if (world.native) {
+                val home = requireNotNull(liveHome)
+                liveHomeRouteContent(world.date, shortScreen, ui.busy, home.state, home.dispatch, accessoryCatalog)
             } else {
-                liveHomeRouteContent(world.date, shortScreen, ui.busy, liveHome.state, liveHome.dispatch, accessoryCatalog)
+                previewHomeRouteContent(world, ui, shortScreen)
             }
         },
         LocalOnboardingRouteContent provides {
