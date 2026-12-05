@@ -12,7 +12,6 @@ import androidx.compose.ui.draw.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.*
@@ -28,7 +27,6 @@ import com.mamxanh.app.core.components.design.AppRadii
 import com.mamxanh.app.core.components.design.AppThemeEffects
 import com.mamxanh.app.core.components.design.AppTypography
 import com.mamxanh.core.ui.R
-import com.mamxanh.app.R as AppR
 
 @Composable internal fun BioTheme(
     world: BioWorld,
@@ -97,30 +95,30 @@ import com.mamxanh.app.R as AppR
             listOf(
                 Triple(
                     "home",
-                    AppR.drawable.bio_icon_home to AppR.drawable.bio_icon_home_active,
+                    BioNavigationIcon.Home,
                     stringResource(R.string.copy_hom_nay_e6747a),
                 ),
                 Triple(
                     "tasks",
-                    AppR.drawable.bio_icon_tasks to AppR.drawable.bio_icon_tasks_active,
+                    BioNavigationIcon.Tasks,
                     stringResource(R.string.copy_viec_818768),
                 ),
                 Triple(
                     "garden",
-                    AppR.drawable.bio_icon_garden to AppR.drawable.bio_icon_garden_active,
+                    BioNavigationIcon.Garden,
                     stringResource(R.string.copy_vuon_9e4c10),
                 ),
                 Triple(
                     "shop",
-                    AppR.drawable.bio_icon_shop to AppR.drawable.bio_icon_shop_active,
+                    BioNavigationIcon.Shop,
                     stringResource(R.string.copy_tiem_f1ee00),
                 ),
                 Triple(
                     "stats",
-                    AppR.drawable.bio_icon_book to AppR.drawable.bio_icon_book_active,
+                    BioNavigationIcon.Book,
                     stringResource(R.string.copy_nhat_ky_1e6c3c),
                 ),
-            ).forEach { (r, icons, label) ->
+            ).forEach { (r, icon, label) ->
                 val active = parent == r
                 val shape = bioShape(AppRadii.VALUE_15)
                 val selectedSurface =
@@ -142,12 +140,7 @@ import com.mamxanh.app.R as AppR
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp4),
                 ) {
-                    Icon(
-                        painterResource(if (active) icons.second else icons.first),
-                        contentDescription = null,
-                        modifier = Modifier.size(AppDimensions.Dp21),
-                        tint = if (active) bp.deep else bp.muted,
-                    )
+                    BioNavigationGlyph(icon, active)
                     Bt(
                         label,
                         size = AppTypography.SIZE_11,
@@ -179,18 +172,8 @@ private fun BioNavigationIconStrokePreview() {
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(
-            painterResource(AppR.drawable.bio_icon_home),
-            contentDescription = null,
-            modifier = Modifier.size(AppDimensions.Dp21),
-            tint = bp.deep,
-        )
-        Icon(
-            painterResource(AppR.drawable.bio_icon_home_active),
-            contentDescription = null,
-            modifier = Modifier.size(AppDimensions.Dp21),
-            tint = bp.deep,
-        )
+        BioNavigationGlyph(BioNavigationIcon.Home, selected = false)
+        BioNavigationGlyph(BioNavigationIcon.Home, selected = true)
     }
 }
 
