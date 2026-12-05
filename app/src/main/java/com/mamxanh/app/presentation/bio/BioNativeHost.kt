@@ -129,6 +129,7 @@ import java.util.*
     val settingsModel = settingsViewModel()
     val permission =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
+            if (ui.route != "settings") return@rememberLauncherForActivityResult
             val result = if (allowed) NotificationPermissionResult.Granted else NotificationPermissionResult.Denied
             settingsModel.dispatch(
                 com.mamxanh.app.feature.settings.presentation.ui.settings.SettingsAction
