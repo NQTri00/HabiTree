@@ -12,7 +12,7 @@ Only one job runs at a time. A job starts after every completion criterion in th
 
 **Fresh-chat handoff.** Start from `y-tuong/quangtri` in `E:/Workspace/thuc-tap-sinh`. Read [AGENTS.md](../AGENTS.md), [.agent](../.agent/README.md), and the unchecked items below. Follow the numbered stages in order and run verification locally.
 
-The latest published checkpoint is `bea929d`. It includes the regular and Full Access APKs, checksum verification, an English segmented-tab comparison, and an index covering all 1,710 tracked paths across 46 owners. See MVI08, MVI09 and V02 for the remaining ownership and visual verification. [Latest Android checkpoint](https://github.com/NQTri00/HabiTree/releases/tag/android-migration-local-bea929d)
+The latest published checkpoint is `a16902a`. GitHub verified the regular and Full Access APKs, the Focus preset comparison, and the hierarchy covering all 1,711 tracked paths across 46 owners. The matching local run passed architecture and formatting checks, assembled five APKs, and reported 17 app unit tests and 11 shared host tests with zero failures. The full device and visual verification remain open under MVI09 and V02. [Latest Android checkpoint](https://github.com/NQTri00/HabiTree/releases/tag/android-migration-local-a16902a)
 
 The completed build and test entries below describe historical checkpoints. The audit found that several live screens still use shell-owned state and commands, so the earlier S01–S06 checkmarks cover feature behavior and ownership only. Complete the live MVI migration below across **all nine feature modules** before running a new build, tests, or Compose render. Reverify each subsequent phase on the resulting revision.
 
