@@ -37,6 +37,7 @@ internal fun BioModalMessages(
 ) {
     when (type) {
         "water-all" -> {
+            if (world.native && watering == null) return
             val counts =
                 watering ?: GardenWatering(
                     eligible = world.trees.count { !it.b("watered") && it.s("state") != "dead" },
@@ -58,6 +59,7 @@ internal fun BioModalMessages(
             )
         }
         "unlock" -> {
+            if (world.native && unlockCost == null) return
             val cost =
                 unlockCost ?: (400 + (world.state.i("unlocked", 5) - 5).coerceAtLeast(0) * 200)
             BioFacts(
@@ -81,6 +83,7 @@ internal fun BioModalMessages(
                 tint = bp.muted,
             )
         "remove", "sell" -> {
+            if (world.native && (dispositionName == null || (type == "sell" && saleQuote == null))) return
             Bt(dispositionName ?: tree?.s("name").orEmpty(), size = AppTypography.SIZE_17, bold = true)
             Bt(
                 stringResource(R.string.copy_cay_roi_o_vinh_vien_khong_hoan_lai_hat_hoac_tien_tri_af5127),

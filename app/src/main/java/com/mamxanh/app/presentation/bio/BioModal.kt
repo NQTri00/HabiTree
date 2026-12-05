@@ -120,6 +120,7 @@ import org.koin.androidx.compose.koinViewModel
             null
         }
     val gardenState = garden?.state?.collectAsStateWithLifecycle()?.value
+    val gardenDetails = gardenState?.takeUnless { it.isLoading && it.garden.plots.isEmpty() }
     val dismiss = {
         if (!ui.busy &&
             planting?.state?.busy != true &&
@@ -233,9 +234,9 @@ import org.koin.androidx.compose.koinViewModel
                         importSummary = backupSummary,
                         dispositionName = treeDisposition?.name,
                         saleQuote = treeDisposition?.quote,
-                        watering = gardenState?.garden?.waterAll,
-                        unlockCost = gardenState?.nextUnlockCost,
-                        unlockCoins = if (world.native) gardenState?.garden?.coins ?: 0 else world.coins,
+                        watering = gardenDetails?.garden?.waterAll,
+                        unlockCost = gardenDetails?.nextUnlockCost,
+                        unlockCoins = if (world.native) gardenDetails?.garden?.coins ?: 0 else world.coins,
                         requestPermission = settingsModel?.let { model -> { model.dispatch(SettingsAction.RequestPermission) } },
                         openPermissionSettings =
                             settingsModel?.let { model ->
