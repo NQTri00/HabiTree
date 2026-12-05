@@ -46,8 +46,8 @@ fun TimelineScreen(
             verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp28),
         ) {
             memories.forEach { m ->
-                var previewNote by rememberSaveable(m.id) { mutableStateOf(m.note) }
-                val note = noteFor?.invoke(m) ?: previewNote
+                val previewNote = if (noteFor == null) rememberSaveable(m.id) { mutableStateOf(m.note) } else null
+                val note = noteFor?.invoke(m) ?: requireNotNull(previewNote).value
                 Column(
                     Modifier.drawBehind {
                         drawCircle(
@@ -67,7 +67,7 @@ fun TimelineScreen(
                     BioField(
                         "",
                         note,
-                        { if (onEdit == null) previewNote = it.take(1000) else onEdit(m.id, it) },
+                        { if (onEdit == null) previewNote?.value = it.take(1000) else onEdit(m.id, it) },
                         multiline = true,
                         placeholder = stringResource(R.string.copy_mot_dieu_muon_nho_200cc4),
                     )
