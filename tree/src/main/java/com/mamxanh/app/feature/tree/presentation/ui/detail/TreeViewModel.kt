@@ -153,7 +153,7 @@ class TreeViewModel(
                         }
                         if (intent is TreeAction.Dispose) {
                             mutableState.value = state.value.copy(dispositionId = null, quote = null, actionKey = "")
-                            emitEvent(TreeEvent.Disposed(result.value.message))
+                            emitEvent(TreeEvent.Disposed(intent.id, result.value.message))
                         } else {
                             emitEvent(TreeEvent.Feedback(result.value.message))
                         }

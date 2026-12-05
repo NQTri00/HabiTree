@@ -28,6 +28,7 @@ sealed interface TreeEvent : UiEvent {
     ) : TreeEvent
 
     data class Disposed(
+        val treeId: Long,
         val message: String,
     ) : TreeEvent
 }

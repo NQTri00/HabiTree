@@ -6,6 +6,7 @@ import com.mamxanh.app.core.domain.RepositoryResult
 import com.mamxanh.app.feature.tree.domain.repository.TreeCareReceipt
 import com.mamxanh.app.feature.tree.domain.repository.TreeRepository
 import com.mamxanh.app.feature.tree.presentation.ui.detail.TreeAction
+import com.mamxanh.app.feature.tree.presentation.ui.detail.TreeEvent
 import com.mamxanh.app.feature.tree.presentation.ui.detail.TreeViewModel
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
@@ -73,5 +74,6 @@ class TreeDispositionMviTest {
             model.dispatch(TreeAction.Dispose(2, sell = true))
         }
         assertEquals(Triple(2L, true, pending.actionKey), runBlocking { withTimeout(5_000) { submitted.await() } })
+        assertEquals(TreeEvent.Disposed(2L, "sold"), runBlocking { withTimeout(5_000) { model.events.first() } })
     }
 }

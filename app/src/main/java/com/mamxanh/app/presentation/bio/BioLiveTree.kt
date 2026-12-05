@@ -56,6 +56,7 @@ internal fun liveTreeRouteContent(
                         }
                     }
                     is TreeEvent.Disposed -> {
+                        if (event.treeId.toString() != argument) return@collect
                         ui.modal = ""
                         ui.go("garden", root = true)
                         ui.message = event.message
