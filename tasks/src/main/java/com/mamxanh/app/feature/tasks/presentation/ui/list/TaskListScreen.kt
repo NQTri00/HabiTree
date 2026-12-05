@@ -200,9 +200,9 @@ fun TaskListRow(
                 val shape = RoundedCornerShape(percent = 50)
                 Box(
                     Modifier
-                        .width(AppDimensions.Dp44)
+                        .width(AppDimensions.Dp48)
                         .fillMaxHeight()
-                        .background(if (done) bp.deep else AppColors.Transparent, shape)
+                        .background(if (done) bp.deep else bp.soft.copy(alpha = AppOpacity.VALUE_35), shape)
                         .border(AppDimensions.Dp1, if (done) bp.deep else bp.control, shape),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -210,6 +210,8 @@ fun TaskListRow(
                         Bi("check", tint = AppColors.White)
                     } else if (timer) {
                         Bi("play", tint = bp.deep)
+                    } else if (task.active) {
+                        Bi("check", tint = bp.deep)
                     }
                 }
             }
