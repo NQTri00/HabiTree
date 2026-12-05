@@ -52,7 +52,19 @@ import com.mamxanh.shared.localization.TextKey
         }
     }
     val liveHome = if (world.native) requireNotNull(home) else null
-    val themeSpecies = liveHome?.state?.selectedTreeSpecies ?: world.treeSpecies(ui.selectedHomeTreeId).orEmpty()
+    val themeSpecies =
+        if (world.native) {
+            liveHome?.state?.selectedTreeSpecies.orEmpty()
+        } else {
+            world.treeSpecies(ui.selectedHomeTreeId).orEmpty()
+        }
+    val hasFocusSession =
+        if (world.native) {
+            liveFocus?.hasSession == true
+        } else {
+            val focus = world.state.o("focus")
+            focus.s("id").isNotBlank()
+        }
     BioTheme(themeSpecies) {
         BoxWithConstraints(modifier.fillMaxSize().background(bp.bg)) {
             val gutter =
@@ -67,12 +79,7 @@ import com.mamxanh.shared.localization.TextKey
                 compactScreen &&
                     maxWidth >= BioShellTokens.FocusSideBySideWidth &&
                     ui.route == "focus" &&
-                    !(
-                        liveFocus?.hasSession ?: world.state
-                            .o("focus")
-                            .s("id")
-                            .isNotBlank()
-                    )
+                    !hasFocusSession
             val topInset =
                 when {
                     inlineLandscapeFocus -> BioShellTokens.CompactFocusTopInset
@@ -129,9 +136,14 @@ import com.mamxanh.shared.localization.TextKey
                     if (actionDockVisible) {
                         BioActionDock {
                             when (ui.route) {
-                                "task-new" -> if (liveForm == null) BioTaskFormActions(world, ui) else liveForm.Actions()
-                                "templates" -> if (liveTemplates == null) BioTemplateActions(ui) else liveTemplates.Actions()
-                                "focus" -> if (liveFocus == null) BioFocusActions(world, ui) else liveFocus.Actions(liveDataVersion.loading)
+                                "task-new" -> if (world.native) requireNotNull(liveForm).Actions() else BioTaskFormActions(world, ui)
+                                "templates" -> if (world.native) requireNotNull(liveTemplates).Actions() else BioTemplateActions(ui)
+                                "focus" ->
+                                    if (world.native) {
+                                        requireNotNull(liveFocus).Actions(liveDataVersion.loading)
+                                    } else {
+                                        BioFocusActions(world, ui)
+                                    }
                                 else -> Unit
                             }
                         }
