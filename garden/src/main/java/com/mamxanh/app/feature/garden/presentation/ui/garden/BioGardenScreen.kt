@@ -18,7 +18,6 @@ import com.mamxanh.core.ui.R
 private object GardenTokens {
     val CareActionGap = AppDimensions.Dp10
     val PlotNumberInset = AppDimensions.Dp6
-    val EmptyPlotNumberGap = AppDimensions.Dp6
     val EmptyPlotArtworkHeight = AppDimensions.Dp110
     val PlotArtworkHeight = AppDimensions.Dp105
     val PlotOutlineRadius = AppDimensions.Dp14
@@ -93,16 +92,6 @@ fun BioGardenScreen(
             padding = GardenTokens.PLOT_CARD_PADDING,
             onClick = { onAction(GardenAction.Plot(entry)) },
         ) {
-            if (emptyPlot) {
-                Bt(
-                    String.format("%02d", plot),
-                    Modifier.padding(start = GardenTokens.PlotNumberInset),
-                    size = GardenTokens.PLOT_NUMBER_SIZE,
-                    tint = bp.muted,
-                    mono = true,
-                )
-                Spacer(Modifier.height(GardenTokens.EmptyPlotNumberGap))
-            }
             Box(
                 Modifier
                     .fillMaxWidth()
@@ -112,20 +101,7 @@ fun BioGardenScreen(
                 contentAlignment = Alignment.Center,
             ) {
                 if (t != null)BioPlant(t.species, Modifier.fillMaxSize(), t.dead)else Bi("plus", size = GardenTokens.EMPTY_PLOT_ICON_SIZE)
-                if (t !=
-                    null
-                ) {
-                    Bt(
-                        String.format("%02d", plot),
-                        Modifier.align(Alignment.TopStart).padding(GardenTokens.PlotNumberInset),
-                        size = GardenTokens.PLOT_NUMBER_SIZE,
-                        tint = bp.muted,
-                        mono = true,
-                    )
-                }
-                if (t == null &&
-                    !locked
-                ) {
+                if (emptyPlot) {
                     Canvas(Modifier.fillMaxSize()) {
                         drawRoundRect(
                             plotLine,
@@ -142,6 +118,15 @@ fun BioGardenScreen(
                                 ),
                         )
                     }
+                }
+                if (!locked) {
+                    Bt(
+                        String.format("%02d", plot),
+                        Modifier.align(Alignment.TopStart).padding(GardenTokens.PlotNumberInset),
+                        size = GardenTokens.PLOT_NUMBER_SIZE,
+                        tint = bp.muted,
+                        mono = true,
+                    )
                 }
             }
             Spacer(Modifier.height(GardenTokens.PlotNameTopGap))
