@@ -835,6 +835,35 @@ class NavigationRestorationTest {
     }
 
     @Test
+    fun gardenUnlockRestoresThePlotAndAppliesOnce() {
+        check(context.packageName != "com.mamxanh.app")
+        prepareSelectableTrees()
+        val plot =
+            GardenDatabase(context).use { database ->
+                val garden = GameStorage(database).garden()
+                garden.plots.first { !it.isUnlocked }.id
+            }
+        editGameFixture("UPDATE meta SET v='50000' WHERE k='coins'")
+        val open = context.getString(CopyR.string.copy_them_o_trong_9979ac)
+        val title = context.getString(CopyR.string.copy_mo_o_0_01668e, plot.toString())
+        val confirm = context.getString(CopyR.string.copy_mo_o_6d274c)
+        ActivityScenario.launch<MainActivity>(Intent(context, MainActivity::class.java)).use { scenario ->
+            clickLabel(AppText.text(TextKey.CopyVuon9e4c10))
+            clickLabel(open, scrollForward = true)
+            awaitLabel(title)
+            scenario.recreate()
+            awaitLabel(title)
+            clickLabel(confirm)
+            awaitLabel(AppText.text(TextKey.CopyDaMoOTrong37fc9b))
+        }
+        GardenDatabase(context).use { database ->
+            val plots = GameStorage(database).garden().plots
+            assertTrue(plots.first { it.id == plot }.isUnlocked)
+            assertTrue(plots.none { it.id > plot && it.isUnlocked })
+        }
+    }
+
+    @Test
     fun gardenPlotAnnouncesGrowthAndOpensTheSameTree() {
         val tree = prepareSelectableTrees().first()
         val treeName = AppText.plantName(tree.speciesId, tree.name)
