@@ -1,5 +1,6 @@
 package com.mamxanh.app.feature.tasks.presentation.ui.templates
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -7,6 +8,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.state.ToggleableState
@@ -86,7 +91,21 @@ import com.mamxanh.shared.localization.TextKey
                     ).border(AppDimensions.Dp1, if (selected)bp.deep else bp.control, RoundedCornerShape(AppDimensions.Dp3)),
                 contentAlignment = Alignment.Center,
             ) {
-                if (selected)Bi("check", size = if (onboarding) AppIcons.SIZE_12 else AppIcons.SIZE_14, tint = AppColors.White)
+                if (selected) {
+                    Canvas(Modifier.size(if (onboarding) AppDimensions.Dp12 else AppDimensions.Dp14)) {
+                        val mark =
+                            Path().apply {
+                                moveTo(size.width * 0.21f, size.height * 0.50f)
+                                lineTo(size.width * 0.38f, size.height * 0.67f)
+                                lineTo(size.width * 0.79f, size.height * 0.25f)
+                            }
+                        drawPath(
+                            mark,
+                            AppColors.White,
+                            style = Stroke(AppDimensions.Dp1_5.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
+                        )
+                    }
+                }
             }
         }
     }
