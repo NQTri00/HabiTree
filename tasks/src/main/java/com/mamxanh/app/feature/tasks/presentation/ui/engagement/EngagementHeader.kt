@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import com.mamxanh.app.core.components.Deep
 import com.mamxanh.app.core.components.design.AppDimensions
 import com.mamxanh.app.core.components.design.AppTypography
@@ -40,4 +41,10 @@ internal fun EngagementHeader(
             fontWeight = FontWeight.Bold,
         )
     }
+}
+
+@Preview(showBackground = true, widthDp = 375)
+@Composable
+private fun EngagementHeaderPreview() {
+    EngagementHeader(route = "REVIEW", onBack = {})
 }

@@ -164,19 +164,6 @@ import com.mamxanh.core.ui.R
     }
 }
 
-@Preview(showBackground = true, widthDp = 120, heightDp = 48)
-@Composable
-private fun BioNavigationIconStrokePreview() {
-    Row(
-        modifier = Modifier.fillMaxSize().background(bp.surface),
-        horizontalArrangement = Arrangement.SpaceEvenly,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        BioNavigationGlyph(BioNavigationIcon.Home, selected = false)
-        BioNavigationGlyph(BioNavigationIcon.Home, selected = true)
-    }
-}
-
 @Preview(name = "Home bottom navigation", widthDp = 375, showBackground = true)
 @Composable
 private fun BioNavPreview() {

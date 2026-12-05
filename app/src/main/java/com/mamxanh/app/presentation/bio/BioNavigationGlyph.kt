@@ -1,9 +1,14 @@
 package com.mamxanh.app.presentation.bio
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
@@ -11,6 +16,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.tooling.preview.Preview
 import com.mamxanh.app.core.components.design.AppDimensions
 import com.mamxanh.app.core.components.design.bp
 
@@ -40,5 +46,18 @@ internal fun BioNavigationGlyph(
         scale(size.width / ICON_VIEWPORT, pivot = Offset.Zero) {
             drawPath(path, color, style = Stroke(strokeWidth, cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
+    }
+}
+
+@Preview(showBackground = true, widthDp = 120, heightDp = 48)
+@Composable
+private fun BioNavigationIconStrokePreview() {
+    Row(
+        modifier = Modifier.fillMaxSize().background(bp.surface),
+        horizontalArrangement = Arrangement.SpaceEvenly,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        BioNavigationGlyph(BioNavigationIcon.Home, selected = false)
+        BioNavigationGlyph(BioNavigationIcon.Home, selected = true)
     }
 }
