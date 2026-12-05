@@ -6,6 +6,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mamxanh.app.feature.tree.domain.repository.TreeCareReceipt
 import com.mamxanh.app.feature.tree.presentation.ui.detail.TreeAction
 import com.mamxanh.app.feature.tree.presentation.ui.detail.TreeViewModel
+import kotlinx.coroutines.flow.first
 import org.koin.androidx.compose.koinViewModel
 
 internal class BioTreeDisposition(
@@ -26,7 +27,12 @@ internal fun bindBioTreeDisposition(
     val state = model.state.collectAsStateWithLifecycle().value
     val quote = state.takeIf { it.dispositionId == treeId && it.selling == selling }?.quote
     LaunchedEffect(model, treeId, selling) {
-        if (treeId != null && quote == null) model.dispatch(TreeAction.AskDisposition(treeId, selling, openDialog = false))
+        if (treeId != null) {
+            val ready = model.state.first { !it.isLoading }
+            if (ready.dispositionId != treeId || ready.selling != selling || ready.quote == null) {
+                model.dispatch(TreeAction.AskDisposition(treeId, selling, openDialog = false))
+            }
+        }
     }
     return BioTreeDisposition(
         name = state.detail?.takeIf { it.id == treeId }?.name,

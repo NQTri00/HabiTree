@@ -77,6 +77,11 @@ class TreeViewModel(
         }
         if (mutableState.value.isLoading)return
         val pending = mutableState.value
+        if (intent is TreeAction.Dispose &&
+            (pending.dispositionId != intent.id || pending.selling != intent.sell || pending.quote == null || pending.actionKey.isBlank())
+        ) {
+            return
+        }
         mutableState.value = pending.copy(isLoading = true)
         viewModelScope.launch {
             try {
@@ -131,11 +136,7 @@ class TreeViewModel(
                                 repository.dispose(
                                     intent.id,
                                     intent.sell,
-                                    pending.actionKey.takeIf {
-                                        pending.dispositionId == intent.id && pending.selling == intent.sell && it.isNotBlank()
-                                    } ?: java.util.UUID
-                                        .randomUUID()
-                                        .toString(),
+                                    pending.actionKey,
                                 )
                             TreeAction.ConfirmDisposition ->
                                 pending.dispositionId?.let {
