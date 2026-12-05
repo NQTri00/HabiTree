@@ -10,6 +10,7 @@ interface TaskRepository {
     fun save(
         id: Long?,
         config: com.mamxanh.shared.model.TaskConfig,
+        requestId: String? = null,
     ): com.mamxanh.shared.model.ActionResult
 
     fun lifecycle(

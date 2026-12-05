@@ -253,8 +253,13 @@ class PhaseOneEngine(
     fun save(
         id: Long?,
         c: TaskConfig,
+        requestId: String? = null,
     ): ActionResult =
         db.transaction {
+            val receipt = requestId?.takeIf { id == null }?.let { "task_create_$it" }
+            if (receipt != null && number("SELECT COUNT(*) FROM meta WHERE k=?", receipt) > 0) {
+                return@transaction ActionResult(true, AppText.text(TextKey.CopyDaLuuViecA9499f))
+            }
             c.error()?.let { return@transaction ActionResult(false, it) }
             materialize()
             if (id == null) {
@@ -276,7 +281,9 @@ class PhaseOneEngine(
                     clock.now(),
                     clock.now(),
                 )
-                freezeSchedule(number("SELECT last_insert_rowid()"), clock.date(), c)
+                val taskId = number("SELECT last_insert_rowid()")
+                freezeSchedule(taskId, clock.date(), c)
+                if (receipt != null) exec("INSERT INTO meta(k,v) VALUES(?,?)", receipt, taskId.toString())
             } else {
                 val old = task(id) ?: return@transaction ActionResult(false, AppText.text(TextKey.CopyKhongTimThayViec07c69c))
                 val existing = config(old)

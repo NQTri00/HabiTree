@@ -64,7 +64,8 @@ class GameStorage(
     fun saveTask(
         id: Long?,
         config: com.mamxanh.shared.model.TaskConfig,
-    ) = database.saveTask(id, config).also { changed() }
+        requestId: String? = null,
+    ) = database.saveTask(id, config, requestId).also { changed() }
 
     fun taskLifecycle(
         id: Long,

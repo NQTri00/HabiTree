@@ -19,6 +19,7 @@ interface TaskRepository {
     fun save(
         id: Long?,
         config: TaskConfig,
+        requestId: String? = null,
     ): TaskOperationResult
 
     fun lifecycle(

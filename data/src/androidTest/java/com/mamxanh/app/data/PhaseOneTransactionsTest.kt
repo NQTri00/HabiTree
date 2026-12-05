@@ -71,6 +71,18 @@ class PhaseOneTransactionsTest {
         sql.execSQL("UPDATE meta SET v=? WHERE k='coins'", arrayOf(n.toString()))
     }
 
+    @Test fun taskCreationRetryUsesCommittedReceiptAcrossEngineInstances() {
+        val config = TaskConfig(title = "Read 10 pages")
+        assertTrue(engine.save(null, config, requestId = "create-task-1").success)
+
+        val reopenedEngine = PhaseOneEngine(connection, clock)
+        assertTrue(reopenedEngine.save(null, config, requestId = "create-task-1").success)
+        assertEquals(1, reopenedEngine.tasks().count { it.title == config.title })
+
+        assertTrue(reopenedEngine.save(null, config, requestId = "create-task-2").success)
+        assertEquals(2, reopenedEngine.tasks().count { it.title == config.title })
+    }
+
     @Test fun clickExactlyOnceAndAtomicLedger() {
         val id = add()
         assertEquals(8, engine.complete(id).granted)

@@ -55,6 +55,7 @@ interface GameDatabase {
     fun saveTask(
         id: Long?,
         config: TaskConfig,
+        requestId: String? = null,
     ): ActionResult
 
     fun taskLifecycle(

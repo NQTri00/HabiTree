@@ -13,7 +13,8 @@ class OfflineTaskRepository(
     override fun save(
         id: Long?,
         config: TaskConfig,
-    ) = game.saveTask(id, config)
+        requestId: String?,
+    ) = game.saveTask(id, config, requestId)
 
     override fun lifecycle(
         id: Long,

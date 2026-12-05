@@ -14,6 +14,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.UUID
 
 class TaskFormViewModel(
     private val repository: TaskRepository,
@@ -45,19 +46,20 @@ class TaskFormViewModel(
                 )
             TaskFormAction.Load -> load()
             TaskFormAction.Save -> current.initial?.let { save(current, it + current.draft) }
-            TaskFormAction.Discard -> update(TaskFormState(initial = current.initial))
+            TaskFormAction.Discard -> reset(current.initial)
         }
     }
 
     fun acknowledgeSave(): String? {
         val current = state.value
         val message = current.savedMessage ?: return null
-        update(TaskFormState(initial = current.initial))
+        reset(current.initial)
         return message
     }
 
     private fun load() {
         if (argument.isBlank()) {
+            createRequestId()
             mutableState.value = state.value.copy(initial = initialValues(null))
             return
         }
@@ -111,6 +113,15 @@ class TaskFormViewModel(
         mutableState.value = next
     }
 
+    private fun reset(initial: Map<TaskFormField, String>?) {
+        savedState.remove<String>(CREATE_REQUEST_ID)
+        update(TaskFormState(initial = initial))
+    }
+
+    private fun createRequestId(): String =
+        savedState.get<String>(CREATE_REQUEST_ID)
+            ?: UUID.randomUUID().toString().also { savedState[CREATE_REQUEST_ID] = it }
+
     private fun save(
         current: TaskFormState,
         values: Map<TaskFormField, String>,
@@ -121,12 +132,13 @@ class TaskFormViewModel(
         if (invalid != null) return
         val id = argument.toLongOrNull()
         if (argument.isNotEmpty() && id == null) return
+        val requestId = if (id == null) createRequestId() else null
         val config = taskConfigFromDraft(values.mapKeys { it.key.savedKey }, ::clock)
         mutableState.value = validated.copy(busy = true)
         viewModelScope.launch {
             var saved = false
             try {
-                val result = withContext(Dispatchers.IO) { repository.save(id, config) }
+                val result = withContext(Dispatchers.IO) { repository.save(id, config, requestId) }
                 if (result.success) {
                     saved = true
                     update(TaskFormState(busy = true, savedMessage = result.message))
@@ -152,6 +164,7 @@ class TaskFormViewModel(
     }
 
     private companion object {
+        const val CREATE_REQUEST_ID = "task-create-request-id"
         val clockPattern = Regex("^(\\d{1,2}):(\\d{2})$")
     }
 }

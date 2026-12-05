@@ -125,7 +125,8 @@ class SqlGameDatabase(
     override fun saveTask(
         id: Long?,
         config: TaskConfig,
-    ) = phase.save(id, config)
+        requestId: String?,
+    ) = phase.save(id, config, requestId)
 
     override fun taskLifecycle(
         id: Long,

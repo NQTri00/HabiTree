@@ -70,7 +70,8 @@ private class AndroidTaskRepository(
     override fun save(
         id: Long?,
         config: TaskConfig,
-    ) = source.save(id, config.toStorage()).toTaskResult()
+        requestId: String?,
+    ) = source.save(id, config.toStorage(), requestId).toTaskResult()
 
     override fun lifecycle(
         id: Long,
