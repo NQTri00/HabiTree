@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import com.mamxanh.core.ui.R
 
 private object ChipTokens {
@@ -37,13 +38,14 @@ fun BioChips(
     options: List<Pair<String, String>>,
     selected: String,
     onSelect: (String) -> Unit,
-) = BioChips(options, selected, ChipTokens.LabelSize, onSelect)
+) = BioChips(options, selected, ChipTokens.LabelSize, onSelect = onSelect)
 
 @Composable
 fun BioChips(
     options: List<Pair<String, String>>,
     selected: String,
     labelSize: Int,
+    bottomInset: Dp = AppDimensions.Dp0,
     onSelect: (String) -> Unit,
 ) {
     Row(
@@ -51,7 +53,7 @@ fun BioChips(
             Modifier
                 .fillMaxWidth()
                 .horizontalScroll(rememberScrollState())
-                .padding(top = ChipTokens.TopInset),
+                .padding(top = ChipTokens.TopInset, bottom = bottomInset),
         horizontalArrangement = Arrangement.spacedBy(ChipTokens.Gap),
     ) {
         options.forEach { (id, label) ->

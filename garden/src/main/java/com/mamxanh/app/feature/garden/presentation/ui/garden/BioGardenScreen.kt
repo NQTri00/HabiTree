@@ -69,6 +69,8 @@ fun BioGardenScreen(
             "mature" to stringResource(R.string.copy_truong_thanh_8c14d7),
         ),
         filter,
+        labelSize = AppTypography.SIZE_12,
+        bottomInset = AppDimensions.Dp4,
     ) { onAction(GardenAction.Filter(it)) }
     val plots = state.plots
     val plotLine = bp.line
