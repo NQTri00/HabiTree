@@ -12,9 +12,10 @@ from render_previews import read_render_report
 
 
 LOCALES = {
-    "Default": ("docs/bio-parity/preview-jobs.json", "evidence/visual-review"),
-    "English": ("docs/localization/preview-jobs-en.json", "localization-review/en"),
-    "Vietnamese": ("docs/localization/preview-jobs-vi.json", "localization-review/vi"),
+    "Default": ("docs/bio-parity/preview-jobs.json", None),
+    "English": ("docs/localization/preview-jobs-en.json", None),
+    # The browser archive is Vietnamese. localization-review contains Compose renders.
+    "Vietnamese": ("docs/localization/preview-jobs-vi.json", "evidence/visual-review"),
 }
 
 
@@ -46,10 +47,11 @@ def comparison_rows(
                 raise ValueError(f"Expected one image per screen or popup scenario: {method}")
             path = paths[0]
             override = references.pop((locale, job["name"]), None)
-            reference = override or (web / archive / job["web"] if job.get("web") else None)
+            archived = web / archive / job["web"] if archive and job.get("web") and not job.get("nativeOnly") else None
+            reference = override or archived
             android_size = png_dimensions(path)
             web_size = png_dimensions(reference) if reference and reference.is_file() else None
-            if reference is None or (job.get("nativeOnly") and override is None):
+            if reference is None:
                 status = "Android only"
             elif web_size is None:
                 status = "Missing archive image"
@@ -60,7 +62,7 @@ def comparison_rows(
                 "android_size": "%d × %d" % android_size,
                 "web_size": "%d × %d" % web_size if web_size else "",
                 "android": str(path), "web": str(reference) if reference else "",
-                "web_source": "Supplied web capture" if override else "Archived web",
+                "web_source": "Supplied web capture" if override else "Archived web" if archived else "",
             })
     if references:
         raise ValueError(f"Unknown reference overrides: {sorted(references)}")
@@ -131,6 +133,8 @@ def main() -> None:
                 if key in references:
                     raise ValueError(f"Duplicate reference override: {key}")
                 reference = (args.references.resolve().parent / row["web"]).resolve(strict=True)
+                if reference.is_relative_to(args.web.resolve() / "localization-review"):
+                    raise ValueError(f"Compose archive cannot supply a web reference: {reference}")
                 png_dimensions(reference)
                 references[key] = reference
     rows = comparison_rows(root, args.web.resolve(), images, references)
