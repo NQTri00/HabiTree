@@ -1216,7 +1216,7 @@ internal object GeneratedCopy {
         "Complete",
         "Habit rhythm",
         "Task name",
-        "For example: Read 10 pages",
+        "e.g., Read 10 pages",
         "Enter a task name (1–100 characters).",
         "Category",
         "Health",

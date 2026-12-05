@@ -408,7 +408,7 @@ copy_ten_viec_672c8c:
 copy_vi_du_doc_10_trang_sach_3a6cd3:
   order: 66
   vi: 'Ví dụ: Đọc 10 trang sách'
-  en: 'For example: Read 10 pages'
+  en: 'e.g., Read 10 pages'
   canonical: false
   source: app/src/main/java/com/mamxanh/app/presentation/bio/BioForms.kt
 copy_nhap_ten_viec_1_100_ky_tu_712679:
