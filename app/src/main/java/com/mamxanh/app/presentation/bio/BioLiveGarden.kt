@@ -48,8 +48,18 @@ internal fun liveGardenRouteContent(
                         ui.openSeedPicker(event.plotId ?: ui.preferredPlantingPlot)
                     }
                     is GardenEvent.MutationFinished -> {
-                        if (event.success && ui.modal in setOf("unlock", "water-all")) ui.modal = ""
-                        if (ui.modal in setOf("unlock", "water-all")) ui.modalMessage = event.message else ui.message = event.message
+                        val matchesConfirmation =
+                            when (val action = event.action) {
+                                is GardenIntent.UnlockPlot -> ui.modal == "unlock" && ui.modalId == action.plotId.toString()
+                                is GardenIntent.WaterAll -> ui.modal == "water-all"
+                                else -> false
+                            }
+                        if (matchesConfirmation && !event.success) {
+                            ui.modalMessage = event.message
+                        } else {
+                            if (matchesConfirmation) ui.modal = ""
+                            ui.message = event.message
+                        }
                     }
                     GardenEvent.DataChanged -> Unit
                 }

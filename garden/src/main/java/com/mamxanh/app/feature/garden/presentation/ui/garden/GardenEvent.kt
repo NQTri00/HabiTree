@@ -22,6 +22,7 @@ sealed interface GardenEvent : UiEvent {
     data class MutationFinished(
         val success: Boolean,
         val message: String,
+        val action: GardenIntent? = null,
     ) : GardenEvent
 
     data class OpenTree(

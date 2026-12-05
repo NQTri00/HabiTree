@@ -123,13 +123,13 @@ class GardenViewModel(
                                 } else {
                                     state.value.message.orEmpty()
                                 }
-                            emitEvent(GardenEvent.MutationFinished(changed, message))
+                            emitEvent(GardenEvent.MutationFinished(changed, message, intent))
                         }
                         if (changed) emitEvent(GardenEvent.DataChanged)
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (_: Exception) {
-                        emitEvent(GardenEvent.MutationFinished(false, failureMessage()))
+                        emitEvent(GardenEvent.MutationFinished(false, failureMessage(), intent))
                     } finally {
                         mutating = false
                         mutableState.value = mutableState.value.copy(isLoading = false)
