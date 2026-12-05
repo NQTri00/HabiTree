@@ -69,7 +69,10 @@ fun TaskListScreen(
         filter,
     ) { onAction(TaskListAction.Filter(it)) }
     val list = state.items
-    Column(verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp12)) {
+    Column(
+        modifier = Modifier.padding(top = AppDimensions.Dp4),
+        verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp12),
+    ) {
         if (list.isEmpty()) {
             BioEmpty(
                 when (filter) {
