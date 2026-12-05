@@ -215,6 +215,27 @@ class NavigationRestorationTest {
     }
 
     @Test
+    fun treeRemovalRestoresItsConfirmationAfterRecreation() {
+        check(context.packageName != "com.mamxanh.app")
+        val tree = prepareSelectableTrees().last()
+        val treeName = AppText.plantName(tree.speciesId, tree.name)
+        val intent = Intent(context, MainActivity::class.java).putExtra("engagement_task", -tree.id)
+        val remove = context.getString(CopyR.string.copy_don_cay_e3d410)
+        val warning = context.getString(CopyR.string.copy_khong_nhan_xu_hoac_hat_a3884a)
+        ActivityScenario.launch<MainActivity>(intent).use { scenario ->
+            clickLabel(remove, scrollForward = true)
+            awaitLabel(warning)
+            scenario.recreate()
+            awaitLabel(warning)
+            awaitLabel(treeName)
+            clickLabel(context.getString(CopyR.string.copy_huy_74fcd3))
+        }
+        GardenDatabase(context).use { database ->
+            assertTrue(GameStorage(database).garden().trees.any { it.id == tree.id })
+        }
+    }
+
+    @Test
     fun treeAccessoryShopKeepsTheOriginatingTreeInTheBannerAndPicker() {
         check(context.packageName != "com.mamxanh.app")
         val tree = prepareSelectableTrees().last()
