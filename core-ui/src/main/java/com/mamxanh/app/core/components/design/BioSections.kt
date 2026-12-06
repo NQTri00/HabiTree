@@ -127,9 +127,7 @@ import com.mamxanh.core.ui.R
                             AppColors.Transparent
                         },
                         RoundedCornerShape(AppDimensions.Dp11),
-                    ).semantics {
-                        contentDescription = label
-                    }.selectable(selected = id == selected, role = Role.Tab) { onSelect(id) }
+                    ).selectable(selected = id == selected, role = Role.Tab) { onSelect(id) }
                     .padding(horizontal = AppDimensions.Dp6, vertical = AppDimensions.Dp9),
                 contentAlignment = Alignment.Center,
             ) {
