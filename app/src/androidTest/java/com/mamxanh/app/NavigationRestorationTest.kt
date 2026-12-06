@@ -181,7 +181,8 @@ class NavigationRestorationTest {
         val target =
             ActivityScenario.launch<MainActivity>(Intent(context, MainActivity::class.java)).use { scenario ->
                 clickLabel(AppText.text(TextKey.CopyTiemF1ee00))
-                tapLabel(accessories)
+                awaitLabel(AppText.text(TextKey.CopyTiemNho87d6e3))
+                clickLabel(accessories)
                 awaitLabel(AppText.text(TextKey.CopyChonMotMonDeoNgayChoCay32c723))
                 revealLabel(product)
                 clickLabel(product)
@@ -552,7 +553,7 @@ class NavigationRestorationTest {
         ActivityScenario.launch<MainActivity>(Intent(context, MainActivity::class.java)).use { scenario ->
             clickLabel(AppText.text(TextKey.CopyViec818768))
             awaitLabel(AppText.text(TextKey.CopyViecHomNay22a0a4))
-            tapLabel(addTask)
+            clickLabel(addTask)
             awaitLabel(titleLabel)
             val saveTask = AppText.text(TextKey.CopyLuuViec522a3d)
             revealLabel(saveTask)
@@ -830,8 +831,7 @@ class NavigationRestorationTest {
             var progressVisible = false
             while (SystemClock.uptimeMillis() < deadline) {
                 val root = appRoot()
-                val tab = root?.findLabel(tasks, last = true)
-                selected = generateSequence(tab) { node -> node.parent }.any { it.isSelected }
+                selected = root?.hasSelectedLabel(tasks) == true
                 progressVisible = root?.hasDeterminateProgress() == true
                 if (selected && progressVisible) return
                 SystemClock.sleep(100)
@@ -1159,6 +1159,13 @@ class NavigationRestorationTest {
             getChild(index)?.findLabel(label, clickable, last)?.let { return it }
         }
         return null
+    }
+
+    private fun AccessibilityNodeInfo.hasSelectedLabel(label: String): Boolean {
+        if (isVisibleToUser && (text?.toString() == label || contentDescription?.toString() == label)) {
+            if (generateSequence(this) { it.parent }.any { it.isSelected }) return true
+        }
+        return (0 until childCount).any { getChild(it)?.hasSelectedLabel(label) == true }
     }
 
     private companion object {
