@@ -76,7 +76,6 @@ import com.mamxanh.core.ui.R
             "home", "tasks", "garden", "shop", "stats" -> route
             "task", "task-new", "focus", "templates", "insights" -> "tasks"
             "tree", "inventory", "species", "encyclopedia" -> "garden"
-            "more" -> ""
             else -> "stats"
         }
     Column(Modifier.fillMaxWidth().background(lerp(bp.bg, AppColors.White, .10f))) {
