@@ -616,7 +616,7 @@ Reviewed 22 browser and Android Studio Compose preview pairs at 375 × 812. The 
 | Tree | The Android care panel starts lower, leaving less of the nutrition section visible above navigation. |
 | Task detail | The frequency and verification values use different Vietnamese copy. |
 | New task | Android uses an add-only header and a title hint. The browser uses a shared add/edit header. |
-| Focus | The Android timer occupies a taller circular section. Its start button sits near navigation, and the lower disclosure visible on the browser falls below the fold. |
+| Focus | The archived browser PNG shows a compressed timer and the history disclosure. The current browser source renders a 240 × 240 circle like Android and puts history below the fold. See the fresh capture below. |
 | Templates | Some titles and the sixth visible row's icon differ. |
 | Inventory | Card spacing shifts the shop shortcut down slightly on Android. |
 | Weekly review | The date and chart labels differ. The main card order matches. |
@@ -630,3 +630,7 @@ Reviewed 22 browser and Android Studio Compose preview pairs at 375 × 812. The 
 | Species detail | Rarity copy differs. Android shows more padlock marks in the visible grid. |
 | Onboarding | The artwork, progress steps, and actions align closely. Small text-rendering differences remain. |
 | More | Android shows the coin balance in the header. Row heights are slightly different. |
+
+The fresh 375 × 812 Focus capture came directly from the current `index.html` in Edge. The timer occupies 240 × 240 px starting at y=194. The Start button spans y=697–745 while the navigation starts at y=732, so the browser clips the lower 13 px at initial scroll. The history disclosure begins at y=779 inside scrollable content. The archived image and live design differ, so the archived ellipse alone does not establish an Android layout defect. The placed capture is `habitree-architecture-review/route-visual-audit-100ea0d/focus-browser-live.png` in the design workspace, SHA-256 `af14056a5a57bf62a0ae67925aa0008ab6a0f1bd5e8600f3cc386ad379547f9d`.
+
+The revised browser reference reduces the portrait Focus form gap on short viewports. At 375 × 812 the full 48 px Start button ends at y=727, above navigation at y=732. At 390 × 844 and 844 × 390 the full action is initially visible. At 320 × 640 the form scrolls to the action on focus. All four layouts started the 25-minute timer with Enter and had zero horizontal overflow. The design workspace keeps the four new screenshots beside the original capture and its standalone HTML includes the CSS fix. Android remains on the previous verified build. The Android Focus control position still needs comparison with the revised reference.
