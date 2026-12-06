@@ -181,7 +181,7 @@ class NavigationRestorationTest {
         val target =
             ActivityScenario.launch<MainActivity>(Intent(context, MainActivity::class.java)).use { scenario ->
                 clickLabel(AppText.text(TextKey.CopyTiemF1ee00))
-                clickLabel(accessories)
+                tapLabel(accessories)
                 awaitLabel(AppText.text(TextKey.CopyChonMotMonDeoNgayChoCay32c723))
                 revealLabel(product)
                 clickLabel(product)
@@ -551,7 +551,7 @@ class NavigationRestorationTest {
         val draft = "Recreated task draft"
         ActivityScenario.launch<MainActivity>(Intent(context, MainActivity::class.java)).use { scenario ->
             clickLabel(AppText.text(TextKey.CopyViec818768))
-            clickLabel(addTask)
+            tapLabel(addTask)
             awaitLabel(titleLabel)
             val saveTask = AppText.text(TextKey.CopyLuuViec522a3d)
             revealLabel(saveTask)
@@ -602,7 +602,7 @@ class NavigationRestorationTest {
         ActivityScenario.launch<MainActivity>(Intent(context, MainActivity::class.java)).use { scenario ->
             clickLabel(AppText.text(TextKey.CopyViec818768))
             revealLabel(title)
-            clickLabel(title)
+            tapLabel(title)
             awaitLabel(AppText.text(TextKey.CopyLichLichSu7153b3))
             awaitLabel(title)
             revealLabel(archive)
@@ -1078,6 +1078,14 @@ class NavigationRestorationTest {
             SystemClock.sleep(100)
         }
         error("Android rejected click for $label after refreshing the accessibility node")
+    }
+
+    private fun tapLabel(label: String) {
+        val bounds = Rect()
+        awaitLabel(label, clickable = true).getBoundsInScreen(bounds)
+        check(!bounds.isEmpty) { "Android supplied empty tap bounds for $label" }
+        val tap = instrumentation.uiAutomation.executeShellCommand("input tap ${bounds.centerX()} ${bounds.centerY()}")
+        ParcelFileDescriptor.AutoCloseInputStream(tap).use { it.readBytes() }
     }
 
     private fun clickSystemPermissionButton(id: String) {
