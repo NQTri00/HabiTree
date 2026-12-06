@@ -12,7 +12,7 @@ Only one job runs at a time. A job starts after every completion criterion in th
 
 **Fresh-chat handoff.** Start from `y-tuong/quangtri` in `E:/Workspace/thuc-tap-sinh`. Read [AGENTS.md](../AGENTS.md), [.agent](../.agent/README.md), and the unchecked items below. Follow the numbered stages in order and run verification locally.
 
-The latest published checkpoint is `34f2f62`. GitHub verified the regular and Full Access APKs, the hierarchy covering all 1,711 tracked paths across 46 owners, and the Android 15 results and checksums. The local run passed architecture verification, assembled five APKs, and passed 28 host tests. Android 15 recorded passes for all 130 SQLite tests and all 47 app cases across the initial run and clean retries. The final single-batch device and visual verification remain open under MVI09 and V02. [Latest Android checkpoint](https://github.com/NQTri00/HabiTree/releases/tag/android-migration-local-34f2f62)
+The latest published checkpoint is `100ea0d`. The GitHub release includes both APK editions, the hierarchy covering all 1,711 tracked paths across 46 owners, and a portable gallery of 732 Compose previews. The Android 15 run passed all 47 app cases and 130 SQLite cases in one pass. The installable APKs use the runtime code assembled at `9430f56`. The intervening commits change only Android instrumentation tests. Full web comparison and production verification remain open. [Latest Android checkpoint](https://github.com/NQTri00/HabiTree/releases/tag/android-migration-local-100ea0d)
 
 The completed build and test entries below describe historical checkpoints. The audit found that several live screens still use shell-owned state and commands, so the earlier S01–S06 checkmarks cover feature behavior and ownership only. Complete the live MVI migration below across **all nine feature modules** before running a new build, tests, or Compose render. Reverify each subsequent phase on the resulting revision.
 
@@ -204,6 +204,8 @@ The completed build and test entries below describe historical checkpoints. The 
 
   The `34f2f62` checkpoint passed architecture verification, five APK assemblies, 17 app unit tests, and 11 shared host tests. Android 15 passed all 130 SQLite cases, including the task-creation receipt regression. Of 47 app cases, 38 passed initially and seven more passed after a fresh-data retry. The last two cases, accessory checkout and Tasks accessibility, passed in clean app state against the same SHA-256-verified app APK using instrumentation built with additional failure reporting. The initial launcher error and all retry outputs remain in `D:/Program Files/AndroidCLI/state` under the `habitree-34f2f62-android15-verified`, `habitree-34f2f62-android15-failed-retries`, and `habitree-diagnostics-two-device-cases` directories. A final single-batch run at the delivery revision remains open.
 
+  At `100ea0d`, all 47 app cases and 130 SQLite cases passed in a single Android 15 session. Each app case started with fresh fixture data. Formatting and all assemblies passed at `9430f56`, followed by clean builds of the verification APK and instrumentation after the test-only changes. Android Studio rendered 732 PNGs from 689 methods. Compared with `a16902a`, 676 PNGs have identical bytes, 52 changed, and four are new. The browser package covers 139 Vietnamese scenarios and five large-text approximations. English and default browser comparisons and remaining visual differences still require review.
+
 ## Remaining final delivery gates
 
 - [ ] **Visual parity.** Use the App-licensed Consolas Regular and Bold package when available through [the font integration](bio-parity/CONSOLAS.md). Reconcile archived web variants that differ from the requested HabiTree branding and language selector. Compare fresh PNGs at equivalent dimensions, resolve unexplained spacing and wrapping, and keep the approved reference and evidence intact.
@@ -234,7 +236,11 @@ The completed build and test entries below describe historical checkpoints. The 
 
   At `acf4928`, the standalone App, Garden, Settings and Core UI projects built offline against a freshly published local Maven repository. The four projects resolved 26, 3, 4 and 2 pinned HabiTree dependencies respectively. App passed its unit suite, Garden and Settings built their domain JARs and both Android AARs, and Core UI built its release AAR. The 790-file Maven checksum manifest and build logs are in `checkpoint-acf4928/standalone` in the review workspace. M05 remains open for remote publication and remote consumer verification.
 
+  The authenticated GitHub owner inventory shows the main HabiTree repository as the sole matching repository. The authenticated Maven-package listing returned HTTP 403. Standalone remote destinations and package publication access remain unverified.
+
 - [ ] **M06 · Production networking.** Locate the real endpoint, authentication contract, and current and backup certificate pins in authorized sources. Verify valid authentication, expiry, pin mismatch, and rotation overlap. Verify offline startup without an endpoint. Keep any missing production dependency recorded against this item while other work continues.
+
+  The checkpoint uses an unset `mamxanh.apiBaseUrl` property. The project, local and active Gradle-home property files and the Gradle environment override provide no value. The device runs establish offline behavior. No production endpoint, test identity, authentication contract or certificate pin pair is available for the remaining verification.
 
 ## Verification and final deliverables
 
