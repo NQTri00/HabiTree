@@ -14,6 +14,9 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.*
 import androidx.compose.ui.text.style.*
 import androidx.compose.ui.tooling.preview.Preview
@@ -136,6 +139,7 @@ import com.mamxanh.core.ui.R
                         ).fillMaxHeight()
                         .then(selectedSurface)
                         .selectable(selected = active, role = Role.Tab) { onGo(r) }
+                        .semantics { contentDescription = label }
                         .padding(top = AppDimensions.Dp5, bottom = AppDimensions.Dp4),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp4),
@@ -143,6 +147,7 @@ import com.mamxanh.core.ui.R
                     BioNavigationGlyph(icon, active)
                     Bt(
                         label,
+                        Modifier.clearAndSetSemantics {},
                         size = AppTypography.SIZE_11,
                         line = AppTypography.LINE_HEIGHT_15_4,
                         tint = if (active)bp.deep else bp.muted,

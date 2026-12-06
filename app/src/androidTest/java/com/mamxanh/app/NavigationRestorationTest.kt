@@ -836,7 +836,11 @@ class NavigationRestorationTest {
                 if (selected && progressVisible) return
                 SystemClock.sleep(100)
             }
-            error("The task screen should expose its selected tab and progress range. Selected: $selected. Progress: $progressVisible.")
+            val labels = appRoot()?.visibleLabels()?.joinToString(" | ").orEmpty()
+            error(
+                "The task screen should expose its selected tab and progress range. " +
+                    "Selected: $selected. Progress: $progressVisible. Visible labels: $labels",
+            )
         }
     }
 
