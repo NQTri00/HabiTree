@@ -551,6 +551,7 @@ class NavigationRestorationTest {
         val draft = "Recreated task draft"
         ActivityScenario.launch<MainActivity>(Intent(context, MainActivity::class.java)).use { scenario ->
             clickLabel(AppText.text(TextKey.CopyViec818768))
+            awaitLabel(AppText.text(TextKey.CopyViecHomNay22a0a4))
             tapLabel(addTask)
             awaitLabel(titleLabel)
             val saveTask = AppText.text(TextKey.CopyLuuViec522a3d)
@@ -601,6 +602,7 @@ class NavigationRestorationTest {
         val confirmation = AppText.text(TextKey.CopyLuuTruViec50123f)
         ActivityScenario.launch<MainActivity>(Intent(context, MainActivity::class.java)).use { scenario ->
             clickLabel(AppText.text(TextKey.CopyViec818768))
+            awaitLabel(AppText.text(TextKey.CopyViecHomNay22a0a4))
             revealLabel(title)
             tapLabel(title)
             awaitLabel(AppText.text(TextKey.CopyLichLichSu7153b3))
