@@ -54,12 +54,8 @@ internal fun liveGardenRouteContent(
                                 is GardenIntent.WaterAll -> ui.modal == "water-all"
                                 else -> false
                             }
-                        if (matchesConfirmation && !event.success) {
-                            ui.modalMessage = event.message
-                        } else {
-                            if (matchesConfirmation) ui.modal = ""
-                            ui.message = event.message
-                        }
+                        if (matchesConfirmation && event.success) ui.modal = ""
+                        ui.message = event.message
                     }
                     GardenEvent.DataChanged -> Unit
                 }

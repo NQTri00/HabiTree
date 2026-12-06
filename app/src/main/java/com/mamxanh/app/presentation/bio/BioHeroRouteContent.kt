@@ -3,6 +3,7 @@ package com.mamxanh.app.presentation.bio
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.tooling.preview.Preview
+import com.mamxanh.app.core.components.design.accessoryIcon
 import com.mamxanh.app.feature.tree.presentation.ui.detail.component.TreeHero
 import com.mamxanh.app.feature.tree.presentation.ui.detail.component.TreeHeroAction
 import com.mamxanh.app.feature.tree.presentation.ui.detail.component.TreeHeroState

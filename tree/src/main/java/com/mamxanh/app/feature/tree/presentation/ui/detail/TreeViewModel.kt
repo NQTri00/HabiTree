@@ -88,7 +88,7 @@ class TreeViewModel(
         ) {
             return
         }
-        mutableState.value = pending.copy(isLoading = true)
+        mutableState.value = pending.copy(isLoading = true, dispositionError = "")
         viewModelScope.launch {
             try {
                 if (intent is TreeAction.AskDisposition) {
@@ -112,7 +112,7 @@ class TreeViewModel(
                                 )
                             if (intent.openDialog) emitEvent(TreeEvent.ConfirmDisposition(intent.id, intent.sell))
                         }
-                        is RepositoryResult.Error -> emitEvent(TreeEvent.Feedback(quote.message))
+                        is RepositoryResult.Error -> publishError(intent, quote.message)
                     }
                     return@launch
                 }
@@ -164,12 +164,12 @@ class TreeViewModel(
                             emitEvent(TreeEvent.Feedback(result.value.message))
                         }
                     }
-                    is RepositoryResult.Error -> emitEvent(TreeEvent.Feedback(result.message))
+                    is RepositoryResult.Error -> publishError(intent, result.message)
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                emitEvent(TreeEvent.Feedback(AppText.text(TextKey.CopyChuaTheCapNhatVuiLongThuLai42c8ac)))
+                publishError(intent, AppText.text(TextKey.CopyChuaTheCapNhatVuiLongThuLai42c8ac))
             } finally {
                 mutableState.value = mutableState.value.copy(isLoading = false)
             }
@@ -192,6 +192,25 @@ class TreeViewModel(
     }
 
     private fun success(key: TextKey) = RepositoryResult.Success(TreeCareReceipt(AppText.text(key)))
+
+    private suspend fun publishError(
+        action: TreeAction,
+        message: String,
+    ) {
+        when {
+            action is TreeAction.Dispose -> mutableState.value = state.value.copy(dispositionError = message)
+            action is TreeAction.AskDisposition && !action.openDialog ->
+                mutableState.value =
+                    state.value.copy(
+                        dispositionId = action.id,
+                        selling = action.sell,
+                        quote = null,
+                        actionKey = "",
+                        dispositionError = message,
+                    )
+            else -> emitEvent(TreeEvent.Feedback(message))
+        }
+    }
 
     private fun failure(key: TextKey) = RepositoryResult.Error(AppText.text(key))
 }

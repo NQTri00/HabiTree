@@ -35,14 +35,6 @@ internal fun JSONArray.objects() = (0 until length()).mapNotNull { optJSONObject
 
 internal fun JSONArray.strings() = (0 until length()).map { optString(it) }
 
-internal fun bioTier(value: String) =
-    when (value.lowercase()) {
-        "common" -> AppText.text(TextKey.CopyPhoBien961e77)
-        "rare" -> AppText.text(TextKey.CopyHiem82557a)
-        "legendary" -> AppText.text(TextKey.CopyHuyenThoai538bf1)
-        else -> value
-    }
-
 internal fun json(vararg pairs: Pair<String, Any?>) = JSONObject().apply { pairs.forEach { (k, v) -> put(k, v) } }
 
 internal data class BioWorld(

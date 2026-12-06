@@ -8,6 +8,7 @@ import com.mamxanh.app.feature.tree.domain.repository.AccessoryRepository
 import com.mamxanh.app.feature.tree.domain.repository.TreeRepository
 import com.mamxanh.shared.localization.AppText
 import com.mamxanh.shared.localization.TextKey
+import com.mamxanh.shared.model.gardenCosmetics
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -63,11 +64,7 @@ class AccessoryViewModel(
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (_: Exception) {
-                    if (action !=
-                        null
-                    ) {
-                        emitEvent(AccessoryEvent.Completed(action.sku, false, AppText.text(TextKey.CopyChuaTheCapNhatVuiLongThuLai42c8ac)))
-                    }
+                    if (action != null) showError(failure())
                 }
             }
     }
@@ -82,9 +79,12 @@ class AccessoryViewModel(
         current: AccessoryState,
         equip: Boolean,
     ) {
-        val target = current.selected.toLongOrNull()
-        if (current.loading || current.sku.isBlank() || equip && (target == null || current.selected !in current.eligibleTargets)) return
-        mutableState.value = current.copy(pending = if (equip) AccessoryAction.Equip else AccessoryAction.Buy)
+        val item = gardenCosmetics.firstOrNull { it.id == current.sku && it.category == "TREE" } ?: return
+        val target = current.target?.id?.toLongOrNull()
+        if (equip && (target == null || !current.canEquip(item.price))) return
+        if (!equip && !current.canBuy(item.price)) return
+        loadJob?.cancel()
+        mutableState.value = current.copy(pending = if (equip) AccessoryAction.Equip else AccessoryAction.Buy, error = "")
         val key = UUID.randomUUID().toString()
         viewModelScope.launch {
             try {
@@ -92,19 +92,26 @@ class AccessoryViewModel(
                     withContext(Dispatchers.IO) {
                         if (equip) repository.equipAccessory(current.sku, target, key) else repository.buyAccessory(current.sku, key)
                     }
-                emitEvent(
-                    when (result) {
-                        is RepositoryResult.Success -> AccessoryEvent.Completed(current.sku, true, result.value)
-                        is RepositoryResult.Error -> AccessoryEvent.Completed(current.sku, false, result.message)
-                    },
-                )
+                when (result) {
+                    is RepositoryResult.Success -> {
+                        update(AccessoryState(snapshot = state.value.snapshot))
+                        emitEvent(AccessoryEvent.Completed(current.sku, result.value))
+                    }
+                    is RepositoryResult.Error -> showError(result.message)
+                }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                emitEvent(AccessoryEvent.Completed(current.sku, false, AppText.text(TextKey.CopyChuaTheCapNhatVuiLongThuLai42c8ac)))
+                showError(failure())
             } finally {
                 mutableState.value = state.value.copy(pending = null)
             }
         }
     }
+
+    private fun showError(message: String) {
+        mutableState.value = state.value.copy(error = message)
+    }
+
+    private fun failure() = AppText.text(TextKey.CopyChuaTheCapNhatVuiLongThuLai42c8ac)
 }

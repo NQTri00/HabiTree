@@ -39,7 +39,8 @@ class BackupViewModel(
                 if (state.value.working) return
                 savedState.remove<String>(PICKER_KEY)
                 inspectedBackup = null
-                mutableState.value = state.value.copy(pending = null, importSummary = null, awaitingDocument = false)
+                mutableState.value =
+                    state.value.copy(pending = null, importSummary = null, awaitingDocument = false, failedConfirmation = null)
             }
             is BackupAction.DocumentReceived -> documentReceived(action)
         }
@@ -91,6 +92,7 @@ class BackupViewModel(
                 state.value.copy(
                     pending = null,
                     importSummary = state.value.importSummary.takeIf { retry },
+                    failedConfirmation = operation.takeIf { !success && it !in pickerOperations },
                 )
             refreshMetadata()
             emitEvent(BackupEvent.Completed(operation, success))
@@ -129,8 +131,14 @@ class BackupViewModel(
             BackupScreenAction.Export -> start(BackupOperation.Export)
             BackupScreenAction.Import -> start(BackupOperation.Import)
             BackupScreenAction.Diagnostics -> start(BackupOperation.Diagnostics)
-            BackupScreenAction.Clear -> send(BackupEvent.ConfirmClear)
-            BackupScreenAction.Recover -> send(BackupEvent.ConfirmRecover)
+            BackupScreenAction.Clear -> {
+                mutableState.value = state.value.copy(failedConfirmation = null)
+                send(BackupEvent.ConfirmClear)
+            }
+            BackupScreenAction.Recover -> {
+                mutableState.value = state.value.copy(failedConfirmation = null)
+                send(BackupEvent.ConfirmRecover)
+            }
             BackupScreenAction.License -> send(BackupEvent.ShowLicense)
         }
     }
@@ -140,7 +148,7 @@ class BackupViewModel(
         if (operation == BackupOperation.Restore && state.value.importSummary == null) return
         val awaitingDocument = operation in pickerOperations
         if (awaitingDocument) savedState[PICKER_KEY] = operation.name
-        mutableState.value = state.value.copy(pending = operation, awaitingDocument = awaitingDocument)
+        mutableState.value = state.value.copy(pending = operation, awaitingDocument = awaitingDocument, failedConfirmation = null)
         if (awaitingDocument) send(BackupEvent.OpenDocument(operation)) else runOperation(operation)
     }
 

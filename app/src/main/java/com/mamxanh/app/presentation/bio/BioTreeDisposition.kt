@@ -12,6 +12,7 @@ import org.koin.androidx.compose.koinViewModel
 internal class BioTreeDisposition(
     val name: String?,
     val quote: TreeCareReceipt?,
+    val error: String,
     val loading: Boolean,
     val confirm: () -> Unit,
     val dismiss: () -> Unit,
@@ -25,7 +26,7 @@ internal fun bindBioTreeDisposition(
     val treeId = argument.toLongOrNull()
     val model = koinViewModel<TreeViewModel>()
     val state = model.state.collectAsStateWithLifecycle().value
-    val quote = state.takeIf { it.dispositionId == treeId && it.selling == selling }?.quote
+    val disposition = state.takeIf { it.dispositionId == treeId && it.selling == selling }
     LaunchedEffect(model, treeId, selling) {
         if (treeId != null) {
             val ready = model.state.first { !it.isLoading }
@@ -36,7 +37,8 @@ internal fun bindBioTreeDisposition(
     }
     return BioTreeDisposition(
         name = state.detail?.takeIf { it.id == treeId }?.name,
-        quote = quote,
+        quote = disposition?.quote,
+        error = disposition?.dispositionError.orEmpty(),
         loading = state.isLoading,
         confirm = { if (treeId != null) model.dispatch(TreeAction.Dispose(treeId, selling)) },
         dismiss = { model.dispatch(TreeAction.DismissDisposition) },

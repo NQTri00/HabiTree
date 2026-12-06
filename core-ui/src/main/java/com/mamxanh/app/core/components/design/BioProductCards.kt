@@ -1,0 +1,239 @@
+package com.mamxanh.app.core.components.design
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import com.mamxanh.core.ui.R
+import com.mamxanh.shared.localization.AppText
+import com.mamxanh.shared.localization.TextKey
+import com.mamxanh.shared.model.careProducts
+import com.mamxanh.shared.model.catalog
+import com.mamxanh.shared.model.gardenCosmetics
+
+data class BioProductDisplay(
+    val id: String,
+    val name: String,
+    val price: Int,
+    val seed: Boolean = false,
+    val permanent: Boolean = false,
+    val tier: String = "",
+)
+
+@Composable
+fun BioProductCard(
+    item: BioProductDisplay,
+    modifier: Modifier,
+    quantity: Int,
+    equippedCan: String,
+    inventory: Boolean = false,
+    catalogStatus: String? = null,
+    known: Boolean = true,
+    onClick: () -> Unit,
+) {
+    val encyclopedia = catalogStatus != null
+    val id = item.id
+    val seed = item.seed
+    BioCard(modifier, padding = AppSpacing.VALUE_12, onClick = onClick) {
+        val backdrop =
+            Brush.linearGradient(
+                if (seed &&
+                    (!encyclopedia || known)
+                ) {
+                    listOf(AppColors.SwatchFFFAFAF8, bp.soft)
+                } else {
+                    listOf(bp.soft, bp.soft)
+                },
+            )
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(
+                    if (LocalConfiguration.current.screenWidthDp <
+                        AppThemeEffects.COMPACT_WIDTH
+                    ) {
+                        AppDimensions.Dp95
+                    } else {
+                        AppDimensions.Dp112
+                    },
+                ).background(backdrop, bioShape(AppRadii.VALUE_15)),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (seed &&
+                (!encyclopedia || known)
+            ) {
+                BioPlant(id, Modifier.fillMaxSize())
+            } else {
+                Bi(
+                    if (seed) {
+                        "leaf"
+                    } else if (item.permanent) {
+                        "water"
+                    } else {
+                        "fertilizer"
+                    },
+                    size = AppIcons.PRODUCT_ARTWORK_SIZE,
+                )
+            }
+        }
+        Spacer(Modifier.height(AppDimensions.Dp10))
+        Bt(
+            item.name,
+            Modifier.heightIn(min = AppDimensions.Dp36),
+            size = AppTypography.SIZE_13,
+            line = AppTypography.LINE_HEIGHT_18_85,
+            semi = true,
+        )
+        Spacer(Modifier.height(AppDimensions.Dp10))
+        if (encyclopedia) {
+            Bt(
+                catalogStatus.orEmpty(),
+                size = AppTypography.SIZE_11,
+                tint = bp.muted,
+                line = AppTypography.LINE_HEIGHT_15_4,
+            )
+        } else {
+            Bt(
+                if (inventory) {
+                    if (item.permanent) {
+                        if (equippedCan ==
+                            id
+                        ) {
+                            stringResource(R.string.copy_dang_dung_275ca2)
+                        } else {
+                            stringResource(R.string.copy_trang_bi_9e8e12)
+                        }
+                    } else {
+                        "×$quantity"
+                    }
+                } else if (item.permanent &&
+                    quantity > 0
+                ) {
+                    if (equippedCan ==
+                        id
+                    ) {
+                        stringResource(R.string.copy_dang_dung_275ca2)
+                    } else {
+                        stringResource(R.string.copy_da_so_huu_822625)
+                    }
+                } else {
+                    stringResource(R.string.copy_0_xu_251e68, item.price)
+                },
+                size = AppTypography.SIZE_13,
+                tint = bp.deep,
+            )
+            if (seed &&
+                !inventory
+            ) {
+                Bt(bioTier(item.tier), size = AppTypography.SIZE_12, line = AppTypography.LINE_HEIGHT_17, tint = bp.muted)
+            }
+        }
+    }
+}
+
+@Composable
+fun BioAccessoryCard(
+    id: String,
+    name: String,
+    price: Int,
+    owned: Boolean,
+    equipped: Boolean,
+    modifier: Modifier,
+    onClick: () -> Unit,
+) {
+    BioCard(modifier, padding = AppSpacing.VALUE_12, onClick = onClick) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(
+                    if (LocalConfiguration.current.screenWidthDp < AppThemeEffects.COMPACT_WIDTH) {
+                        AppDimensions.Dp95
+                    } else {
+                        AppDimensions.Dp112
+                    },
+                ).background(Brush.linearGradient(listOf(bp.soft, bp.soft)), bioShape(AppRadii.VALUE_15)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Bi(accessoryIcon(id), size = AppIcons.SIZE_32)
+        }
+        Spacer(Modifier.height(AppDimensions.Dp10))
+        Bt(
+            name,
+            Modifier.heightIn(min = AppDimensions.Dp36),
+            size = AppTypography.SIZE_13,
+            line = AppTypography.LINE_HEIGHT_18_85,
+            semi = true,
+        )
+        Spacer(Modifier.height(AppDimensions.Dp10))
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Bt(
+                if (equipped) {
+                    stringResource(R.string.copy_dang_dung_275ca2)
+                } else if (owned) {
+                    stringResource(R.string.copy_da_so_huu_822625)
+                } else {
+                    stringResource(R.string.copy_0_xu_251e68, price)
+                },
+                Modifier.weight(1f),
+                size = AppTypography.SIZE_13,
+                tint = bp.deep,
+            )
+            Box(
+                Modifier.size(AppDimensions.Dp27).border(AppDimensions.Dp1, bp.line, RoundedCornerShape(AppDimensions.Dp8)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Bi(
+                    if (equipped) {
+                        "check"
+                    } else if (owned) {
+                        "next"
+                    } else {
+                        "plus"
+                    },
+                    size = AppIcons.SIZE_14,
+                )
+            }
+        }
+    }
+}
+
+fun accessoryIcon(id: String) =
+    when (id) {
+        "tree_ribbon" -> "gift"
+        "tree_lantern" -> "sun"
+        else -> "spark"
+    }
+
+fun bioTier(value: String) =
+    when (value.lowercase()) {
+        "common" -> AppText.text(TextKey.CopyPhoBien961e77)
+        "rare" -> AppText.text(TextKey.CopyHiem82557a)
+        "legendary" -> AppText.text(TextKey.CopyHuyenThoai538bf1)
+        else -> value
+    }
+
+fun commerceProducts(tab: String): List<BioProductDisplay> =
+    when (tab) {
+        "care" -> careProducts.map { BioProductDisplay(it.id, it.name, it.price, permanent = it.permanent) }
+        "accessories" ->
+            gardenCosmetics.filter { it.category == "TREE" }.map {
+                BioProductDisplay(it.id, it.name, it.price, permanent = it.permanent)
+            }
+        else -> catalog.map { BioProductDisplay(it.id, it.name, it.price, seed = true, tier = it.tier) }
+    }
+
+@Preview(name = "Commerce product cards", widthDp = 335, showBackground = true)
+@Composable
+private fun BioProductCardsPreview() {
+    Column {
+        BioProductCard(commerceProducts("seeds").first(), Modifier, 0, "") {}
+        BioAccessoryCard("tree_ribbon", AppText.text(TextKey.CopyNoDiuDangE01645), 150, false, false, Modifier) {}
+    }
+}

@@ -34,7 +34,6 @@ import org.json.JSONObject
     var pendingTreeTab by mutableStateOf<String?>(null)
     var pendingShopTab by mutableStateOf<String?>(null)
     var message by mutableStateOf("")
-    var modalMessage by mutableStateOf("")
     var backupWorking: (() -> Boolean)? = null
     val busy: Boolean get() = if (isNativeHost) backupWorking?.invoke() == true else preview.busy
     var preferredPlantingPlot by mutableStateOf<Int?>(null)
@@ -245,8 +244,10 @@ import org.json.JSONObject
     ) {
         modal = type
         modalId = id
-        modalMessage = ""
-        if (!isNativeHost) preview.shopSelection.updateQuantity(1)
+        if (!isNativeHost) {
+            preview.modalMessage = ""
+            preview.shopSelection.updateQuantity(1)
+        }
         message = ""
     }
 
@@ -267,8 +268,8 @@ import org.json.JSONObject
                 message =
                     result.message
             }
-        } else if (modal.isNotBlank()) {
-            modalMessage = result.message
+        } else if (!isNativeHost && modal.isNotBlank()) {
+            preview.modalMessage = result.message
         } else {
             message = result.message
         }

@@ -43,12 +43,8 @@ internal fun bindLiveFocus(ui: BioController): LiveFocus {
                 when (event) {
                     FocusEvent.ConfirmEnd -> ui.show("focus-end")
                     is FocusEvent.Feedback -> {
-                        if (!event.success && ui.modal == "focus-end") {
-                            ui.modalMessage = event.message
-                        } else {
-                            if (event.success && ui.modal == "focus-end") ui.modal = ""
-                            ui.message = event.message
-                        }
+                        if (event.ended && ui.modal == "focus-end") ui.modal = ""
+                        ui.message = event.message
                     }
                 }
             }
@@ -63,6 +59,7 @@ internal class LiveFocus(
     private val dispatch: (FocusAction) -> Unit,
 ) {
     val busy: Boolean get() = state.busy
+    val endError: String get() = state.endError
     val hasSession: Boolean get() = state.display(engagement, "").present
 
     fun end() = dispatch(FocusAction.End)

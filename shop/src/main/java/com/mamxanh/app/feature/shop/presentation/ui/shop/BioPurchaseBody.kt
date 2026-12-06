@@ -1,0 +1,196 @@
+package com.mamxanh.app.feature.shop.presentation.ui.shop
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
+import com.mamxanh.app.core.components.design.*
+import com.mamxanh.core.ui.R
+
+@Composable
+fun BioPurchaseBody(
+    id: String,
+    item: BioPurchaseDetails,
+    seed: Boolean,
+    permanent: Boolean,
+    total: Int,
+    full: Boolean,
+    coins: Int,
+    stock: Int,
+    quantity: Int,
+    quantityBusy: Boolean,
+    onQuantity: (Int) -> Unit,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(AppDimensions.Dp16),
+    ) {
+        if (seed) {
+            BioPlant(
+                id,
+                Modifier.size(AppDimensions.Dp90),
+            )
+        } else {
+            Box(Modifier.size(AppDimensions.Dp48), contentAlignment = Alignment.Center) {
+                Bi(if (permanent) "water" else "fertilizer", size = AppIcons.SIZE_32)
+            }
+        }
+        Column(Modifier.weight(1f)) {
+            Bt(item.name, size = AppTypography.SIZE_17, bold = true)
+            val price = stringResource(R.string.copy_0_xu_mon_3dd1cb, item.price)
+            val inInventory = stringResource(R.string.copy_trong_tui_0_79a061, stock)
+            Bt(price, size = AppTypography.SIZE_12, tint = bp.muted)
+            Bt(inInventory, size = AppTypography.SIZE_12, tint = bp.muted)
+        }
+    }
+    Bt(
+        item.description.ifBlank {
+            if (permanent) {
+                stringResource(
+                    R.string.copy_tuoi_trong_0_gio_dung_lau_dai_7c36d5,
+                    item.hours,
+                )
+            } else {
+                stringResource(
+                    R.string.copy_0_trong_1_gio_dung_khi_cay_da_tuoi_mot_lan_moi_24_gi_acf259,
+                    item.rate,
+                    item.hours,
+                )
+            }
+        },
+        size = AppTypography.SIZE_12,
+        tint = bp.muted,
+    )
+    if (seed) {
+        BioTag(
+            stringResource(R.string.copy_0_giai_doan_26f2b4, bioTier(item.tier), item.stages),
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+    if (!permanent) {
+        BioPurchaseQuantity(
+            quantity = quantity,
+            busy = quantityBusy,
+            onQuantity = onQuantity,
+        )
+    }
+    BioMetrics(
+        listOf(
+            stringResource(R.string.copy_tong_13fdba) to total.toString(),
+            stringResource(R.string.copy_vi_39a29f) to coins.toString(),
+            (
+                if (coins <
+                    total
+                ) {
+                    stringResource(R.string.copy_can_them_e011ae)
+                } else {
+                    stringResource(R.string.copy_con_lai_b3edb1)
+                }
+            ) to
+                kotlin.math.abs(coins - total).toString(),
+        ),
+    )
+    if (coins <
+        total
+    ) {
+        Bt(
+            stringResource(
+                R.string.copy_khoang_0_ngay_uoc_tinh_40_xu_ngay_8be6c6,
+                kotlin.math
+                    .ceil(
+                        (total - coins) / 40.0,
+                    ).toInt(),
+            ),
+            size = AppTypography.SIZE_12,
+            tint = bp.muted,
+        )
+    }
+    if (seed &&
+        full
+    ) {
+        Bt(
+            stringResource(R.string.copy_vuon_da_day_ban_van_co_the_mua_hat_vao_tui_e14bdf),
+            size = AppTypography.SIZE_12,
+            tint = bp.muted,
+        )
+    }
+}
+
+@Composable
+fun BioPurchaseQuantity(
+    quantity: Int,
+    busy: Boolean,
+    onQuantity: (Int) -> Unit,
+) {
+    val canDecrease = quantity > 1 && !busy
+    val decreaseLabel = stringResource(R.string.shop_decrease_quantity)
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = AppDimensions.Dp52),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val shape = bioShape(AppRadii.VALUE_12)
+        Box(
+            Modifier
+                .size(AppDimensions.Dp48)
+                .alpha(if (canDecrease) AppOpacity.VALUE_1 else AppOpacity.VALUE_45)
+                .background(bp.surface, shape)
+                .border(AppDimensions.Dp1, bp.line, shape)
+                .semantics { contentDescription = decreaseLabel }
+                .clickable(enabled = canDecrease, role = Role.Button) { onQuantity(quantity - 1) },
+            contentAlignment = Alignment.Center,
+        ) {
+            Bt("\u2212", size = AppTypography.SIZE_22, tint = bp.deep)
+        }
+        Spacer(Modifier.width(AppDimensions.Dp25))
+        BioField(
+            "",
+            quantity.toString(),
+            { onQuantity(it.toIntOrNull() ?: 1) },
+            Modifier.width(AppDimensions.Dp65),
+            number = true,
+            centered = true,
+            accessibilityLabel = stringResource(R.string.shop_purchase_quantity),
+            enabled = !busy,
+        )
+        Spacer(Modifier.width(AppDimensions.Dp25))
+        BioIconButton(
+            "plus",
+            { onQuantity(quantity + 1) },
+            boxed = true,
+            enabled = quantity < 99 && !busy,
+            label = stringResource(R.string.shop_increase_quantity),
+        )
+    }
+}
+
+@Preview(name = "Shop seed checkout", widthDp = 335, showBackground = true)
+@Composable
+private fun ShopSeedCheckoutPreview() {
+    val id = "succulent"
+    val item = checkNotNull(shopPurchaseProduct(id)).details
+    Column {
+        BioPurchaseBody(
+            id = id,
+            item = item,
+            seed = true,
+            permanent = false,
+            total = item.price,
+            full = false,
+            coins = 620,
+            stock = 1,
+            quantity = 1,
+            quantityBusy = false,
+            onQuantity = {},
+        )
+    }
+}

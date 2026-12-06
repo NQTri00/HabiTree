@@ -7,22 +7,13 @@ sealed interface InventoryAction : UiAction {
 
     data object OpenShop : InventoryAction
 
-    data object FertilizerHelp : InventoryAction
-
     data class SelectTab(
         val tab: String,
     ) : InventoryAction
 
-    data class Plant(
-        val seed: String,
-    ) : InventoryAction
-
-    data class Accessory(
-        val sku: String,
-        val target: String,
-    ) : InventoryAction
-
-    data class EquipCan(
+    data class UseItem(
         val id: String,
+        val tab: String,
+        val target: String,
     ) : InventoryAction
 }

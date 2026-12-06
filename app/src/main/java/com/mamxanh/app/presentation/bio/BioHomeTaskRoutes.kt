@@ -68,9 +68,7 @@ internal fun BindLiveHome(
             }
             viewModel.events.collect { event ->
                 if (event is HomeEvent.TreeSelected) {
-                    if (ui.modal == "tree-picker") ui.modal = ""
-                } else if (event is HomeEvent.Feedback && ui.modal == "tree-picker") {
-                    ui.modalMessage = event.message
+                    if (event.fromPicker && ui.route == "home" && ui.modal == "tree-picker") ui.modal = ""
                 } else if (ui.route == "home") {
                     ui.handleHomeEvent(event, tasks, trees)
                 }

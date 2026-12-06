@@ -81,7 +81,11 @@ internal fun BindAndroidBackup(
                                 android.util.Log.w("BioNativeHost", "Backup completed before display refresh failed", failure)
                             }
                         }
-                        ui.result(BioResult(event.success, message, route))
+                        if (event.success) {
+                            ui.result(BioResult(true, message, route))
+                        } else if (event.operation !in setOf(BackupOperation.Clear, BackupOperation.Recover, BackupOperation.Restore)) {
+                            ui.message = message
+                        }
                     }
                 }
             }

@@ -13,7 +13,6 @@ sealed interface InsightsEvent : UiEvent {
 
     data class AdjustmentResult(
         val id: String,
-        val success: Boolean,
         val message: String,
     ) : InsightsEvent
 

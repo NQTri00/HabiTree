@@ -47,19 +47,10 @@ fun purchaseAvailability(
     return PurchaseAvailability(
         total = total,
         canSubmit = !busy && coins >= total,
-        canBuyAccessory = !busy && coins >= unitPrice,
-        canEquipOrBuyAccessory = !busy && (owned || coins >= unitPrice),
     )
 }
 
 data class PurchaseAvailability(
     val total: Int,
     val canSubmit: Boolean,
-    val canBuyAccessory: Boolean,
-    val canEquipOrBuyAccessory: Boolean,
-) {
-    fun canEquipAccessory(
-        hasTarget: Boolean,
-        equipped: Boolean,
-    ): Boolean = hasTarget && !equipped && canEquipOrBuyAccessory
-}
+)

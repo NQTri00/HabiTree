@@ -14,4 +14,5 @@ data class ShopState(
     val pendingAction: ShopPendingAction? = null,
     val purchaseId: String = "",
     val quantity: Int = 1,
+    val checkoutError: String = "",
 ) : UiState

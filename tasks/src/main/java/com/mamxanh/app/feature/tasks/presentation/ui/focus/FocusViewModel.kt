@@ -42,7 +42,7 @@ class FocusViewModel(
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (_: Exception) {
-                    emitEvent(FocusEvent.Feedback(AppText.text(TextKey.CopyChuaTheCapNhatVuiLongThuLai42c8ac), false))
+                    emitEvent(FocusEvent.Feedback(failureMessage()))
                 }
             }
             return
@@ -66,32 +66,49 @@ class FocusViewModel(
                 mutate { commands.start(action.taskId, action.minutes, key) }
             }
             FocusAction.Toggle -> mutate { commands.toggle().result() }
-            FocusAction.End -> mutate { commands.end().result() }
-            FocusAction.RequestEnd -> viewModelScope.launch { emitEvent(FocusEvent.ConfirmEnd) }
+            FocusAction.End -> mutate(ending = true) { commands.end().result() }
+            FocusAction.RequestEnd -> {
+                mutableState.value = current.copy(endError = "")
+                viewModelScope.launch { emitEvent(FocusEvent.ConfirmEnd) }
+            }
             FocusAction.Leave -> Unit
         }
     }
 
-    private fun mutate(operation: () -> RepositoryResult<String>) {
-        mutableState.value = state.value.copy(busy = true)
+    private fun mutate(
+        ending: Boolean = false,
+        operation: () -> RepositoryResult<String>,
+    ) {
+        mutableState.value = state.value.copy(busy = true, endError = "")
         viewModelScope.launch {
             try {
                 val result = sessionOperations.withLock { withContext(Dispatchers.IO) { operation() } }
-                emitEvent(
-                    when (result) {
-                        is RepositoryResult.Success -> FocusEvent.Feedback(result.value, true)
-                        is RepositoryResult.Error -> FocusEvent.Feedback(result.message, false)
-                    },
-                )
+                when (result) {
+                    is RepositoryResult.Success -> emitEvent(FocusEvent.Feedback(result.value, ended = ending))
+                    is RepositoryResult.Error -> publishError(result.message, ending)
+                }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                emitEvent(FocusEvent.Feedback(AppText.text(TextKey.CopyChuaTheCapNhatVuiLongThuLai42c8ac), false))
+                publishError(failureMessage(), ending)
             } finally {
                 mutableState.value = state.value.copy(busy = false)
             }
         }
     }
+
+    private suspend fun publishError(
+        message: String,
+        ending: Boolean,
+    ) {
+        if (ending) {
+            mutableState.value = state.value.copy(endError = message)
+        } else {
+            emitEvent(FocusEvent.Feedback(message))
+        }
+    }
+
+    private fun failureMessage() = AppText.text(TextKey.CopyChuaTheCapNhatVuiLongThuLai42c8ac)
 
     private fun FocusCommandResult.result(): RepositoryResult<String> =
         when (this) {

@@ -6,8 +6,4 @@ sealed interface PlantingEvent : UiEvent {
     data class Planted(
         val treeId: Long?,
     ) : PlantingEvent
-
-    data class Feedback(
-        val message: String,
-    ) : PlantingEvent
 }

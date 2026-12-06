@@ -39,6 +39,10 @@ import com.mamxanh.shared.localization.TextKey
         }
     val liveCatalog = if (world.native) bindLiveCatalog(liveDataVersion, ui) else null
     val liveShop = if (world.native) bindLiveShop(liveDataVersion, ui) else null
+    val liveTree = if (world.native) bindLiveTree(liveDataVersion, ui) else null
+    val liveInsights = if (world.native) bindLiveInsights(liveDataVersion, ui) else null
+    val liveRest = if (world.native) bindLiveRest(liveDataVersion, ui) else null
+    val liveJournal = if (world.native) bindLiveJournal(ui, liveDataVersion) else null
     val liveForm = if (world.native && ui.route == "task-new") bindLiveTaskForm(ui) else null
     val liveTemplates = if (world.native && ui.route == "templates") bindLiveTemplates(ui) else null
     val liveFocus = if (world.native && ui.route == "focus") bindLiveFocus(ui) else null
@@ -97,6 +101,10 @@ import com.mamxanh.shared.localization.TextKey
                 liveHome = liveHome,
                 liveCatalog = liveCatalog,
                 liveShop = liveShop,
+                liveJournal = liveJournal,
+                liveTree = liveTree,
+                liveInsights = liveInsights,
+                liveRest = liveRest,
                 liveForm = liveForm,
                 liveTemplates = liveTemplates,
                 liveFocus = liveFocus,

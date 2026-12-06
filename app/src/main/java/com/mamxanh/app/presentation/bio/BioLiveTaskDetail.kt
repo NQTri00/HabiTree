@@ -41,7 +41,7 @@ internal fun liveTaskDetailRouteContent(
                             ui.modal = ""
                             ui.go("tasks", root = true)
                         }
-                        if (ui.modal == "archive") ui.modalMessage = event.message else ui.message = event.message
+                        ui.message = event.message
                     }
                 }
             }

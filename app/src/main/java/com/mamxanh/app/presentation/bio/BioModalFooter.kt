@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.*
 import com.mamxanh.app.core.components.design.*
 import com.mamxanh.app.core.components.design.AppDimensions
 import com.mamxanh.app.feature.shop.presentation.ui.shop.PurchaseAvailability
+import com.mamxanh.app.feature.shop.presentation.ui.shop.ShopCheckoutActions
 import com.mamxanh.app.feature.shop.presentation.ui.shop.ShopPendingAction
 import com.mamxanh.core.ui.R
 
@@ -45,41 +46,24 @@ internal fun BioModalFooter(
         ),
         horizontalArrangement = Arrangement.spacedBy(AppDimensions.Dp10),
     ) {
-        if (type == "purchase" && seed) {
-            val buyLabel =
-                if (pendingPurchase == ShopPendingAction.Buy) {
-                    R.string.copy_dang_mua_c2f9ae
-                } else {
-                    R.string.copy_mua_vao_tui_4cd4d5
-                }
-            BioButton(stringResource(buyLabel), {
-                confirmCheckout?.invoke(ShopPendingAction.Buy)
-            }, Modifier.weight(1f), secondary = true, enabled = canCheckout && purchase.canSubmit)
-            BioButton(
-                stringResource(
-                    when {
-                        pendingPurchase == ShopPendingAction.BuyAndPlant -> R.string.copy_dang_mua_c2f9ae
-                        quantity > 1 -> R.string.copy_mua_gieo_1_690d4f
-                        else -> R.string.copy_mua_gieo_754323
-                    },
-                ),
-                {
-                    confirmCheckout?.invoke(ShopPendingAction.BuyAndPlant)
-                },
-                Modifier.weight(1f),
-                enabled =
-                    !full && canCheckout && purchase.canSubmit,
+        if (type == "purchase") {
+            ShopCheckoutActions(
+                id = id,
+                seed = seed,
+                permanent = permanent,
+                owned = owned,
+                full = full,
+                quantity = quantity,
+                equippedCan = equippedCan,
+                pendingPurchase = pendingPurchase,
+                canDismiss = canDismiss,
+                canSubmit = canCheckout && purchase.canSubmit,
+                dismiss = dismiss,
+                confirmCheckout = confirmCheckout,
             )
         } else {
             BioButton(
-                if (type == "purchase" &&
-                    permanent &&
-                    !owned
-                ) {
-                    stringResource(R.string.copy_de_sau_9be0a7)
-                } else {
-                    stringResource(R.string.copy_huy_74fcd3)
-                },
+                stringResource(R.string.copy_huy_74fcd3),
                 dismiss,
                 Modifier.weight(1f),
                 secondary = true,
@@ -87,26 +71,6 @@ internal fun BioModalFooter(
             )
             val label =
                 when (type) {
-                    "purchase" ->
-                        if (pendingPurchase == ShopPendingAction.Buy ||
-                            pendingPurchase == ShopPendingAction.BuyAndEquip
-                        ) {
-                            stringResource(R.string.copy_dang_mua_c2f9ae)
-                        } else if (permanent) {
-                            if (owned) {
-                                if (equippedCan ==
-                                    id
-                                ) {
-                                    stringResource(R.string.copy_dang_dung_275ca2)
-                                } else {
-                                    stringResource(R.string.copy_trang_bi_9e8e12)
-                                }
-                            } else {
-                                stringResource(R.string.copy_mua_trang_bi_33a520)
-                            }
-                        } else {
-                            stringResource(R.string.copy_mua_c86bcd)
-                        }
                     "plant" -> stringResource(R.string.copy_xem_o_khoa_2d0677)
                     "water-all" -> stringResource(R.string.copy_tuoi_cay_0990f6)
                     "unlock" -> stringResource(R.string.copy_mo_o_6d274c)

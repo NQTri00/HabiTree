@@ -7,6 +7,6 @@ sealed interface FocusEvent : UiEvent {
 
     data class Feedback(
         val message: String,
-        val success: Boolean,
+        val ended: Boolean = false,
     ) : FocusEvent
 }

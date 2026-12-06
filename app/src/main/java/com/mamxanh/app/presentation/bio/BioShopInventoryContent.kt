@@ -1,12 +1,11 @@
 package com.mamxanh.app.presentation.bio
 
 import com.mamxanh.app.feature.inventory.presentation.navigation.InventoryRouteContent
+import com.mamxanh.app.feature.inventory.presentation.navigation.liveInventoryContent
 import com.mamxanh.app.feature.shop.presentation.navigation.ShopRouteContent
+import com.mamxanh.app.feature.shop.presentation.navigation.liveShopContent
 import com.mamxanh.app.feature.shop.presentation.ui.shop.ShopTreeContext
 import com.mamxanh.app.feature.tree.domain.repository.AccessorySnapshot
-import com.mamxanh.shared.model.careProducts
-import com.mamxanh.shared.model.catalog
-import com.mamxanh.shared.model.gardenCosmetics
 import org.json.JSONObject
 
 private fun catalogProducts(
@@ -17,16 +16,6 @@ private fun catalogProducts(
         "care" -> world.products
         "accessories" -> world.accessories
         else -> world.species
-    }
-
-private fun liveProducts(tab: String): List<BioProductDisplay> =
-    when (tab) {
-        "care" -> careProducts.map { BioProductDisplay(it.id, it.name, it.price, permanent = it.permanent) }
-        "accessories" ->
-            gardenCosmetics.filter { it.category == "TREE" }.map {
-                BioProductDisplay(it.id, it.name, it.price, permanent = it.permanent)
-            }
-        else -> catalog.map { BioProductDisplay(it.id, it.name, it.price, seed = true, tier = it.tier) }
     }
 
 internal fun previewInventoryRouteContent(
@@ -59,24 +48,13 @@ internal fun inventoryRouteContent(
     live: LiveInventory,
     accessoryCatalog: AccessorySnapshot?,
 ): InventoryRouteContent {
-    val state = live.state
-    val items = liveProducts(state.tab).filter { state.contains(it.id) }
     val target = ui.accessoryTargetArgument.ifBlank { ui.selectedHomeTreeId }
-    return InventoryRouteContent(
-        tab = state.tab,
-        itemCount = items.size,
+    return liveInventoryContent(
+        state = live.state,
         onTab = live::selectTab,
         onShop = live::openShop,
-        onBuy = live::openShop,
-        item = { index, modifier ->
-            val item = items[index]
-            val use = { live.use(item.id, target, item.permanent) }
-            if (state.tab == "accessories") {
-                BioAccessoryCard(item.id, item.name, item.price, true, accessoryCatalog?.equipped(item.id) == true, modifier, use)
-            } else {
-                BioProductCard(item, modifier, state.count(item.id), state.equippedCan, inventory = true, onClick = use)
-            }
-        },
+        equippedAccessory = { accessoryCatalog?.equipped(it) == true },
+        onUse = { id -> live.use(id, target) },
     )
 }
 
@@ -108,34 +86,17 @@ internal fun liveShopRouteContent(
     live: LiveShop,
     accessoryCatalog: AccessorySnapshot?,
 ): ShopRouteContent {
-    val state = live.state
-    val items = liveProducts(state.tab)
     val target = argument.ifBlank { ui.accessoryTargetArgument }.ifBlank { ui.selectedHomeTreeId }
     val selected = accessoryCatalog?.trees?.firstOrNull { it.id == argument }
-    return ShopRouteContent(
-        tab = state.tab,
+    return liveShopContent(
+        state = live.state,
         shoppingTree = selected?.let { ShopTreeContext(it.id, it.name, it.speciesId) },
-        itemCount = items.size,
+        ownsAccessory = { accessoryCatalog?.owns(it) == true },
+        equippedAccessory = { accessoryCatalog?.equipped(it) == true },
         onTab = live::selectTab,
         onInventory = { ui.go("inventory") },
         onTree = { ui.go("tree", it) },
         onShop = { ui.go("shop") },
-        item = { index, modifier ->
-            val item = items[index]
-            if (state.tab == "accessories") {
-                BioAccessoryCard(
-                    item.id,
-                    item.name,
-                    item.price,
-                    accessoryCatalog?.owns(item.id) == true,
-                    accessoryCatalog?.equipped(item.id) == true,
-                    modifier,
-                ) { live.selectProduct(item.id, target) }
-            } else {
-                BioProductCard(item, modifier, state.wallet.inventory[item.id] ?: 0, state.wallet.equippedCan) {
-                    live.selectProduct(item.id, null)
-                }
-            }
-        },
+        onProduct = { id, accessory -> live.selectProduct(id, target.takeIf { accessory }) },
     )
 }

@@ -13,6 +13,7 @@ sealed interface HomeAction : UiAction {
 
     data class SelectTree(
         val id: String,
+        val fromPicker: Boolean = false,
     ) : HomeAction
 
     data class OpenTask(

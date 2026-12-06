@@ -13,6 +13,7 @@ data class FocusState(
     val minutes: String,
     val busy: Boolean = false,
     val lastValidMinutes: Int = DEFAULT_FOCUS_MINUTES,
+    val endError: String = "",
 ) : UiState {
     fun display(
         engagement: EngagementUiState,

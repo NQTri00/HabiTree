@@ -1,6 +1,8 @@
 package com.mamxanh.app.presentation.bio
 
+import com.mamxanh.app.core.components.design.BioAccessoryCard
 import com.mamxanh.app.core.components.design.BioGrid
+import com.mamxanh.app.core.components.design.accessoryIcon
 import com.mamxanh.app.feature.tree.domain.repository.AccessorySnapshot
 import com.mamxanh.app.feature.tree.presentation.navigation.TreeRouteContent
 import com.mamxanh.app.feature.tree.presentation.ui.detail.TreeAction

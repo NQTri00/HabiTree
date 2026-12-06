@@ -8,6 +8,8 @@ data class HomeState(
     val isLoading: Boolean = true,
     val isDailyClearVisible: Boolean = false,
     val selectedTreeId: String = "0",
+    val selectingTree: Boolean = false,
+    val treePickerError: String = "",
 ) : UiState {
     val selectedTreeSpecies: String
         get() =

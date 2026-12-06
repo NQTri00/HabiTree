@@ -7,8 +7,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
-import com.mamxanh.app.feature.tree.domain.repository.AccessorySnapshot
-import com.mamxanh.app.feature.tree.presentation.navigation.TreeRouteContent
 import com.mamxanh.app.feature.tree.presentation.ui.detail.TreeAction
 import com.mamxanh.app.feature.tree.presentation.ui.detail.TreeEvent
 import com.mamxanh.app.feature.tree.presentation.ui.detail.TreeState
@@ -16,19 +14,17 @@ import com.mamxanh.app.feature.tree.presentation.ui.detail.TreeViewModel
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
-internal fun liveTreeRouteContent(
+internal fun bindLiveTree(
     refresh: LiveDataVersion,
     ui: BioController,
-    argument: String,
-    compact: Boolean,
-    accessoryCatalog: AccessorySnapshot?,
-    selectHomeTree: (String) -> Unit,
-): TreeRouteContent {
+): LiveTree {
+    val route = ui.route
+    val argument = ui.param.takeIf { route == "tree" }.orEmpty()
     val model = koinViewModel<TreeViewModel>()
     val state by model.state.collectAsStateWithLifecycle()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(model, refresh, argument) {
-        argument.toLongOrNull()?.let { model.dispatch(TreeAction.Load(it)) }
+        if (!refresh.loading) argument.toLongOrNull()?.let { model.dispatch(TreeAction.Load(it)) }
     }
     val requestedTab = ui.pendingTreeTab
     LaunchedEffect(model, argument, requestedTab) {
@@ -62,20 +58,15 @@ internal fun liveTreeRouteContent(
                         ui.message = event.message
                     }
                     is TreeEvent.Feedback -> {
-                        if (ui.modal == "sell" || ui.modal == "remove") ui.modalMessage = event.message else ui.message = event.message
+                        ui.message = event.message
                     }
                 }
             }
         }
     }
-    return liveTreeContent(
-        ui,
-        argument,
-        compact,
-        LiveTree(argument.toLongOrNull(), state, model::dispatch),
-        accessoryCatalog,
-        selectHomeTree,
-    )
+    return LiveTree(argument.toLongOrNull(), state) { action ->
+        if (ui.route == "tree" && ui.param == argument) model.dispatch(action)
+    }
 }
 
 internal class LiveTree(
@@ -83,6 +74,8 @@ internal class LiveTree(
     val state: TreeState,
     val dispatch: (TreeAction) -> Unit,
 ) {
+    fun forDestination(argument: String): LiveTree = if (treeId?.toString() == argument) this else LiveTree(null, state) {}
+
     fun water() {
         treeId?.let { dispatch(TreeAction.Water(it)) }
     }

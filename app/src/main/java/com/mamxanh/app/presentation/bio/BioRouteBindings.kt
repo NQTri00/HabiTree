@@ -42,6 +42,10 @@ internal fun BioRouteBindings(
     liveHome: LiveHome?,
     liveCatalog: LiveCatalog?,
     liveShop: LiveShop?,
+    liveJournal: LiveJournal?,
+    liveTree: LiveTree?,
+    liveInsights: LiveInsights?,
+    liveRest: LiveRest?,
     liveForm: LiveTaskForm?,
     liveTemplates: LiveTemplates?,
     liveFocus: LiveFocus?,
@@ -61,7 +65,7 @@ internal fun BioRouteBindings(
         },
         LocalWeeklyReviewRouteContent provides {
             if (world.native) {
-                liveWeeklyReviewRouteContent(world.date, bindLiveJournal(ui, liveDataVersion, loadTimeline = false))
+                liveWeeklyReviewRouteContent(world.date, requireNotNull(liveJournal))
             } else {
                 previewWeeklyReviewRouteContent(world, ui)
             }
@@ -71,7 +75,7 @@ internal fun BioRouteBindings(
         },
         LocalTimelineRouteContent provides {
             if (world.native) {
-                liveTimelineRouteContent(bindLiveJournal(ui, liveDataVersion, loadTimeline = true))
+                liveTimelineRouteContent(requireNotNull(liveJournal))
             } else {
                 previewTimelineRouteContent(world, ui)
             }
@@ -107,14 +111,14 @@ internal fun BioRouteBindings(
         },
         LocalRestRouteContent provides {
             if (world.native) {
-                liveRestRouteContent(world.date, bindLiveRest(liveDataVersion, ui))
+                liveRestRouteContent(world.date, requireNotNull(liveRest))
             } else {
                 previewRestRouteContent(world, ui)
             }
         },
         LocalInsightsRouteContent provides { argument ->
             if (world.native) {
-                liveInsightsRouteContent(world.date, argument, bindLiveInsights(liveDataVersion, ui, argument))
+                liveInsightsRouteContent(world.date, argument, requireNotNull(liveInsights).forDestination(argument))
             } else {
                 previewInsightsRouteContent(world, ui, argument)
             }
@@ -226,8 +230,9 @@ internal fun BioRouteBindings(
         },
         LocalTreeRouteContent provides { argument ->
             if (world.native) {
-                liveTreeRouteContent(liveDataVersion, ui, argument, compactScreen, accessoryCatalog) { id ->
-                    liveHome?.dispatch?.invoke(HomeAction.SelectTree(id))
+                val tree = requireNotNull(liveTree).forDestination(argument)
+                liveTreeContent(ui, argument, compactScreen, tree, accessoryCatalog) { id ->
+                    if (ui.route == "tree" && ui.param == argument) liveHome?.dispatch?.invoke(HomeAction.SelectTree(id))
                 }
             } else {
                 treeRouteContent(world, ui, argument, compactScreen)

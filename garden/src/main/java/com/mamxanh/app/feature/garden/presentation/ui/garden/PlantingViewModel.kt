@@ -49,8 +49,7 @@ class PlantingViewModel(
                         } catch (cancelled: CancellationException) {
                             throw cancelled
                         } catch (_: Exception) {
-                            update(state.value.copy(loading = false))
-                            emitEvent(PlantingEvent.Feedback(failure()))
+                            update(state.value.copy(loading = false, error = failure()))
                         }
                     }
             }
@@ -73,7 +72,7 @@ class PlantingViewModel(
     private fun plant(draft: PlantingState) {
         val plot = draft.plotId ?: return
         if (draft.loading || plot !in draft.eligible || (draft.stock[draft.seed] ?: 0) <= 0) return
-        update(draft.copy(busy = true))
+        update(draft.copy(busy = true, error = ""))
         viewModelScope.launch {
             try {
                 val planted = withContext(Dispatchers.IO) { repository.plant(draft.seed, draft.name, plot) }
@@ -92,13 +91,20 @@ class PlantingViewModel(
                     val garden = withContext(Dispatchers.IO) { repository.loadGarden() }
                     val plots = garden.availablePlantingPlots()
                     val selected = plot.takeIf { it in plots } ?: plots.firstOrNull()
-                    update(draft.copy(plotId = selected, eligible = plots, stock = garden.inventory, busy = false))
-                    emitEvent(PlantingEvent.Feedback(AppText.text(TextKey.CopyKiemTraLaiHatVaOTrong36d949)))
+                    update(
+                        draft.copy(
+                            plotId = selected,
+                            eligible = plots,
+                            stock = garden.inventory,
+                            busy = false,
+                            error = AppText.text(TextKey.CopyKiemTraLaiHatVaOTrong36d949),
+                        ),
+                    )
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                emitEvent(PlantingEvent.Feedback(failure()))
+                update(state.value.copy(error = failure()))
             } finally {
                 if (state.value.busy) update(state.value.copy(busy = false))
             }

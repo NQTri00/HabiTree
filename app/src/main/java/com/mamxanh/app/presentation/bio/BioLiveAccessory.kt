@@ -47,13 +47,8 @@ internal fun bindLiveAccessory(
                 when (event) {
                     is AccessoryEvent.Completed -> {
                         if (ui.modal != "accessory" || ui.modalId != event.sku) return@collect
-                        if (event.success) {
-                            model.dispatch(AccessoryAction.Close)
-                            ui.modal = ""
-                            ui.message = event.message
-                        } else {
-                            ui.modalMessage = event.message
-                        }
+                        ui.modal = ""
+                        ui.message = event.message
                     }
                 }
             }
@@ -66,7 +61,6 @@ internal class LiveAccessory(
     val state: AccessoryState,
     private val dispatch: (AccessoryAction) -> Unit,
 ) {
-    val selected: String get() = state.selected
     val busy: Boolean get() = state.busy
 
     fun select(target: String) = dispatch(AccessoryAction.Select(target))

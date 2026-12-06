@@ -25,7 +25,10 @@ internal fun bindLiveRest(
     val model = restViewModel()
     val state by model.state.collectAsStateWithLifecycle()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(model, refresh) { if (!refresh.loading) model.dispatch(RestAction.Refresh) }
+    val route = ui.route
+    LaunchedEffect(model, refresh, route) {
+        if (route == "rest" && !refresh.loading) model.dispatch(RestAction.Refresh)
+    }
     LaunchedEffect(model, lifecycle, ui) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             model.events.collect { event ->
@@ -33,22 +36,16 @@ internal fun bindLiveRest(
                 when (event) {
                     RestEvent.ConfirmTicket -> ui.show("ticket")
                     is RestEvent.Feedback -> {
-                        if (event.ticket && ui.modal == "ticket") {
-                            if (event.success) {
-                                ui.modal = ""
-                                ui.message = event.message
-                            } else {
-                                ui.modalMessage = event.message
-                            }
-                        } else {
-                            ui.message = event.message
-                        }
+                        if (event.ticket && ui.modal == "ticket") ui.modal = ""
+                        ui.message = event.message
                     }
                 }
             }
         }
     }
-    return LiveRest(state, model::dispatch)
+    return LiveRest(state) { action ->
+        if (ui.route == "rest") model.dispatch(action)
+    }
 }
 
 internal class LiveRest(

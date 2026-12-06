@@ -53,7 +53,11 @@ class InsightsViewModel(
                 mutableState.value = state.value.copy(period = action.value)
             }
             is InsightsAction.OpenTask -> send(InsightsEvent.OpenTask(action.id))
-            is InsightsAction.RequestAdjustment -> send(InsightsEvent.ConfirmAdjustment(action.id))
+            is InsightsAction.RequestAdjustment -> {
+                if (state.value.busy) return
+                mutableState.value = state.value.copy(adjustmentError = null)
+                send(InsightsEvent.ConfirmAdjustment(action.id))
+            }
             is InsightsAction.ApplyAdjustment -> adjust(action.id)
             is InsightsAction.EditReminder -> persistReminders(state.value.reminders + (action.id to action.draft))
             is InsightsAction.SaveReminder -> saveReminder(action.id, action.draft)
@@ -133,7 +137,7 @@ class InsightsViewModel(
 
     private fun adjust(id: String) {
         if (state.value.busy) return
-        mutableState.value = state.value.copy(busy = true)
+        mutableState.value = state.value.copy(busy = true, adjustmentError = null)
         viewModelScope.launch {
             try {
                 val result =
@@ -142,17 +146,17 @@ class InsightsViewModel(
                             repository.save(task.id, task.config.copy(frequency = "WEEKDAYS", days = ""))
                         }
                     }
-                emitEvent(
-                    InsightsEvent.AdjustmentResult(
-                        id,
-                        result?.success == true,
-                        result?.message ?: AppText.text(TextKey.CopyKhongTimThayViec07c69c),
-                    ),
-                )
+                val message = result?.message ?: AppText.text(TextKey.CopyKhongTimThayViec07c69c)
+                if (result?.success == true) {
+                    emitEvent(InsightsEvent.AdjustmentResult(id, message))
+                } else {
+                    mutableState.value = state.value.copy(adjustmentError = id to message)
+                }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                emitEvent(InsightsEvent.AdjustmentResult(id, false, AppText.text(TextKey.CopyChuaTheCapNhatVuiLongThuLai42c8ac)))
+                mutableState.value =
+                    state.value.copy(adjustmentError = id to AppText.text(TextKey.CopyChuaTheCapNhatVuiLongThuLai42c8ac))
             } finally {
                 mutableState.value = state.value.copy(busy = false)
             }

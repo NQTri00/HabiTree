@@ -11,6 +11,7 @@ data class GardenState(
     val garden: Garden = Garden(),
     val isLoading: Boolean = true,
     val message: String? = null,
+    val confirmationError: Pair<GardenIntent, String>? = null,
     val filter: String = "all",
 ) : UiState {
     val nextUnlockCost: Int

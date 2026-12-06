@@ -46,7 +46,11 @@ class TaskDetailViewModel(
             TaskDetailAction.OpenList -> Unit
             TaskDetailAction.Edit -> send(TaskDetailEvent.Edit)
             TaskDetailAction.Insights -> send(TaskDetailEvent.Insights)
-            TaskDetailAction.RequestArchive -> send(TaskDetailEvent.ConfirmArchive)
+            TaskDetailAction.RequestArchive -> {
+                if (state.value.busy) return
+                mutableState.value = state.value.copy(archiveError = "")
+                send(TaskDetailEvent.ConfirmArchive)
+            }
             TaskDetailAction.Archive -> mutate(archive = true) { repository.lifecycle(id, "ARCHIVED") }
             is TaskDetailAction.ChangeLifecycle -> mutate { repository.lifecycle(id, action.value) }
             TaskDetailAction.Complete -> {
@@ -64,18 +68,30 @@ class TaskDetailViewModel(
         operation: () -> TaskOperationResult,
     ) {
         if (state.value.busy) return
-        mutableState.value = state.value.copy(busy = true)
+        mutableState.value = state.value.copy(busy = true, archiveError = "")
         viewModelScope.launch {
             try {
                 val result = withContext(Dispatchers.IO) { operation() }
-                emitEvent(TaskDetailEvent.Feedback(result.message, archive && result.success))
+                publishResult(result.message, archive, result.success)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                emitEvent(TaskDetailEvent.Feedback(errorMessage()))
+                publishResult(errorMessage(), archive, success = false)
             } finally {
                 mutableState.value = state.value.copy(busy = false)
             }
+        }
+    }
+
+    private suspend fun publishResult(
+        message: String,
+        archive: Boolean,
+        success: Boolean,
+    ) {
+        if (archive && !success) {
+            mutableState.value = state.value.copy(archiveError = message)
+        } else {
+            emitEvent(TaskDetailEvent.Feedback(message, archived = archive))
         }
     }
 

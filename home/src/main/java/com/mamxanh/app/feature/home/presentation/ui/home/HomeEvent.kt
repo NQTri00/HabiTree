@@ -17,6 +17,7 @@ sealed interface HomeEvent : UiEvent {
 
     data class TreeSelected(
         val id: String,
+        val fromPicker: Boolean,
     ) : HomeEvent
 
     data class OpenTask(

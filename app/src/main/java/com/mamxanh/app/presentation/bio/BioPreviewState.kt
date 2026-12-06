@@ -24,6 +24,7 @@ internal class BioPreviewState {
     val taskDraft = TaskDraftState()
     val taskSelection = TaskScreenSelection()
     val settingsRequests = SettingsRequestState()
+    var modalMessage by mutableStateOf("")
     var busy by mutableStateOf(false)
     var purchase by mutableStateOf<ShopPendingAction?>(null)
     var expanded = false

@@ -42,7 +42,7 @@ class ShopViewModel(
                 viewModelScope.launch { emitEvent(ShopEvent.ShowProduct(intent.id, intent.accessoryTarget)) }
             }
             is ShopAction.OpenPurchase -> {
-                if (state.value.purchaseId != intent.id) updatePurchase(intent.id, 1)
+                if (state.value.purchaseId != intent.id) updatePurchase(intent.id, 1, checkoutError = "")
             }
             is ShopAction.SetQuantity -> {
                 val current = state.value
@@ -99,11 +99,12 @@ class ShopViewModel(
     private fun updatePurchase(
         id: String,
         quantity: Int,
+        checkoutError: String = state.value.checkoutError,
     ) {
         val boundedQuantity = quantity.coerceIn(1, 99)
         savedState["purchaseId"] = id
         savedState["quantity"] = boundedQuantity
-        mutableState.value = state.value.copy(purchaseId = id, quantity = boundedQuantity)
+        mutableState.value = state.value.copy(purchaseId = id, quantity = boundedQuantity, checkoutError = checkoutError)
     }
 
     private fun purchase(
@@ -115,7 +116,7 @@ class ShopViewModel(
     ) {
         if (mutableState.value.isPurchasing) return
         refreshJob?.cancel()
-        mutableState.value = state.value.copy(isPurchasing = true, pendingAction = pending)
+        mutableState.value = state.value.copy(isPurchasing = true, pendingAction = pending, checkoutError = "")
         viewModelScope.launch {
             var reloadWallet = false
             try {
@@ -157,6 +158,7 @@ class ShopViewModel(
                     mutableState.value.copy(
                         wallet = after ?: before,
                         isLoading = reloadWallet,
+                        checkoutError = checkoutError(id, result.message, success),
                         outcome =
                             after?.let { updated ->
                                 PurchaseOutcome(
@@ -179,19 +181,21 @@ class ShopViewModel(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                emitEvent(
-                    ShopEvent.PurchaseFinished(
-                        id,
-                        false,
-                        AppText.text(TextKey.CopyChuaTheCapNhatVuiLongThuLai42c8ac),
-                    ),
-                )
+                val message = AppText.text(TextKey.CopyChuaTheCapNhatVuiLongThuLai42c8ac)
+                mutableState.value = state.value.copy(checkoutError = checkoutError(id, message, success = false))
+                emitEvent(ShopEvent.PurchaseFinished(id, false, message))
             } finally {
                 mutableState.value = mutableState.value.copy(isPurchasing = false, pendingAction = null)
                 if (reloadWallet) refresh()
             }
         }
     }
+
+    private fun checkoutError(
+        id: String,
+        message: String,
+        success: Boolean,
+    ): String = if (!success && state.value.purchaseId == id) message else ""
 
     private fun finish(
         id: String,

@@ -21,12 +21,15 @@ internal fun insightsViewModel(): InsightsViewModel = koinViewModel()
 internal fun bindLiveInsights(
     refresh: LiveDataVersion,
     ui: BioController,
-    id: String,
 ): LiveInsights {
     val model = insightsViewModel()
     val state by model.state.collectAsStateWithLifecycle()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(model, refresh, id) { if (!refresh.loading) model.dispatch(InsightsAction.Load(id)) }
+    val route = ui.route
+    val id = ui.param
+    LaunchedEffect(model, refresh, route, id) {
+        if (route == "insights" && !refresh.loading) model.dispatch(InsightsAction.Load(id))
+    }
     LaunchedEffect(model, lifecycle, ui) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             model.events.collect { event ->
@@ -42,28 +45,25 @@ internal fun bindLiveInsights(
                     is InsightsEvent.ReminderResult -> if (ui.param == event.id) ui.message = event.message else Unit
                     is InsightsEvent.AdjustmentResult -> {
                         if (ui.param != event.id) return@collect
-                        if (ui.modal == "adjust" && ui.modalId == event.id) {
-                            if (event.success) {
-                                ui.modal = ""
-                                ui.message = event.message
-                            } else {
-                                ui.modalMessage = event.message
-                            }
-                        } else {
-                            ui.message = event.message
-                        }
+                        if (ui.modal == "adjust" && ui.modalId == event.id) ui.modal = ""
+                        ui.message = event.message
                     }
                 }
             }
         }
     }
-    return LiveInsights(state, model::dispatch)
+    return LiveInsights(state, id) { action ->
+        if (ui.route == "insights" && ui.param == id) model.dispatch(action)
+    }
 }
 
 internal class LiveInsights(
     val state: InsightsState,
+    private val argument: String,
     private val dispatch: (InsightsAction) -> Unit,
 ) {
+    fun forDestination(id: String): LiveInsights = if (argument == id) this else LiveInsights(state, id) {}
+
     val period: String get() = state.period
 
     fun editReminder(

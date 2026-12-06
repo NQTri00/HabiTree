@@ -47,14 +47,10 @@ internal fun bindLiveShop(
                         if (target == null) ui.show("purchase", event.id) else ui.openAccessory(event.id, target)
                     }
                     is ShopEvent.PurchaseFinished -> {
-                        if (ui.modal == "purchase" && ui.modalId == event.id) {
-                            if (event.success) {
-                                ui.modal = ""
-                                if (event.openTree && event.treeId != null) ui.go("tree", event.treeId.toString())
-                                ui.message = event.message
-                            } else {
-                                ui.modalMessage = event.message
-                            }
+                        if (event.success && ui.modal == "purchase" && ui.modalId == event.id) {
+                            ui.modal = ""
+                            if (event.openTree && event.treeId != null) ui.go("tree", event.treeId.toString())
+                            ui.message = event.message
                         }
                     }
                     is ShopEvent.Feedback -> ui.message = event.message
@@ -79,6 +75,8 @@ internal class LiveShop(
     ) = dispatch(ShopAction.SelectProduct(id, accessoryTarget))
 
     fun quantity(id: String): Int = if (state.purchaseId == id) state.quantity else 1
+
+    fun checkoutError(id: String): String = if (state.purchaseId == id) state.checkoutError else ""
 
     fun setQuantity(
         id: String,

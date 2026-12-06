@@ -6,4 +6,5 @@ data class TaskDetailState(
     val task: TaskDetailDisplay? = null,
     val loading: Boolean = true,
     val busy: Boolean = false,
+    val archiveError: String = "",
 ) : UiState

@@ -10,4 +10,5 @@ data class PlantingState(
     val stock: Map<String, Int> = emptyMap(),
     val loading: Boolean = true,
     val busy: Boolean = false,
+    val error: String = "",
 ) : UiState

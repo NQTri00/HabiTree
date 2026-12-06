@@ -7,5 +7,6 @@ data class RestState(
     val restDate: String? = null,
     val protectionDate: String = "",
     val busy: Boolean = false,
+    val ticketError: String = "",
     val schedule: RestSchedule? = null,
 ) : UiState

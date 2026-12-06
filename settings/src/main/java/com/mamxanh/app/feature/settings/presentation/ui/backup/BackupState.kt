@@ -8,6 +8,7 @@ data class BackupState(
     val display: BackupDisplay = BackupDisplay(0, false),
     val importSummary: BackupImportSummary? = null,
     val awaitingDocument: Boolean = false,
+    val failedConfirmation: BackupOperation? = null,
 ) : UiState {
     val working: Boolean get() = pending != null && !awaitingDocument
 }

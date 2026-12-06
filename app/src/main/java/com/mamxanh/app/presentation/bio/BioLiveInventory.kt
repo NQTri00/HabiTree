@@ -65,15 +65,5 @@ internal class LiveInventory(
     fun use(
         id: String,
         target: String,
-        permanent: Boolean,
-    ) {
-        if (state.busy) return
-        dispatch(
-            when (state.tab) {
-                "seeds" -> InventoryAction.Plant(id)
-                "accessories" -> InventoryAction.Accessory(id, target)
-                else -> if (permanent) InventoryAction.EquipCan(id) else InventoryAction.FertilizerHelp
-            },
-        )
-    }
+    ) = dispatch(InventoryAction.UseItem(id, state.tab, target))
 }

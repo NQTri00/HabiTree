@@ -4,8 +4,10 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.mamxanh.app.core.presentation.BaseViewModel
 import com.mamxanh.app.feature.inventory.domain.repository.InventoryRepository
+import com.mamxanh.shared.model.careProducts
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -15,23 +17,36 @@ class InventoryViewModel(
 ) : BaseViewModel<InventoryState, InventoryEvent, InventoryAction>(
         InventoryState(tab = savedState["inventory"] ?: "seeds"),
     ) {
+    private var refreshJob: Job? = null
+
     override fun handleAction(action: InventoryAction) {
         val current = state.value
         when (action) {
-            InventoryAction.Refresh -> viewModelScope.launch { refresh() }
+            InventoryAction.Refresh -> {
+                refreshJob?.cancel()
+                refreshJob = viewModelScope.launch { refresh() }
+            }
             InventoryAction.OpenShop -> send(InventoryEvent.OpenShop(current.tab))
-            InventoryAction.FertilizerHelp -> send(InventoryEvent.FertilizerHelp)
             is InventoryAction.SelectTab -> {
                 savedState["inventory"] = action.tab
                 mutableState.value = current.copy(tab = action.tab)
             }
-            is InventoryAction.Plant -> {
-                if (current.contains(action.seed)) send(InventoryEvent.Plant(action.seed))
+            is InventoryAction.UseItem -> useItem(current, action)
+        }
+    }
+
+    private fun useItem(
+        current: InventoryState,
+        action: InventoryAction.UseItem,
+    ) {
+        if (current.busy || current.tab != action.tab || !current.contains(action.id)) return
+        when (action.tab) {
+            "seeds" -> send(InventoryEvent.Plant(action.id))
+            "accessories" -> send(InventoryEvent.Accessory(action.id, action.target))
+            "care" -> {
+                val product = careProducts.firstOrNull { it.id == action.id } ?: return
+                if (product.permanent) equip(action.id) else send(InventoryEvent.FertilizerHelp)
             }
-            is InventoryAction.Accessory -> {
-                if (current.contains(action.sku)) send(InventoryEvent.Accessory(action.sku, action.target))
-            }
-            is InventoryAction.EquipCan -> equip(action.id)
         }
     }
 

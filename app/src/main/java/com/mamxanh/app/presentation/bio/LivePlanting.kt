@@ -42,7 +42,6 @@ internal fun bindLivePlanting(
             model.events.collect { event ->
                 if (ui.modal !in setOf("plant", "seed-picker")) return@collect
                 when (event) {
-                    is PlantingEvent.Feedback -> ui.modalMessage = event.message
                     is PlantingEvent.Planted -> {
                         ui.modal = ""
                         if (event.treeId != null) ui.go("tree", event.treeId.toString())

@@ -1,241 +1,31 @@
 package com.mamxanh.app.presentation.bio
 
-import androidx.compose.foundation.*
-import androidx.compose.foundation.layout.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.*
-import androidx.compose.ui.draw.*
-import androidx.compose.ui.graphics.*
-import androidx.compose.ui.res.stringResource
+import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.*
-import com.mamxanh.app.core.components.design.*
-import com.mamxanh.app.core.components.design.AppColors
-import com.mamxanh.app.core.components.design.AppDimensions
-import com.mamxanh.app.core.components.design.AppIcons
-import com.mamxanh.app.core.components.design.AppOpacity
-import com.mamxanh.app.core.components.design.AppRadii
-import com.mamxanh.app.core.components.design.AppTypography
-import com.mamxanh.app.feature.shop.presentation.ui.shop.PurchaseAvailability
+import com.mamxanh.app.feature.shop.presentation.ui.shop.BioPurchaseBody
+import com.mamxanh.app.feature.tree.domain.repository.AccessorySnapshot
 import com.mamxanh.app.feature.tree.domain.repository.AccessoryTree
-import com.mamxanh.core.ui.R
+import com.mamxanh.app.feature.tree.presentation.ui.accessory.AccessoryState
 
-@Composable
-internal fun BioPurchaseBody(
-    id: String,
-    item: BioPurchaseDetails,
-    seed: Boolean,
-    permanent: Boolean,
-    total: Int,
-    full: Boolean,
-    coins: Int,
-    stock: Int,
-    quantity: Int,
-    quantityBusy: Boolean,
-    onQuantity: (Int) -> Unit,
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(AppDimensions.Dp16),
-    ) {
-        if (seed) {
-            BioPlant(
-                id,
-                Modifier.size(AppDimensions.Dp90),
-            )
-        } else {
-            Box(Modifier.size(AppDimensions.Dp48), contentAlignment = Alignment.Center) {
-                Bi(if (permanent)"water"else "fertilizer", size = AppIcons.SIZE_32)
-            }
-        }
-        Column(Modifier.weight(1f)) {
-            Bt(item.name, size = AppTypography.SIZE_17, bold = true)
-            val price = stringResource(R.string.copy_0_xu_mon_3dd1cb, item.price)
-            val inInventory = stringResource(R.string.copy_trong_tui_0_79a061, stock)
-            Bt(price, size = AppTypography.SIZE_12, tint = bp.muted)
-            Bt(inInventory, size = AppTypography.SIZE_12, tint = bp.muted)
-        }
-    }
-    Bt(
-        item.description.ifBlank {
-            if (permanent) {
-                stringResource(
-                    R.string.copy_tuoi_trong_0_gio_dung_lau_dai_7c36d5,
-                    item.hours,
-                )
-            } else {
-                stringResource(
-                    R.string.copy_0_trong_1_gio_dung_khi_cay_da_tuoi_mot_lan_moi_24_gi_acf259,
-                    item.rate,
-                    item.hours,
-                )
-            }
-        },
-        size = AppTypography.SIZE_12,
-        tint = bp.muted,
+internal fun referenceAccessoryState(
+    world: BioWorld,
+    ui: BioController,
+    sku: String,
+): AccessoryState {
+    val trees = world.trees.map { AccessoryTree(it.s("id"), it.s("name"), it.s("decor"), it.s("state") != "dead") }
+    val living = trees.filter { it.living }.map { it.id }
+    val selected = ui.preview.shopSelection.accessoryTarget(living, ui.selectedHomeTreeId)
+    return AccessoryState(
+        sku = sku,
+        selected = selected.orEmpty(),
+        snapshot = AccessorySnapshot(mapOf(sku to world.owned(sku)), trees, world.coins),
+        loading = false,
     )
-    if (seed) {
-        BioTag(
-            stringResource(R.string.copy_0_giai_doan_26f2b4, bioTier(item.tier), item.stages),
-            modifier = Modifier.fillMaxWidth(),
-        )
-    }
-    if (!permanent) {
-        BioPurchaseQuantity(
-            quantity = quantity,
-            busy = quantityBusy,
-            onQuantity = onQuantity,
-        )
-    }
-    BioMetrics(
-        listOf(
-            stringResource(R.string.copy_tong_13fdba) to total.toString(),
-            stringResource(R.string.copy_vi_39a29f) to coins.toString(),
-            (
-                if (coins <
-                    total
-                ) {
-                    stringResource(R.string.copy_can_them_e011ae)
-                } else {
-                    stringResource(R.string.copy_con_lai_b3edb1)
-                }
-            ) to
-                kotlin.math.abs(coins - total).toString(),
-        ),
-    )
-    if (coins <
-        total
-    ) {
-        Bt(
-            stringResource(
-                R.string.copy_khoang_0_ngay_uoc_tinh_40_xu_ngay_8be6c6,
-                kotlin.math
-                    .ceil(
-                        (total - coins) / 40.0,
-                    ).toInt(),
-            ),
-            size = AppTypography.SIZE_12,
-            tint = bp.muted,
-        )
-    }
-    if (seed &&
-        full
-    ) {
-        Bt(
-            stringResource(R.string.copy_vuon_da_day_ban_van_co_the_mua_hat_vao_tui_e14bdf),
-            size = AppTypography.SIZE_12,
-            tint = bp.muted,
-        )
-    }
-}
-
-@Composable
-internal fun BioAccessoryBody(
-    id: String,
-    price: Int,
-    owned: Boolean,
-    purchase: PurchaseAvailability,
-    trees: List<AccessoryTree>,
-    living: List<AccessoryTree>,
-    target: AccessoryTree?,
-    coins: Int,
-    equipping: Boolean,
-    buying: Boolean,
-    onSelect: (String) -> Unit,
-    onEquip: () -> Unit,
-    onBuy: () -> Unit,
-) {
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .height(
-                AppDimensions.Dp135,
-            ).background(
-                Brush.linearGradient(listOf(AppColors.White.copy(alpha = AppOpacity.VALUE_6), bp.soft)),
-                bioShape(AppRadii.VALUE_20),
-            ).border(AppDimensions.Dp1, AppColors.White.copy(alpha = AppOpacity.VALUE_6), bioShape(AppRadii.VALUE_20)),
-        contentAlignment = Alignment.Center,
-    ) {
-        Bi(accessoryIcon(id), size = AppIcons.SIZE_56)
-        BioTag(
-            if (owned) {
-                stringResource(
-                    R.string.copy_da_so_huu_822625,
-                )
-            } else {
-                stringResource(R.string.copy_0_xu_251e68, price)
-            },
-            modifier = Modifier.align(Alignment.BottomEnd).padding(AppDimensions.Dp12),
-        )
-    }
-    if (living.isNotEmpty()) {
-        BioSelect(
-            stringResource(R.string.copy_deo_cho_cay_afc821),
-            living.map {
-                it.id to
-                    it.name
-            },
-            target?.id.orEmpty(),
-            onSelect = onSelect,
-        )
-    } else {
-        Bt(
-            stringResource(R.string.copy_gieo_mot_cay_truoc_khi_deo_phu_kien_a3a9b9),
-            size = AppTypography.SIZE_12,
-            tint = bp.muted,
-        )
-    }
-    val other = trees.firstOrNull { it.decoration == id && it.id != target?.id }
-    if (other != null &&
-        owned
-    ) {
-        Bt(
-            stringResource(R.string.copy_chuyen_tu_0_khong_mat_them_xu_c8b60f, other.name),
-            size = AppTypography.SIZE_12,
-            tint = bp.muted,
-        )
-    }
-    Bt(
-        stringResource(R.string.copy_chi_trang_tri_khong_thay_doi_toc_do_lon_c1bae1),
-        size = AppTypography.SIZE_12,
-        tint = bp.muted,
-    )
-    if (!owned &&
-        coins < price
-    ) {
-        BioError(
-            stringResource(
-                R.string.copy_can_them_0_xu_d7d41b,
-                price - coins,
-            ),
-        )
-    }
-    val using = target?.decoration == id
-    Column(verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp10)) {
-        BioButton(
-            if (equipping) {
-                stringResource(if (owned) R.string.shop_equipping_accessory else R.string.copy_dang_mua_c2f9ae)
-            } else if (using) {
-                stringResource(R.string.copy_dang_dung_275ca2)
-            } else if (owned) {
-                stringResource(R.string.copy_deo_cho_cay_afc821)
-            } else {
-                stringResource(R.string.copy_mua_deo_d9c74d)
-            },
-            onEquip,
-            Modifier.fillMaxWidth(),
-            enabled =
-                purchase.canEquipAccessory(
-                    target != null,
-                    using,
-                ),
-        )
-        if (!owned) {
-            val buyLabel =
-                if (buying) R.string.copy_dang_mua_c2f9ae else R.string.copy_chi_mua_vao_tui_cbc02d
-            BioButton(stringResource(buyLabel), onBuy, Modifier.fillMaxWidth(), secondary = true, enabled = purchase.canBuyAccessory)
-        }
-    }
 }
 
 @Preview(name = "Seed purchase content", widthDp = 335, showBackground = true)

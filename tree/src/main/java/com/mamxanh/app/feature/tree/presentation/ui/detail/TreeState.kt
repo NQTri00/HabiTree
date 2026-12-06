@@ -13,4 +13,5 @@ data class TreeState(
     val actionKey: String = "",
     val tab: String = "care",
     val detail: TreeDetailRecord? = null,
+    val dispositionError: String = "",
 ) : UiState

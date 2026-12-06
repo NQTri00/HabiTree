@@ -37,7 +37,10 @@ class GardenViewModel(
             GardenIntent.OpenInventory -> send(GardenEvent.OpenInventory)
             GardenIntent.OpenCatalog -> send(GardenEvent.OpenCatalog)
             GardenIntent.PickSeed -> send(GardenEvent.PickSeed())
-            GardenIntent.ConfirmWaterAll -> send(GardenEvent.ConfirmWaterAll)
+            GardenIntent.ConfirmWaterAll -> {
+                mutableState.value = state.value.copy(confirmationError = null)
+                send(GardenEvent.ConfirmWaterAll)
+            }
             is GardenIntent.Filter -> {
                 savedState[GardenBrowseState.SAVED_FILTER_KEY] = intent.value
                 mutableState.value = state.value.copy(filter = intent.value)
@@ -47,7 +50,10 @@ class GardenViewModel(
                 val plot = plots.firstOrNull { it.id == intent.plotId } ?: return
                 val treeId = plot.treeId
                 when {
-                    !plot.isUnlocked && plots.firstOrNull { !it.isUnlocked }?.id == plot.id -> send(GardenEvent.ConfirmUnlock(plot.id))
+                    !plot.isUnlocked && plots.firstOrNull { !it.isUnlocked }?.id == plot.id -> {
+                        mutableState.value = state.value.copy(confirmationError = null)
+                        send(GardenEvent.ConfirmUnlock(plot.id))
+                    }
                     !plot.isUnlocked -> Unit
                     treeId != null -> send(GardenEvent.OpenTree(treeId))
                     else -> send(GardenEvent.PickSeed(plot.id))
@@ -74,7 +80,7 @@ class GardenViewModel(
             is GardenIntent.Plant, is GardenIntent.UnlockPlot, is GardenIntent.WaterAll -> {
                 if (mutableState.value.isLoading || mutating) return
                 mutating = true
-                mutableState.value = mutableState.value.copy(isLoading = true)
+                mutableState.value = mutableState.value.copy(isLoading = true, confirmationError = null)
                 viewModelScope.launch {
                     try {
                         var batchFeedback: String? = null
@@ -123,19 +129,31 @@ class GardenViewModel(
                                 } else {
                                     state.value.message.orEmpty()
                                 }
-                            emitEvent(GardenEvent.MutationFinished(changed, message, intent))
+                            publishMutation(intent, changed, message)
                         }
                         if (changed) emitEvent(GardenEvent.DataChanged)
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (_: Exception) {
-                        emitEvent(GardenEvent.MutationFinished(false, failureMessage(), intent))
+                        publishMutation(intent, changed = false, message = failureMessage())
                     } finally {
                         mutating = false
                         mutableState.value = mutableState.value.copy(isLoading = false)
                     }
                 }
             }
+        }
+    }
+
+    private suspend fun publishMutation(
+        intent: GardenIntent,
+        changed: Boolean,
+        message: String,
+    ) {
+        if (!changed && (intent is GardenIntent.UnlockPlot || intent is GardenIntent.WaterAll)) {
+            mutableState.value = state.value.copy(confirmationError = intent to message)
+        } else {
+            emitEvent(GardenEvent.MutationFinished(changed, message, intent))
         }
     }
 

@@ -38,8 +38,12 @@ class HomeViewModel(
             HomeAction.ClaimReward -> {
                 if (state.value.dashboard.canClaimReward) viewModelScope.launch { emitEvent(HomeEvent.ClaimReward) }
             }
-            HomeAction.ChooseTree -> viewModelScope.launch { emitEvent(HomeEvent.ChooseTree) }
-            is HomeAction.SelectTree -> selectTree(intent.id)
+            HomeAction.ChooseTree -> {
+                if (state.value.selectingTree) return
+                mutableState.value = state.value.copy(treePickerError = "")
+                viewModelScope.launch { emitEvent(HomeEvent.ChooseTree) }
+            }
+            is HomeAction.SelectTree -> selectTree(intent)
             is HomeAction.OpenTask -> viewModelScope.launch { emitEvent(HomeEvent.OpenTask(intent.id, intent.startTimer)) }
             is HomeAction.CompleteTask -> viewModelScope.launch { emitEvent(HomeEvent.CompleteTask(intent.id)) }
             is HomeAction.DecorateTree -> viewModelScope.launch { emitEvent(HomeEvent.DecorateTree(intent.id)) }
@@ -57,18 +61,27 @@ class HomeViewModel(
         }
     }
 
-    private fun selectTree(id: String) {
+    private fun selectTree(action: HomeAction.SelectTree) {
+        if (state.value.selectingTree) return
+        mutableState.value = state.value.copy(selectingTree = true, treePickerError = "")
         viewModelScope.launch {
             try {
                 selectionLock.withLock {
-                    treeSelection.save(id)
-                    mutableState.value = state.value.copy(selectedTreeId = id)
-                    emitEvent(HomeEvent.TreeSelected(id))
+                    treeSelection.save(action.id)
+                    mutableState.value = state.value.copy(selectedTreeId = action.id)
+                    emitEvent(HomeEvent.TreeSelected(action.id, action.fromPicker))
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                emitEvent(HomeEvent.Feedback(AppText.text(TextKey.CopyChuaTheCapNhatVuiLongThuLai42c8ac)))
+                val message = AppText.text(TextKey.CopyChuaTheCapNhatVuiLongThuLai42c8ac)
+                if (action.fromPicker) {
+                    mutableState.value = state.value.copy(treePickerError = message)
+                } else {
+                    emitEvent(HomeEvent.Feedback(message))
+                }
+            } finally {
+                mutableState.value = state.value.copy(selectingTree = false)
             }
         }
     }

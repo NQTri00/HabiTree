@@ -69,10 +69,11 @@ internal fun BioModalSurface(
     scrollToBottom: Boolean,
     dismiss: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
+    dismissEnabled: Boolean = !busy,
     footer: @Composable ColumnScope.() -> Unit,
 ) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        Box(Modifier.fillMaxSize().background(ModalTokens.Scrim).clickable(onClick = dismiss))
+        Box(Modifier.fillMaxSize().background(ModalTokens.Scrim).clickable(enabled = dismissEnabled, onClick = dismiss))
         val limit = maxHeight - ModalTokens.ViewportHeightClearance
         val shape =
             RoundedCornerShape(
@@ -129,7 +130,7 @@ internal fun BioModalSurface(
                     "close",
                     dismiss,
                     modifier = Modifier.offset(x = ModalTokens.HeaderActionGap),
-                    enabled = !busy,
+                    enabled = dismissEnabled,
                     iconSize = ModalTokens.CloseIconSize,
                     tint = bp.muted,
                 )

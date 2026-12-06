@@ -91,6 +91,7 @@ class BackupMviTest {
         )
         instrumentation.runOnMainSync { model.dispatch(BackupAction.Confirm(BackupOperation.Restore)) }
         assertEquals(BackupEvent.Completed(BackupOperation.Restore, false), model.nextEvent())
+        assertEquals(BackupOperation.Restore, model.state.value.failedConfirmation)
         assertEquals(
             "3",
             model.state.value.importSummary
@@ -98,6 +99,7 @@ class BackupMviTest {
         )
         instrumentation.runOnMainSync { model.dispatch(BackupAction.Confirm(BackupOperation.Restore)) }
         assertEquals(BackupEvent.Completed(BackupOperation.Restore, true), model.nextEvent())
+        assertEquals(null, model.state.value.failedConfirmation)
         assertEquals(2, files.restoreAttempts)
         assertNull(model.state.value.importSummary)
     }

@@ -37,7 +37,10 @@ class RestViewModel(
             }
             is RestAction.Schedule -> if (action.date.isNotBlank()) mutate { repository.schedule(action.date) } else Unit
             is RestAction.Protect -> mutate { repository.protect(action.date, UUID.randomUUID().toString()) }
-            RestAction.RequestTicket -> viewModelScope.launch { emitEvent(RestEvent.ConfirmTicket) }
+            RestAction.RequestTicket -> {
+                mutableState.value = current.copy(ticketError = "")
+                viewModelScope.launch { emitEvent(RestEvent.ConfirmTicket) }
+            }
             RestAction.BuyTicket -> mutate(ticket = true) { repository.buyTicket(UUID.randomUUID().toString()) }
         }
     }
@@ -57,20 +60,32 @@ class RestViewModel(
             }
     }
 
+    private suspend fun publishResult(
+        message: String,
+        success: Boolean,
+        ticket: Boolean,
+    ) {
+        if (ticket && !success) {
+            mutableState.value = state.value.copy(ticketError = message)
+        } else {
+            emitEvent(RestEvent.Feedback(message, success, ticket))
+        }
+    }
+
     private fun mutate(
         ticket: Boolean = false,
         operation: () -> TaskOperationResult,
     ) {
-        mutableState.value = state.value.copy(busy = true)
+        mutableState.value = state.value.copy(busy = true, ticketError = "")
         viewModelScope.launch {
             try {
                 val result = withContext(Dispatchers.IO) { operation() }
                 if (result.success) refresh()
-                emitEvent(RestEvent.Feedback(result.message, result.success, ticket))
+                publishResult(result.message, result.success, ticket)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                emitEvent(RestEvent.Feedback(AppText.text(TextKey.CopyChuaTheCapNhatVuiLongThuLai42c8ac), false, ticket))
+                publishResult(AppText.text(TextKey.CopyChuaTheCapNhatVuiLongThuLai42c8ac), success = false, ticket = ticket)
             } finally {
                 mutableState.value = state.value.copy(busy = false)
             }

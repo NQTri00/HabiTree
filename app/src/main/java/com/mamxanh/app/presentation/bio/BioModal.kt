@@ -10,11 +10,15 @@ import androidx.compose.ui.unit.*
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mamxanh.app.core.components.design.*
 import com.mamxanh.app.feature.garden.presentation.ui.garden.GardenViewModel
+import com.mamxanh.app.feature.garden.presentation.ui.garden.plantingSeedName
 import com.mamxanh.app.feature.settings.presentation.ui.backup.BackupAction
 import com.mamxanh.app.feature.settings.presentation.ui.settings.SettingsAction
+import com.mamxanh.app.feature.shop.presentation.ui.shop.BioPurchaseBody
+import com.mamxanh.app.feature.shop.presentation.ui.shop.BioPurchaseDetails
 import com.mamxanh.app.feature.shop.presentation.ui.shop.purchaseAvailability
-import com.mamxanh.app.feature.tree.domain.repository.AccessoryTree
-import com.mamxanh.app.feature.tree.presentation.ui.accessory.AccessoryAction
+import com.mamxanh.app.feature.shop.presentation.ui.shop.shopPurchaseProduct
+import com.mamxanh.app.feature.tree.presentation.ui.accessory.AccessoryState
+import com.mamxanh.app.feature.tree.presentation.ui.accessory.BioAccessoryDialog
 import com.mamxanh.shared.model.gardenCosmetics
 import org.koin.androidx.compose.koinViewModel
 
@@ -34,8 +38,8 @@ import org.koin.androidx.compose.koinViewModel
     val id = ui.modalId
     val cosmetic = if (world.native && type == "accessory") gardenCosmetics.firstOrNull { it.id == id } else null
     val referenceItem = if (world.native) null else world.product(id)
-    val livePurchase = world.native && (type == "purchase" || type == "plant")
-    val product = if (livePurchase) livePurchaseProduct(id) else null
+    val livePurchase = world.native && type == "purchase"
+    val product = if (livePurchase) shopPurchaseProduct(id) else null
     val details = product?.details ?: referenceItem?.referencePurchaseDetails() ?: BioPurchaseDetails(name = "", price = 0)
     val price = cosmetic?.price ?: details.price
     val disposition = type == "remove" || type == "sell"
@@ -58,36 +62,8 @@ import org.koin.androidx.compose.koinViewModel
         } else {
             null
         }
-    val accessorySnapshot = accessory?.state?.snapshot
-    val owned =
-        when {
-            type != "accessory" -> permanent && stock > 0
-            world.native -> accessorySnapshot?.owns(id) == true
-            else -> world.owned(id) > 0
-        }
-    val coins =
-        when {
-            !world.native -> world.coins
-            type == "accessory" -> accessorySnapshot?.coins ?: 0
-            else -> wallet?.coins ?: 0
-        }
-    val accessoryTrees =
-        when {
-            type != "accessory" -> emptyList()
-            world.native -> accessorySnapshot?.trees.orEmpty()
-            else ->
-                world.trees.map {
-                    AccessoryTree(it.s("id"), it.s("name"), it.s("decor"), it.s("state") != "dead")
-                }
-        }
-    val living = accessoryTrees.filter { it.living }
-    val targetId =
-        when {
-            type != "accessory" -> null
-            world.native -> accessory?.selected
-            else -> ui.preview.shopSelection.accessoryTarget(living.map { it.id }, ui.selectedHomeTreeId)
-        }
-    val target = living.firstOrNull { it.id == targetId }
+    val owned = permanent && stock > 0
+    val coins = if (world.native) wallet?.coins ?: 0 else world.coins
     val quantity = if (world.native) shop?.quantity(id) ?: 1 else ui.preview.shopSelection.quantity
     val checkoutUnavailable = world.native && type == "purchase" && (product == null || wallet == null)
     val purchase =
@@ -99,9 +75,7 @@ import org.koin.androidx.compose.koinViewModel
             ui.busy ||
                 checkoutUnavailable ||
                 shop?.state?.isPurchasing == true ||
-                shop?.state?.isLoading == true ||
-                accessory?.busy == true ||
-                accessory?.state?.loading == true,
+                shop?.state?.isLoading == true,
             quantity,
         )
     val total = purchase.total
@@ -112,7 +86,8 @@ import org.koin.androidx.compose.koinViewModel
             !world.native && (type == "plant" || type == "purchase") -> world.emptyPlots().isEmpty()
             else -> false
         }
-    val title = bioModalTitle(type, id, permanent, full) { cosmetic?.name ?: details.name }
+    val itemName = if (world.native && type == "plant") plantingSeedName(id) else cosmetic?.name ?: details.name
+    val title = bioModalTitle(type, id, permanent, full) { itemName }
     val garden =
         if (world.native && ui.route == "garden" && type in setOf("unlock", "water-all")) {
             koinViewModel<GardenViewModel>()
@@ -121,20 +96,39 @@ import org.koin.androidx.compose.koinViewModel
         }
     val gardenState = garden?.state?.collectAsStateWithLifecycle()?.value
     val gardenDetails = gardenState?.takeUnless { it.isLoading && it.garden.plots.isEmpty() }
-    val dismiss = {
-        if (!ui.busy &&
+    val binding =
+        if (world.native) {
+            bindLiveModalConfirmation(
+                ui = ui,
+                shop = shop,
+                activeFocus = activeFocus,
+                garden = garden,
+                gardenState = gardenState,
+                treeDisposition = treeDisposition,
+                settings = settingsModel,
+                backup = backup,
+                backupState = backupState,
+            )
+        } else {
+            previewModalConfirmation(world, ui)
+        }
+    val canDismiss =
+        !ui.busy &&
+            !binding.busy &&
             planting?.state?.busy != true &&
+            (type != "tree-picker" || treeHomeSelection?.state?.selectingTree != true) &&
             shop?.state?.isPurchasing != true &&
             accessory?.busy != true &&
             backupState?.pending == null &&
             gardenState?.isLoading != true &&
             treeDisposition?.loading != true
-        ) {
+    val dismiss = {
+        if (canDismiss && ui.modal == type && ui.modalId == id) {
             accessory?.close()
             treeDisposition?.dismiss()
             if (type == "confirm-import") backup?.dispatch(BackupAction.Cancelled)
             ui.modal = ""
-            ui.modalMessage = ""
+            if (!world.native) ui.preview.modalMessage = ""
         }
     }
     val currentDismiss by rememberUpdatedState(dismiss)
@@ -149,7 +143,24 @@ import org.koin.androidx.compose.koinViewModel
     BioModalSurface(
         title = title,
         busy = ui.busy,
-        message = ui.modalMessage,
+        dismissEnabled = canDismiss,
+        message =
+            when {
+                type == "purchase" && shop != null -> shop.checkoutError(id)
+                type == "accessory" && accessory != null -> accessory.state.error
+                type == "plant" && planting != null ->
+                    planting.state.error
+                        .takeIf { planting.state.seed == id }
+                        .orEmpty()
+                type == "seed-picker" && planting != null ->
+                    planting.state.error
+                        .takeIf { planting.state.seed.isEmpty() }
+                        .orEmpty()
+                disposition && treeDisposition != null -> treeDisposition.error
+                type == "tree-picker" && treeHomeSelection != null -> treeHomeSelection.state.treePickerError
+                world.native -> binding.message
+                else -> ui.preview.modalMessage
+            },
         scrollToBottom = !world.native && ui.preview.sheetBottom,
         dismiss = dismiss,
         content = {
@@ -194,18 +205,14 @@ import org.koin.androidx.compose.koinViewModel
                             }
                         },
                     )
-                "accessory" ->
-                    BioAccessoryBody(
+                "accessory" -> {
+                    val accessoryState =
+                        accessory?.state ?: if (world.native) AccessoryState(sku = id) else referenceAccessoryState(world, ui, id)
+                    BioAccessoryDialog(
                         id = id,
                         price = price,
-                        owned = owned,
-                        purchase = purchase,
-                        trees = accessoryTrees,
-                        living = living,
-                        target = target,
-                        coins = coins,
-                        equipping = accessory?.state?.pending == AccessoryAction.Equip,
-                        buying = accessory?.state?.pending == AccessoryAction.Buy,
+                        state = accessoryState,
+                        blocked = ui.busy,
                         onSelect = {
                             if (world.native) {
                                 accessory?.select(it)
@@ -216,10 +223,11 @@ import org.koin.androidx.compose.koinViewModel
                         onEquip = { accessory?.equip() },
                         onBuy = { accessory?.buy() },
                     )
+                }
                 "plant" ->
                     if (world.native) {
                         if (planting != null) {
-                            BioLivePlantDialog(planting, id, details.name, full, plantStock, ui.busy)
+                            BioLivePlantDialog(planting, id, itemName, full, plantStock, ui.busy)
                         }
                     } else {
                         BioPreviewPlantDialog(world, ui, id, details.name, full, plantStock)
@@ -247,25 +255,6 @@ import org.koin.androidx.compose.koinViewModel
         },
         footer = {
             if (hasFooter) {
-                val binding =
-                    if (world.native) {
-                        bindLiveModalConfirmation(
-                            ui = ui,
-                            shop = shop,
-                            permanent = permanent,
-                            owned = owned,
-                            activeFocus = activeFocus,
-                            garden = garden,
-                            gardenState = gardenState,
-                            treeDisposition = treeDisposition,
-                            settings = settingsModel,
-                            backup = backup,
-                        )
-                    } else {
-                        previewModalConfirmation(world, ui)
-                    }
-                val canDismiss = !ui.busy && shop?.state?.isPurchasing != true
-                val purchaseAvailable = type != "purchase" || purchase.canSubmit && !(owned && equippedCan == id)
                 BioModalFooter(
                     type = type,
                     id = id,
@@ -277,7 +266,7 @@ import org.koin.androidx.compose.koinViewModel
                     dismiss = dismiss,
                     confirm = binding.confirm ?: {},
                     canDismiss = canDismiss,
-                    canConfirm = canDismiss && purchaseAvailable && binding.available && binding.confirm != null,
+                    canConfirm = canDismiss && binding.available && binding.confirm != null,
                     canCheckout = binding.checkout != null || !world.native,
                     confirmCheckout = binding.checkout,
                     pendingPurchase = if (world.native) shop?.state?.pendingAction else ui.preview.purchase,
