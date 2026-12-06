@@ -7,7 +7,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.*
 import androidx.compose.ui.graphics.*
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.*
@@ -91,8 +90,7 @@ internal fun taskListRouteContent(
 @Preview(name = "Task row", widthDp = 335, showBackground = true, locale = "vi")
 @Composable
 private fun BioTaskRowPreview() {
-    val context = LocalContext.current
-    val world = remember(context) { BioWorld.reference(context, AppLanguage.Vietnamese) }
+    val world = rememberBioPreviewWorld()
     val title = AppText.forLanguage(TextKey.CopyDoc10TrangSachA3c873, AppLanguage.Vietnamese)
     val task = remember(world, title) { JSONObject(world.tasks.first().toString()).put("title", title) }
     BioTheme(world, "1") { BioTaskRow(task, remember { BioController("tasks") }) }

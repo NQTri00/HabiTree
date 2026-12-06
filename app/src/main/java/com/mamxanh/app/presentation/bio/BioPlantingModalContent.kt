@@ -7,7 +7,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.graphics.*
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.*
@@ -260,8 +259,7 @@ internal fun BioPreviewPlantDialog(
 @Preview(name = "Tree picker content", widthDp = 335, showBackground = true)
 @Composable
 private fun BioTreePickerBodyPreview() {
-    val context = LocalContext.current
-    val world = remember(context) { BioWorld.reference(context) }
+    val world = rememberBioPreviewWorld()
     val choices = world.previewHomeTreeChoices()
     BioTheme(world, "1") {
         Column {

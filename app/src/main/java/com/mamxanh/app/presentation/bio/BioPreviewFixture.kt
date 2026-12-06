@@ -20,6 +20,14 @@ import com.mamxanh.shared.localization.AppLanguage
 import com.mamxanh.shared.localization.AppText
 import com.mamxanh.shared.localization.TextKey
 
+@Composable
+internal fun rememberBioPreviewWorld(): BioWorld {
+    val context = LocalContext.current
+    val language = AppLanguage.fromTag(LocalConfiguration.current.locales[0].language)
+    AppText.language = language
+    return remember(context, language) { BioWorld.reference(context, language) }
+}
+
 @Composable internal fun BioReferenceSurface(
     route: String,
     param: String = "",

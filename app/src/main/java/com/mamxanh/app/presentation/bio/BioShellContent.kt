@@ -6,7 +6,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.graphics.*
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.*
@@ -71,8 +70,7 @@ internal fun BioWorld.statisticsDailyCompletions(): List<Int> {
 @Preview(name = "Toast", widthDp = 335, showBackground = true)
 @Composable
 private fun BioToastPreview() {
-    val context = LocalContext.current
-    val world = remember(context) { BioWorld.reference(context) }
+    val world = rememberBioPreviewWorld()
     BioTheme(world, "1") {
         BioToast(stringResource(R.string.copy_da_tuoi_de2042), onDismiss = {})
     }

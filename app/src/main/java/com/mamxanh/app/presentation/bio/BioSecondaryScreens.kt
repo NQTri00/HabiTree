@@ -6,7 +6,6 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.graphics.*
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.*
 import com.mamxanh.app.core.components.design.*
@@ -243,7 +242,6 @@ internal fun liveInsightsRouteContent(
 @Preview(name = "Calendar at large text", widthDp = 280, fontScale = 1.5f, showBackground = true)
 @Composable
 private fun BioCalendarPreview() {
-    val context = LocalContext.current
-    val world = remember(context) { BioWorld.reference(context) }
+    val world = rememberBioPreviewWorld()
     BioTheme(world, "1") { BioCalendar(world, count = 14) }
 }

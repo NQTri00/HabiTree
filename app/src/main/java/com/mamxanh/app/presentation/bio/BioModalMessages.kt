@@ -243,8 +243,7 @@ internal fun BioModalMessages(
 @Preview(name = "Focus warning content", widthDp = 335, showBackground = true)
 @Composable
 private fun BioModalMessagesPreview() {
-    val context = LocalContext.current
-    val world = remember(context) { BioWorld.reference(context) }
+    val world = rememberBioPreviewWorld()
     BioTheme(world, "1") {
         Column {
             BioModalMessages("focus-end", world, remember { BioController("focus") }, null, {})

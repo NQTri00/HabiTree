@@ -8,7 +8,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.graphics.*
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.*
@@ -253,8 +252,7 @@ internal fun previewBackupRouteContent(
 @Preview(name = "Selected template at large text", widthDp = 280, fontScale = 1.5f, showBackground = true)
 @Composable
 private fun BioTemplateRowPreview() {
-    val context = LocalContext.current
-    val world = remember(context) { BioWorld.reference(context) }
+    val world = rememberBioPreviewWorld()
     BioTheme(world, "1") {
         BioTemplateRow(
             world.catalog
