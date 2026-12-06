@@ -823,14 +823,17 @@ class NavigationRestorationTest {
             clickLabel(tasks)
             awaitLabel(AppText.text(TextKey.CopyViecHomNay22a0a4))
             val deadline = SystemClock.uptimeMillis() + 5_000
+            var selected = false
+            var progressVisible = false
             while (SystemClock.uptimeMillis() < deadline) {
                 val root = appRoot()
                 val tab = root?.findLabel(tasks, last = true)
-                val selected = generateSequence(tab) { node -> node.parent }.any { it.isSelected }
-                if (selected && root?.hasDeterminateProgress() == true) return
+                selected = generateSequence(tab) { node -> node.parent }.any { it.isSelected }
+                progressVisible = root?.hasDeterminateProgress() == true
+                if (selected && progressVisible) return
                 SystemClock.sleep(100)
             }
-            error("The task screen should expose its selected tab and progress range")
+            error("The task screen should expose its selected tab and progress range. Selected: $selected. Progress: $progressVisible.")
         }
     }
 
@@ -1112,7 +1115,13 @@ class NavigationRestorationTest {
             root?.findAction(action)?.performAction(action)
             SystemClock.sleep(250)
         }
-        error("Timed out scrolling to Android accessibility label: $label")
+        val visible =
+            appRoot()
+                ?.visibleLabels()
+                ?.take(18)
+                ?.joinToString()
+                .orEmpty()
+        error("Timed out scrolling to Android accessibility label: $label. Visible labels: $visible")
     }
 
     private fun AccessibilityNodeInfo.findAction(action: Int): AccessibilityNodeInfo? {
