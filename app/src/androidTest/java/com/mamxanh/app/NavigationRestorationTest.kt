@@ -605,7 +605,7 @@ class NavigationRestorationTest {
             clickLabel(AppText.text(TextKey.CopyViec818768))
             awaitLabel(AppText.text(TextKey.CopyViecHomNay22a0a4))
             revealLabel(title)
-            tapLabel(title)
+            clickLabel(title)
             awaitLabel(AppText.text(TextKey.CopyLichLichSu7153b3))
             awaitLabel(title)
             revealLabel(archive)
@@ -1080,14 +1080,6 @@ class NavigationRestorationTest {
             SystemClock.sleep(100)
         }
         error("Android rejected click for $label after refreshing the accessibility node")
-    }
-
-    private fun tapLabel(label: String) {
-        val bounds = Rect()
-        awaitLabel(label, clickable = true).getBoundsInScreen(bounds)
-        check(!bounds.isEmpty) { "Android supplied empty tap bounds for $label" }
-        val tap = instrumentation.uiAutomation.executeShellCommand("input tap ${bounds.centerX()} ${bounds.centerY()}")
-        ParcelFileDescriptor.AutoCloseInputStream(tap).use { it.readBytes() }
     }
 
     private fun clickSystemPermissionButton(id: String) {
