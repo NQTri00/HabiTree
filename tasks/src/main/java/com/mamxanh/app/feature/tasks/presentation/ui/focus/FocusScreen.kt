@@ -23,8 +23,10 @@ private object FocusLayout {
     val SetupFieldGap = AppDimensions.Dp8
     val InlineActionsBottomGap = AppDimensions.Dp6
     val PortraitSetupGap = AppDimensions.Dp15
+    val CompactPortraitSetupGap = AppDimensions.Dp10
     val PresetToDurationGap = AppDimensions.Dp12
     val RingStroke = AppDimensions.Dp8
+    const val COMPACT_PORTRAIT_MAX_HEIGHT_DP = 850
     const val TIMER_WEIGHT = 0.855f
     const val SETUP_WEIGHT = 2f
     const val PRESETS_WEIGHT = 1.27f
@@ -102,9 +104,15 @@ fun ColumnScope.FocusScreen(
     } else {
         FocusTimer(state, remaining, ringSize, landscape, Modifier.align(Alignment.CenterHorizontally))
         if (portraitSetup) {
+            val setupGap =
+                if (configuration.screenHeightDp <= FocusLayout.COMPACT_PORTRAIT_MAX_HEIGHT_DP) {
+                    FocusLayout.CompactPortraitSetupGap
+                } else {
+                    FocusLayout.PortraitSetupGap
+                }
             Column(
                 Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(FocusLayout.PortraitSetupGap),
+                verticalArrangement = Arrangement.spacedBy(setupGap),
             ) {
                 FocusSetupFields(state, onTask, onMinutes)
                 actions?.invoke()
