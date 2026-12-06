@@ -1159,7 +1159,7 @@ class NavigationRestorationTest {
 
     private fun AccessibilityNodeInfo.hasSelectedLabel(label: String): Boolean {
         if (isVisibleToUser && (text?.toString() == label || contentDescription?.toString() == label)) {
-            if (generateSequence(this) { it.parent }.any { it.isSelected }) return true
+            if (generateSequence(this) { it.parent }.any { it.refresh() && it.isSelected }) return true
         }
         return (0 until childCount).any { getChild(it)?.hasSelectedLabel(label) == true }
     }
