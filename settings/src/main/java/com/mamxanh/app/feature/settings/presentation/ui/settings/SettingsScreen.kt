@@ -5,11 +5,12 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.mamxanh.app.core.components.design.*
 import com.mamxanh.core.ui.R
-import com.mamxanh.shared.localization.AppText
+import com.mamxanh.shared.localization.AppLanguage
 
 @Composable
 fun SettingsScreen(
@@ -25,6 +26,7 @@ fun SettingsScreen(
     val languageDescription = stringResource(R.string.app_language_description)
     val vietnamese = stringResource(R.string.app_language_vi)
     val english = stringResource(R.string.app_language_en)
+    val language = AppLanguage.fromTag(LocalConfiguration.current.locales[0].language)
     val start = state.quietStart
     val end = state.quietEnd
     Bt(
@@ -39,7 +41,12 @@ fun SettingsScreen(
         tint = bp.muted,
     )
     BioCard(Modifier.fillMaxWidth()) {
-        BioSelect(languageTitle, listOf("vi" to vietnamese, "en" to english), AppText.language.tag, onSelect = onLanguage)
+        BioSelect(
+            languageTitle,
+            listOf(AppLanguage.Vietnamese.tag to vietnamese, AppLanguage.English.tag to english),
+            language.tag,
+            onSelect = onLanguage,
+        )
         Spacer(Modifier.height(AppDimensions.Dp8))
         Bt(languageDescription, size = AppTypography.SIZE_12, tint = bp.muted)
     }

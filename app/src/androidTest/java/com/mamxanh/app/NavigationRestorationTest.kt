@@ -731,6 +731,7 @@ class NavigationRestorationTest {
                 awaitLabel(settingsTitle)
                 scenario.recreate()
                 awaitLabel(settingsTitle)
+                awaitLabel(originalResources.getString(option))
                 assertEquals(target, AppLanguageController.current(context))
 
                 clickLabel(AppText.forLanguage(TextKey.CopyTiemF1ee00, target))
