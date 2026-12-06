@@ -76,27 +76,17 @@ internal class LiveFocus(
     @Composable
     fun Actions(loading: Boolean) {
         val display = state.display(engagement, "")
-        val task = engagement.tasks.firstOrNull { it.id.toString() == state.taskId }
-        val duration = display.minutes.toIntOrNull()
+        val start = display.startAction()?.takeUnless { loading || engagement.loading }
         FocusDock(
             FocusDockState(
                 hasSession = display.present,
                 running = display.running,
-                canStart =
-                    !loading &&
-                        !engagement.loading &&
-                        (task?.let { it.available && !it.doneToday } ?: (duration != null && duration in 5..120)),
+                canStart = start != null,
                 busy = state.busy,
             ),
         ) { action ->
             when (action) {
-                FocusDockAction.Start -> {
-                    if (task != null) {
-                        dispatch(FocusAction.Start(task.id, 25))
-                    } else if (duration != null && duration in 5..120) {
-                        dispatch(FocusAction.Start(0L, duration))
-                    }
-                }
+                FocusDockAction.Start -> start?.let(dispatch)
                 FocusDockAction.Toggle -> dispatch(FocusAction.Toggle)
                 FocusDockAction.End -> dispatch(FocusAction.RequestEnd)
             }

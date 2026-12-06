@@ -11,4 +11,12 @@ data class FocusDisplay(
     val task: String,
     val eligibleTasks: List<FocusTaskChoice>,
     val history: List<String>,
-)
+) {
+    fun startAction(): FocusAction.Start? {
+        if (present) return null
+        val taskId = task.toLongOrNull() ?: return null
+        val duration = minutes.toIntOrNull() ?: return null
+        if (taskId == 0L && duration !in FreeFocusMinutes) return null
+        return FocusAction.Start(taskId, duration)
+    }
+}

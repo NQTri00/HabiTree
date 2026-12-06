@@ -19,7 +19,12 @@ data class FocusState(
         date: String,
     ): FocusDisplay {
         val current = engagement.snapshot.focus.firstOrNull { it.state in activeStates }
-        val task = engagement.tasks.firstOrNull { it.id.toString() == taskId }
+        val eligibleTasks =
+            engagement.tasks
+                .filter {
+                    it.config.verification == "TIMER" && !it.doneToday && it.available && it.lifecycle == "ACTIVE"
+                }.map { FocusTaskChoice(it.id.toString(), it.title, it.config.minutes) }
+        val task = eligibleTasks.firstOrNull { it.id == taskId }
         return FocusDisplay(
             title =
                 current?.let { focusSessionTitle(it.taskId, it.title) }
@@ -29,13 +34,9 @@ data class FocusState(
             onBreak = current?.state == "BREAK",
             remaining = current?.remaining?.toInt() ?: lastValidMinutes * 60,
             date = date,
-            minutes = task?.config?.minutes?.toString() ?: minutes,
-            task = taskId,
-            eligibleTasks =
-                engagement.tasks
-                    .filter {
-                        it.config.verification == "TIMER" && !it.doneToday && it.available && it.lifecycle == "ACTIVE"
-                    }.map { FocusTaskChoice(it.id.toString(), it.title, it.config.minutes) },
+            minutes = task?.minutes?.toString() ?: minutes,
+            task = task?.id ?: "0",
+            eligibleTasks = eligibleTasks,
             history =
                 engagement.snapshot.focus
                     .filter { it.state == "COMPLETE" }
