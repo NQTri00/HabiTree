@@ -602,3 +602,31 @@ The final answer shows the top-level module tree, representative Kotlin and XML 
 - MVI09 integrated checkpoint at `9b421e6`. Local formatting, architecture verification, and all four APK assemblies passed on the integrated migration before the localized Add Task accessibility follow-up. Android CI passed 22 app and 128 SQLite device tests after the label fix, including task draft restoration and discard. The downloaded debug APK matches the installed and cold-relaunched APK SHA-256 `5b36078d336fb8fe7df407785e7747cc3b6c8ba57b112c6e169dfb13dca94bcc`. Compose rendered all 519 PNGs. Visual inspection of the only changed image found that the standalone tree picker fixture omitted its selected tree. The follow-up restores that selected state and requires a fresh render. The other 518 PNGs matched the previous Android images byte for byte. The hierarchy covers all 1,660 tracked paths. [Android CI](https://github.com/NQTri00/HabiTree/actions/runs/45531739309) ? [Compose CI](https://github.com/NQTri00/HabiTree/actions/runs/45533369130)
 
 - Android MVI release `e95f515`. Hosted CI verified 175 tests with zero failures or skips. The released APK matches the APK installed and relaunched by CI. All 519 screenshots match the verified Android baseline, and the evidence archive accounts for all 1,662 tracked paths. Web parity remains open. [Device verification](https://github.com/NQTri00/HabiTree/actions/runs/45603508511) | [Compose evidence](https://github.com/NQTri00/HabiTree/actions/runs/45604341225) | [Verified release](https://github.com/NQTri00/HabiTree/releases/tag/android-mvi-audit-e95f5151)
+## Vietnamese route screenshot review at `100ea0d`
+
+Reviewed 22 browser and Android Studio Compose preview pairs at 375 × 812. The differences below are visible in the captured images. Fixture and localization differences still count against pixel equality.
+
+| Route | Visible difference |
+|---|---|
+| Home | Clock and first task completion state differ. The tree has no surrounding ellipse in either image. |
+| Tasks | Summary sentence, filter label, and checked task rows differ. |
+| Garden | Plant names and growth labels wrap differently. The Android card grid reaches lower. |
+| Shop | Product rarity is localized in Android. Image framing and its inset vary slightly. |
+| Stats | Chart bar heights and day labels differ with the sample data. |
+| Tree | The Android care panel starts lower, leaving less of the nutrition section visible above navigation. |
+| Task detail | The frequency and verification values use different Vietnamese copy. |
+| New task | Android uses an add-only header and a title hint. The browser uses a shared add/edit header. |
+| Focus | The Android timer occupies a taller circular section. Its start button sits near navigation, and the lower disclosure visible on the browser falls below the fold. |
+| Templates | Some titles and the sixth visible row's icon differ. |
+| Inventory | Card spacing shifts the shop shortcut down slightly on Android. |
+| Weekly review | The date and chart labels differ. The main card order matches. |
+| Rest | Calendar counts and date formatting differ. The selected day and action are in comparable positions. |
+| Habit insights | The same four rows are visible. Trailing chevrons sit farther from the card edge on Android. |
+| Achievements | The same five cards are visible with small differences in text and divider placement. |
+| Timeline | The Android editor boxes and save actions are slightly higher. Sample entry dates and times differ. |
+| Settings | Android adds language selection before the toggles. This pushes the save action and permission controls below the initial viewport. |
+| Data | Main actions and disclosures are in similar positions. The backup status copy differs. |
+| Encyclopedia | Card and art inset changes affect name wrapping. Both images show the same six items. |
+| Species detail | Rarity copy differs. Android shows more padlock marks in the visible grid. |
+| Onboarding | The artwork, progress steps, and actions align closely. Small text-rendering differences remain. |
+| More | Android shows the coin balance in the header. Row heights are slightly different. |
