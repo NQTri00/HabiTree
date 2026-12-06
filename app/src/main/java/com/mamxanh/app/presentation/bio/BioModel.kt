@@ -128,6 +128,7 @@ internal data class BioWorld(
             owned(data.a("insights").objects(), "suggestion")
             owned(listOf(data.o("review")), "consistent", "improve")
             owned(data.o("state").a("memories").objects(), "title")
+            owned(data.o("state").a("tasks").objects(), "title")
             owned(data.o("state").a("trees").objects(), "name")
             return BioWorld(data)
         }

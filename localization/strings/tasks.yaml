@@ -916,3 +916,9 @@ tasks_onboarding_confirm_effort:
     effort: string
   canonical: false
   source: tasks/src/main/java/com/mamxanh/app/feature/tasks/presentation/ui/templates/TaskTemplatesScreen.kt
+tasks_preview_focus_study:
+  order: 1146
+  vi: Học tập trung
+  en: Focused study
+  canonical: false
+  source: app/src/debug/assets/bio_reference.json

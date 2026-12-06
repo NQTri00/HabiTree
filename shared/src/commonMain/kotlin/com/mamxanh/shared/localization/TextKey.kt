@@ -1146,5 +1146,6 @@ enum class TextKey {
     BackupVersion,
     ShopEquippingAccessory,
     TasksOnboardingConfirmEffort,
-    ReferenceLavenderTreeName
+    ReferenceLavenderTreeName,
+    TasksPreviewFocusStudy
 }
