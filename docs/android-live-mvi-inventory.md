@@ -35,6 +35,8 @@ Files with the Bio prefix are under `app/src/main/java/com/mamxanh/app/presentat
 
 At 50ee00b the installed-app suite verified task draft recreation and discard, and Focus duration recreation, invalid input, cancellation and end confirmation. The full render contains 521 PNGs identical to 4ca235d. [Installed-app report](https://github.com/NQTri00/HabiTree/actions/runs/45781310293) [Compose report](https://github.com/NQTri00/HabiTree/actions/runs/45782676958)
 
+The `100ea0d` checkpoint passed all 47 app cases and 130 SQLite cases on Android 15. The follow-up source inventory at `12ed5c4` resolves 21 feature routes to their unique declarations in the nine registered feature navigation providers, plus the shell's More route. It also resolves all 23 modal IDs to a source reference and a preview in each locale batch. The source inventories are `live-route-source-audit.csv` and `modal-source-audit.csv` under `D:/Program Files/AndroidCLI/state/habitree-100ea0d-delivery`. The permission-choice modal belongs to the preview fixture. The installed app uses the system permission flow. [Android test evidence](https://github.com/NQTri00/HabiTree/releases/tag/android-migration-local-100ea0d)
+
 ## Remaining live data ownership
 
 - Garden renders collection size from LivingGardenViewModel after load. During collection loading, BioLiveGarden uses the shared typed species catalog for the count.
