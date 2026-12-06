@@ -182,6 +182,7 @@ class NavigationRestorationTest {
             ActivityScenario.launch<MainActivity>(Intent(context, MainActivity::class.java)).use { scenario ->
                 clickLabel(AppText.text(TextKey.CopyTiemF1ee00))
                 clickLabel(accessories)
+                awaitLabel(AppText.text(TextKey.CopyChonMotMonDeoNgayChoCay32c723))
                 revealLabel(product)
                 clickLabel(product)
                 revealLabel(chooseTree)
