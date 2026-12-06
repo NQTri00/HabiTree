@@ -13,6 +13,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import com.mamxanh.app.core.components.*
 import com.mamxanh.app.core.components.components.*
+import com.mamxanh.app.core.components.design.AppColors
 import com.mamxanh.app.core.components.design.AppDimensions
 import com.mamxanh.app.core.components.design.AppOpacity
 import com.mamxanh.app.core.components.design.AppTypography
@@ -60,7 +61,7 @@ internal fun HomeNextTask(
                 Surface(
                     Modifier.size(AppDimensions.Dp44),
                     shape = androidx.compose.foundation.shape.CircleShape,
-                    color = androidx.compose.ui.graphics.Color.Transparent,
+                    color = AppColors.Transparent,
                     border = androidx.compose.foundation.BorderStroke(AppDimensions.Dp1, Muted.copy(alpha = AppOpacity.VALUE_6)),
                 ) {
                     Box(contentAlignment = Alignment.Center) { if (task.timer)Text("▷", color = Green, fontSize = AppTypography.Sp20) }

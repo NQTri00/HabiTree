@@ -62,7 +62,7 @@ internal fun DayCalendar(days: List<ReviewDay>) {
                                         if (d.state ==
                                             "SUCCESS"
                                         ) {
-                                            androidx.compose.ui.graphics.Color.White
+                                            AppColors.White
                                         } else {
                                             Deep
                                         },

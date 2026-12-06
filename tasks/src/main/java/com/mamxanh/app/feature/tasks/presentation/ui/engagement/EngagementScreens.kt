@@ -203,8 +203,8 @@ fun EngagementScreen(
                                                 textStyle = MaterialTheme.typography.bodySmall,
                                                 colors =
                                                     OutlinedTextFieldDefaults.colors(
-                                                        unfocusedContainerColor = androidx.compose.ui.graphics.Color.White,
-                                                        focusedContainerColor = androidx.compose.ui.graphics.Color.White,
+                                                        unfocusedContainerColor = AppColors.White,
+                                                        focusedContainerColor = AppColors.White,
                                                     ),
                                             )
                                             TextButton(onClick = {

@@ -19,6 +19,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import com.mamxanh.app.core.components.*
+import com.mamxanh.app.core.components.design.AppColors
 import com.mamxanh.app.core.components.design.AppDimensions
 import com.mamxanh.app.core.components.design.AppOpacity
 import com.mamxanh.app.core.components.design.AppThemeEffects
@@ -119,8 +120,8 @@ fun MintCareIcon(
                     if (enabled || checked) AppDimensions.Dp4 else AppDimensions.Dp1,
                 ),
                 shape = androidx.compose.foundation.shape.CircleShape,
-                color = androidx.compose.ui.graphics.Color.Transparent,
-                border = androidx.compose.foundation.BorderStroke(AppDimensions.Dp1, androidx.compose.ui.graphics.Color.White),
+                color = AppColors.Transparent,
+                border = androidx.compose.foundation.BorderStroke(AppDimensions.Dp1, AppColors.White),
                 shadowElevation = AppDimensions.Dp0,
             ) {
                 Box(contentAlignment = Alignment.Center) {

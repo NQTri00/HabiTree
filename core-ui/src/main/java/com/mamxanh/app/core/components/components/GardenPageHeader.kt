@@ -22,6 +22,7 @@ import com.mamxanh.app.core.components.Deep
 import com.mamxanh.app.core.components.Green
 import com.mamxanh.app.core.components.MamXanhPreviewTheme
 import com.mamxanh.app.core.components.Pale
+import com.mamxanh.app.core.components.design.AppColors
 import com.mamxanh.app.core.components.design.AppDimensions
 import com.mamxanh.app.core.components.design.AppOpacity
 import com.mamxanh.app.core.components.design.AppTypography
@@ -49,7 +50,7 @@ fun GardenPageHeader(
         ) {
             Surface(
                 color =
-                    androidx.compose.ui.graphics.Color.White
+                    AppColors.White
                         .copy(alpha = AppOpacity.VALUE_0_88),
                 shape = RoundedCornerShape(AppDimensions.Dp18),
                 modifier = Modifier.size(AppDimensions.Dp54),
