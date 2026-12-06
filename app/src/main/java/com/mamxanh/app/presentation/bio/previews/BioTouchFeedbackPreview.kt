@@ -1,5 +1,7 @@
-package com.mamxanh.app.presentation.bio
+package com.mamxanh.app.presentation.bio.previews
 
+import com.mamxanh.app.presentation.bio.BioTheme
+import com.mamxanh.app.presentation.bio.BioWorld
 import com.mamxanh.app.core.components.design.*
 
 import androidx.compose.foundation.LocalIndication

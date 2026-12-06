@@ -1,4 +1,4 @@
-package com.mamxanh.app.presentation.bio
+package com.mamxanh.app.presentation.bio.previews
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
