@@ -53,6 +53,7 @@ internal fun BioRouteBindings(
     refreshWorld: suspend () -> Unit,
     content: @Composable () -> Unit,
 ) {
+    val liveTasks = if (world.native && ui.route == "tasks") bindLiveTaskList(ui) else null
     CompositionLocalProvider(
         LocalBioExpanded provides (!world.native && ui.preview.expanded),
         LocalStatisticsRouteContent provides {
@@ -137,7 +138,11 @@ internal fun BioRouteBindings(
             }
         },
         LocalTaskListRouteContent provides {
-            if (world.native) liveTaskListRouteContent(ui) else taskListRouteContent(world, ui)
+            if (world.native) {
+                liveTasks?.let { liveTaskListRouteContent(it) }
+            } else {
+                taskListRouteContent(world, ui)
+            }
         },
         LocalTaskDetailRouteContent provides { argument ->
             if (world.native) liveTaskDetailRouteContent(ui, argument) else taskDetailRouteContent(world, ui, argument)

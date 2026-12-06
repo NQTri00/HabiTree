@@ -123,7 +123,7 @@ class TaskListRouteContent(
 )
 
 val LocalTaskListRouteContent =
-    compositionLocalOf<@Composable () -> TaskListRouteContent> {
+    compositionLocalOf<@Composable () -> TaskListRouteContent?> {
         error("TaskList route requires its state and actions")
     }
 
@@ -168,7 +168,7 @@ val LocalFocusRouteContent =
 val tasksFeatureNavigation =
     HabiTreeFeatureModule(
         HabiTreeFeatureDestination("tasks", content = {
-            val content = LocalTaskListRouteContent.current()
+            val content = LocalTaskListRouteContent.current() ?: return@HabiTreeFeatureDestination
             TaskListScreen(
                 state = content.state,
                 onAction = content.onAction,

@@ -16,13 +16,14 @@ import com.mamxanh.app.feature.tasks.presentation.ui.list.TaskListViewModel
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
-internal fun liveTaskListRouteContent(ui: BioController): TaskListRouteContent {
+internal fun bindLiveTaskList(ui: BioController): TaskListRouteContent {
     val viewModel = koinViewModel<TaskListViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(viewModel, lifecycle, ui) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             viewModel.events.collect { event ->
+                if (ui.route != "tasks") return@collect
                 when (event) {
                     TaskListEvent.Add -> ui.go("task-new")
                     TaskListEvent.Templates -> ui.go("templates")
@@ -34,7 +35,6 @@ internal fun liveTaskListRouteContent(ui: BioController): TaskListRouteContent {
             }
         }
     }
-    if (state.loading) LinearProgressIndicator()
     return TaskListRouteContent(
         state.copy(busy = state.busy || ui.busy),
         viewModel::dispatch,
@@ -44,4 +44,10 @@ internal fun liveTaskListRouteContent(ui: BioController): TaskListRouteContent {
             }
         },
     )
+}
+
+@Composable
+internal fun liveTaskListRouteContent(content: TaskListRouteContent): TaskListRouteContent {
+    if (content.state.loading) LinearProgressIndicator()
+    return content
 }
