@@ -53,8 +53,10 @@ fun BioFertilizerHelpBody() {
     )
 }
 
-@Preview(name = "Tree fertilizer help", showBackground = true)
+@Preview(name = "Tree fertilizer help", showBackground = true, locale = "en")
+@Preview(name = "Tree fertilizer help", showBackground = true, locale = "vi")
 @Composable
 private fun TreeFertilizerHelpPreview() {
+    syncBioPreviewLanguage()
     BioFertilizerHelpBody()
 }

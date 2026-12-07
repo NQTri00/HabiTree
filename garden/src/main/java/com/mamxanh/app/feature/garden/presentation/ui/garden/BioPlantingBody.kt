@@ -106,17 +106,21 @@ fun BioPlantBody(
     }
 }
 
-@Preview(name = "Garden seed picker", widthDp = 335, showBackground = true)
+@Preview(name = "Garden seed picker", widthDp = 335, showBackground = true, locale = "en")
+@Preview(name = "Garden seed picker", widthDp = 335, showBackground = true, locale = "vi")
 @Composable
 private fun GardenSeedPickerPreview() {
+    syncBioPreviewLanguage()
     Column {
         BioSeedPickerBody(plantingSeeds(PlantingState(stock = mapOf("succulent" to 1))), {}, {})
     }
 }
 
-@Preview(name = "Garden planting form", widthDp = 335, showBackground = true)
+@Preview(name = "Garden planting form", widthDp = 335, showBackground = true, locale = "en")
+@Preview(name = "Garden planting form", widthDp = 335, showBackground = true, locale = "vi")
 @Composable
 private fun GardenPlantingFormPreview() {
+    syncBioPreviewLanguage()
     Column(verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp12)) {
         BioPlantBody(
             id = "succulent",

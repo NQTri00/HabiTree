@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.mamxanh.app.core.components.design.BioButton
+import com.mamxanh.app.core.components.design.syncBioPreviewLanguage
 import com.mamxanh.core.ui.R
 
 @Composable
@@ -83,9 +84,11 @@ fun RowScope.ShopCheckoutActions(
     )
 }
 
-@Preview(name = "Seed checkout actions", widthDp = 335, showBackground = true)
+@Preview(name = "Seed checkout actions", widthDp = 335, showBackground = true, locale = "en")
+@Preview(name = "Seed checkout actions", widthDp = 335, showBackground = true, locale = "vi")
 @Composable
 private fun ShopCheckoutActionsPreview() {
+    syncBioPreviewLanguage()
     Row {
         ShopCheckoutActions(
             id = "succulent",

@@ -121,9 +121,11 @@ fun BioAccessoryDialog(
     }
 }
 
-@Preview(name = "Tree accessory checkout", widthDp = 335, showBackground = true)
+@Preview(name = "Tree accessory checkout", widthDp = 335, showBackground = true, locale = "en")
+@Preview(name = "Tree accessory checkout", widthDp = 335, showBackground = true, locale = "vi")
 @Composable
 private fun BioAccessoryDialogPreview() {
+    syncBioPreviewLanguage()
     val item = gardenCosmetics.first { it.id == "tree_ribbon" }
     val tree = AccessoryTree("1", item.name, "", living = true)
     Column(verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp12)) {

@@ -229,9 +229,11 @@ fun commerceProducts(tab: String): List<BioProductDisplay> =
         else -> catalog.map { BioProductDisplay(it.id, it.name, it.price, seed = true, tier = it.tier) }
     }
 
-@Preview(name = "Commerce product cards", widthDp = 335, showBackground = true)
+@Preview(name = "Commerce product cards", widthDp = 335, showBackground = true, locale = "en")
+@Preview(name = "Commerce product cards", widthDp = 335, showBackground = true, locale = "vi")
 @Composable
 private fun BioProductCardsPreview() {
+    syncBioPreviewLanguage()
     Column {
         BioProductCard(commerceProducts("seeds").first(), Modifier, 0, "") {}
         BioAccessoryCard("tree_ribbon", AppText.text(TextKey.CopyNoDiuDangE01645), 150, false, false, Modifier) {}

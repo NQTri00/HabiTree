@@ -52,9 +52,11 @@ fun homeTreeChoice(
     species: String,
 ) = HomeTreeChoice(id, name, species, bioPaletteNameForSpecies(species))
 
-@Preview(name = "Home tree picker", widthDp = 335, showBackground = true)
+@Preview(name = "Home tree picker", widthDp = 335, showBackground = true, locale = "en")
+@Preview(name = "Home tree picker", widthDp = 335, showBackground = true, locale = "vi")
 @Composable
 private fun HomeTreePickerPreview() {
+    syncBioPreviewLanguage()
     val species = catalog.first { it.id == "cherry" }
     val tree = homeTreeChoice("1", species.name, species.id)
     Column {

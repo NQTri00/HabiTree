@@ -173,9 +173,11 @@ fun BioPurchaseQuantity(
     }
 }
 
-@Preview(name = "Shop seed checkout", widthDp = 335, showBackground = true)
+@Preview(name = "Shop seed checkout", widthDp = 335, showBackground = true, locale = "en")
+@Preview(name = "Shop seed checkout", widthDp = 335, showBackground = true, locale = "vi")
 @Composable
 private fun ShopSeedCheckoutPreview() {
+    syncBioPreviewLanguage()
     val id = "succulent"
     val item = checkNotNull(shopPurchaseProduct(id)).details
     Column {
