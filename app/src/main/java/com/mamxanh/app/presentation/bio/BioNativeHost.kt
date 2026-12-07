@@ -111,7 +111,7 @@ import org.koin.compose.koinInject
         }
     }
 
-    BindAndroidBackup(ui, backupModel, ::refresh)
+    BindAndroidBackup(ui, backupModel, backupState, ::refresh)
     BindAndroidSettings(ui, settingsViewModel())
     BindLiveHome(ui, home)
     BioApplication(

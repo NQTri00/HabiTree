@@ -104,7 +104,9 @@ internal fun BioRouteBindings(
             if (world.native) {
                 val model = backupViewModel()
                 val backup by model.state.collectAsStateWithLifecycle()
-                BackupRouteContent(backup.display) { model.dispatch(BackupAction.Screen(it)) }
+                BackupRouteContent(backup.display) {
+                    if (ui.route == "data" && ui.modal.isBlank()) model.dispatch(BackupAction.Screen(it))
+                }
             } else {
                 previewBackupRouteContent(world, ui)
             }

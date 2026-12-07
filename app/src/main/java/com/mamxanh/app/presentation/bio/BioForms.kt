@@ -24,6 +24,7 @@ import com.mamxanh.app.feature.tasks.presentation.navigation.TaskFormRouteConten
 import com.mamxanh.app.feature.tasks.presentation.navigation.TemplatesRouteContent
 import com.mamxanh.app.feature.tasks.presentation.ui.detail.TaskCompletionDisplay
 import com.mamxanh.app.feature.tasks.presentation.ui.detail.TaskDetailDisplay
+import com.mamxanh.app.feature.tasks.presentation.ui.detail.TaskDetailState
 import com.mamxanh.app.feature.tasks.presentation.ui.focus.FocusDisplay
 import com.mamxanh.app.feature.tasks.presentation.ui.focus.FocusTaskChoice
 import com.mamxanh.app.feature.tasks.presentation.ui.form.TaskFormDisplay
@@ -70,7 +71,7 @@ internal fun taskDetailRouteContent(
             )
         }
     return TaskDetailRouteContent(
-        t = display,
+        state = TaskDetailState(task = display, loading = false),
         onTasks = { ui.go("tasks") },
         onComplete = { if (display?.timer == true) ui.go("focus", id) else Unit },
         onEdit = { ui.go("task-new", id) },

@@ -74,7 +74,7 @@ The default manifest is `docs/bio-parity/preview-jobs.json`. The English and Vie
 | clear | Settings | `BackupViewModel` emits the first clear prompt. The footer dispatches `BackupAction.ClearNext`. |
 | clear-final | Settings | `BackupViewModel` emits the final prompt. Confirmation dispatches `BackupAction.Confirm(Clear)`; the host performs the Android storage operation. |
 | recover | Settings | `BackupViewModel` emits recovery confirmation and validates the pending operation before the host invokes the recovery file adapter. |
-| confirm-import | Settings | BackupViewModel inspects the selected document through BackupOperations, keeps its restore handle in memory, and requests confirmation. The same ViewModel can restore after a configuration change. Process death requires selecting the document again. |
+| confirm-import | Settings | BackupViewModel inspects the selected document through BackupOperations and exposes the pending import summary. The host shows confirmation only on the Data screen. The same ViewModel retains the restore handle across configuration changes and a return to Data. Process death requires selecting the document again. |
 | license | Settings | BioForms.backupRouteContent opens the license content. Dismisses locally. |
 | focus-end | Tasks engagement | The Focus action dock dispatches RequestEnd. The live binding consumes ConfirmEnd and opens the modal. The modal receives busy state and an end callback from the same binding, which dispatches FocusAction.End. |
 
@@ -147,7 +147,7 @@ A bounded standalone launch of the cached ktlint 1.5.0 CLI reached its entry poi
 | home | HomeViewModel loads the dashboard, resolves the selected tree against its own tree records and the saved preference, and supplies the displayed growth and care data. TaskListViewModel and TreeViewModel execute the two cross-feature mutations. | The Tree accessory catalog supplies the equipped decoration. The shell applies the shared theme preference. |
 | onboard | OnboardingViewModel restores the draft and checks an interrupted submission through OnboardingRepository. Confirmed completion remains in state until the host navigates and acknowledges it. | Static seed and template assets. The app-wide onboarding flag chooses the initial route. |
 | tasks | TaskListViewModel restores the filter and loads TaskRepository. The route consumes navigation and feedback events. | Shared reward component. |
-| task | TaskDetailViewModel loads by destination argument and handles completion, archive, and lifecycle changes. | Archive sheet dispatches to the same keyed model. |
+| task | TaskDetailViewModel loads by destination argument and handles completion, archive, and lifecycle changes. TaskDetailScreen receives the feature state and renders loading, missing, and busy states. | Archive sheet dispatches to the same keyed model. |
 | task-new | TaskFormViewModel loads defaults or the task, validates draft, and saves through TaskRepository. | Navigator checks dirty state and consumes Saved. |
 | focus | FocusViewModel owns the controls and draft, and EngagementViewModel owns session reads, ticks, and recovery. | Host lifecycle and confirmation sheet. |
 | templates | TemplatesViewModel restores selected template IDs and applies them through TaskRepository. | Static template assets. |

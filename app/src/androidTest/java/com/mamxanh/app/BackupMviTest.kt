@@ -73,6 +73,15 @@ class BackupMviTest {
         files.exportComplete.complete(Unit)
         assertEquals(BackupEvent.Completed(export, true), restored.nextEvent())
         assertFalse(restored.state.value.working)
+
+        instrumentation.runOnMainSync {
+            restored.dispatch(BackupAction.Screen(BackupScreenAction.Import))
+            restored.dispatch(BackupAction.Cancelled)
+            restored.dispatch(BackupAction.DocumentReceived(BackupOperation.Import, "stale-document"))
+        }
+        assertNull(restored.state.value.pending)
+        assertNull(restored.state.value.importSummary)
+        assertNull(model(saved).state.value.pending)
     }
 
     @Test
@@ -83,12 +92,14 @@ class BackupMviTest {
         instrumentation.runOnMainSync {
             model.dispatch(BackupAction.DocumentReceived(BackupOperation.Import, "backup"))
         }
-        assertEquals(BackupEvent.ConfirmImport, model.nextEvent())
+        val inspected = runBlocking { withTimeout(5_000) { model.state.first { it.importSummary != null } } }
         assertEquals(
             "3",
-            model.state.value.importSummary
-                ?.trees,
+            inspected.importSummary?.trees,
         )
+        instrumentation.runOnMainSync { model.dispatch(BackupAction.Screen(BackupScreenAction.Import)) }
+        assertNull(model.state.value.pending)
+        assertEquals(inspected.importSummary, model.state.value.importSummary)
         instrumentation.runOnMainSync { model.dispatch(BackupAction.Confirm(BackupOperation.Restore)) }
         assertEquals(BackupEvent.Completed(BackupOperation.Restore, false), model.nextEvent())
         assertEquals(BackupOperation.Restore, model.state.value.failedConfirmation)

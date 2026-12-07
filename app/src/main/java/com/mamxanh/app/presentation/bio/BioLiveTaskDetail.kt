@@ -1,6 +1,5 @@
 package com.mamxanh.app.presentation.bio
 
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -30,6 +29,7 @@ internal fun liveTaskDetailRouteContent(
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             model.events.collect { event ->
                 if (ui.route != "task" || ui.param != id) return@collect
+                if (ui.modal.isNotBlank() && event !is TaskDetailEvent.Feedback) return@collect
                 when (event) {
                     TaskDetailEvent.OpenList -> ui.go("tasks")
                     TaskDetailEvent.Edit -> ui.go("task-new", id)
@@ -37,8 +37,7 @@ internal fun liveTaskDetailRouteContent(
                     TaskDetailEvent.Focus -> ui.go("focus", id)
                     TaskDetailEvent.ConfirmArchive -> ui.show("archive", id)
                     is TaskDetailEvent.Feedback -> {
-                        if (event.archived) {
-                            ui.modal = ""
+                        if (event.archived && (ui.modal.isBlank() || ui.modal == "archive" && ui.modalId == id)) {
                             ui.go("tasks", root = true)
                         }
                         ui.message = event.message
@@ -47,13 +46,12 @@ internal fun liveTaskDetailRouteContent(
             }
         }
     }
-    if (state.loading || state.busy) LinearProgressIndicator()
 
     fun dispatch(action: TaskDetailAction) {
         if (ui.route == "task" && ui.param == id && ui.modal.isBlank()) model.dispatch(action)
     }
     return TaskDetailRouteContent(
-        t = state.task,
+        state = state,
         onTasks = { dispatch(TaskDetailAction.OpenList) },
         onComplete = { dispatch(TaskDetailAction.Complete) },
         onEdit = { dispatch(TaskDetailAction.Edit) },

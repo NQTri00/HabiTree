@@ -18,7 +18,5 @@ sealed interface BackupEvent : UiEvent {
 
     data object ConfirmRecover : BackupEvent
 
-    data object ConfirmImport : BackupEvent
-
     data object ShowLicense : BackupEvent
 }

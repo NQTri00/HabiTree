@@ -94,7 +94,7 @@ internal fun bindLiveModalConfirmation(
         }
     val available =
         when (type) {
-            "archive" -> archiveState?.busy == false
+            "archive" -> archiveState?.let { !it.loading && !it.busy && it.task != null } == true
             "focus-end" -> focus?.busy == false
             "unlock" -> gardenState?.isLoading == false && gardenState.canUnlock(id.toIntOrNull())
             "water-all" -> gardenState?.isLoading == false

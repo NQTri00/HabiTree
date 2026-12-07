@@ -634,6 +634,8 @@ class NavigationRestorationTest {
             revealLabel(archive)
             clickLabel(archive)
             awaitLabel(confirmation)
+            scenario.recreate()
+            awaitLabel(confirmation)
             val node = checkNotNull(appRoot()?.findLabel(archive, clickable = true, last = true))
             assertTrue(node.performAction(AccessibilityNodeInfo.ACTION_CLICK))
             awaitLabelGone(confirmation)
@@ -1003,6 +1005,9 @@ class NavigationRestorationTest {
                     awaitLabel(confirmation)
                     awaitLabel(versionLabel)
                 }
+                scenario.recreate()
+                awaitLabel(confirmation)
+                awaitLabel(versionLabel)
                 GardenDatabase(context).use { assertEquals(changedBalance, GameStorage(it).garden().coins) }
                 clickLabel(AppText.text(TextKey.CopyThayTheE4d19c))
                 awaitLabel(AppText.text(TextKey.CopyDaKhoiPhucDuLieuB0b459))

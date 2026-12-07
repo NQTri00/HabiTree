@@ -1,6 +1,7 @@
 package com.mamxanh.app.feature.tasks.presentation.ui.detail
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -13,7 +14,7 @@ import com.mamxanh.shared.localization.TextKey
 
 @Composable
 fun TaskDetailScreen(
-    t: TaskDetailDisplay?,
+    state: TaskDetailState,
     onTasks: () -> Unit,
     onComplete: () -> Unit,
     onEdit: () -> Unit,
@@ -21,6 +22,9 @@ fun TaskDetailScreen(
     onLifecycle: (String) -> Unit,
     onArchive: () -> Unit,
 ) {
+    if (state.loading || state.busy) LinearProgressIndicator()
+    val t = state.task
+    if (state.loading && t == null) return
     if (t ==
         null
     ) {
@@ -176,5 +180,11 @@ fun TaskDetailScreen(
 @Preview(showBackground = true, widthDp = 375)
 @Composable
 private fun TaskDetailScreenPreview() {
-    TaskDetailScreen(null, {}, {}, {}, {}, {}, {})
+    TaskDetailScreen(TaskDetailState(loading = false), {}, {}, {}, {}, {}, {})
+}
+
+@Preview(name = "Task detail loading", showBackground = true, widthDp = 375)
+@Composable
+private fun TaskDetailLoadingPreview() {
+    TaskDetailScreen(TaskDetailState(), {}, {}, {}, {}, {}, {})
 }

@@ -12,6 +12,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.mamxanh.app.feature.settings.presentation.ui.backup.BackupAction
 import com.mamxanh.app.feature.settings.presentation.ui.backup.BackupEvent
 import com.mamxanh.app.feature.settings.presentation.ui.backup.BackupOperation
+import com.mamxanh.app.feature.settings.presentation.ui.backup.BackupState
 import com.mamxanh.app.feature.settings.presentation.ui.backup.BackupViewModel
 import com.mamxanh.shared.localization.AppText
 import com.mamxanh.shared.localization.TextKey
@@ -21,6 +22,7 @@ import kotlinx.coroutines.CancellationException
 internal fun BindAndroidBackup(
     ui: BioController,
     backupModel: BackupViewModel,
+    backupState: BackupState,
     refresh: suspend () -> Unit,
 ) {
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -37,28 +39,40 @@ internal fun BindAndroidBackup(
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             backupModel.dispatch(BackupAction.DocumentReceived(BackupOperation.Import, uri?.toString()))
         }
-    LaunchedEffect(backupModel, lifecycleOwner) {
-        if (ui.route == "data" && ui.modal.isBlank() && backupModel.state.value.importSummary != null) {
-            ui.show("confirm-import")
+    LaunchedEffect(ui.route, ui.modal, backupState.pending, backupState.importSummary) {
+        val current = backupModel.state.value
+        if (ui.route == "data" && current.pending == null) {
+            when {
+                ui.modal.isBlank() && current.importSummary != null -> ui.show("confirm-import")
+                ui.modal == "confirm-import" && current.importSummary == null -> ui.modal = ""
+            }
         }
+    }
+    LaunchedEffect(backupModel, lifecycleOwner, ui) {
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             backupModel.events.collect { event ->
                 when (event) {
-                    BackupEvent.ConfirmClear -> ui.show("clear")
-                    BackupEvent.ConfirmFinalClear -> ui.show("clear-final")
-                    BackupEvent.ConfirmRecover -> ui.show("recover")
-                    BackupEvent.ConfirmImport -> ui.show("confirm-import")
-                    BackupEvent.ShowLicense -> ui.show("license")
-                    is BackupEvent.OpenDocument ->
-                        when (event.operation) {
-                            BackupOperation.Export -> export.launch("MamXanh-" + System.currentTimeMillis() + ".mamxanh")
-                            BackupOperation.Diagnostics -> diagnostics.launch("MamXanh-diagnostics.txt")
-                            BackupOperation.Import ->
-                                import.launch(
-                                    arrayOf("application/octet-stream", "text/plain", "application/zip", "application/json"),
-                                )
-                            BackupOperation.Clear, BackupOperation.Recover, BackupOperation.Restore -> error("No document picker")
+                    BackupEvent.ConfirmClear -> if (ui.route == "data" && ui.modal.isBlank()) ui.show("clear")
+                    BackupEvent.ConfirmFinalClear -> if (ui.route == "data" && ui.modal == "clear") ui.show("clear-final")
+                    BackupEvent.ConfirmRecover -> if (ui.route == "data" && ui.modal.isBlank()) ui.show("recover")
+                    BackupEvent.ShowLicense -> if (ui.route == "data" && ui.modal.isBlank()) ui.show("license")
+                    is BackupEvent.OpenDocument -> {
+                        val state = backupModel.state.value
+                        if (state.pending != event.operation || !state.awaitingDocument) return@collect
+                        if (ui.route != "data" || ui.modal.isNotBlank()) {
+                            backupModel.dispatch(BackupAction.Cancelled)
+                        } else {
+                            when (event.operation) {
+                                BackupOperation.Export -> export.launch("MamXanh-" + System.currentTimeMillis() + ".mamxanh")
+                                BackupOperation.Diagnostics -> diagnostics.launch("MamXanh-diagnostics.txt")
+                                BackupOperation.Import ->
+                                    import.launch(
+                                        arrayOf("application/octet-stream", "text/plain", "application/zip", "application/json"),
+                                    )
+                                BackupOperation.Clear, BackupOperation.Recover, BackupOperation.Restore -> error("No document picker")
+                            }
                         }
+                    }
                     is BackupEvent.Completed -> {
                         val route =
                             if (!event.success) {
@@ -75,16 +89,19 @@ internal fun BindAndroidBackup(
                             try {
                                 currentRefresh()
                             } catch (cancelled: CancellationException) {
-                                ui.result(BioResult(true, message, route))
+                                if (ui.route == "data") ui.result(BioResult(true, message, route))
                                 throw cancelled
                             } catch (failure: Exception) {
                                 android.util.Log.w("BioNativeHost", "Backup completed before display refresh failed", failure)
                             }
                         }
-                        if (event.success) {
-                            ui.result(BioResult(true, message, route))
-                        } else if (event.operation !in setOf(BackupOperation.Clear, BackupOperation.Recover, BackupOperation.Restore)) {
-                            ui.message = message
+                        if (ui.route != "data") return@collect
+                        when {
+                            event.success && (route.isNotBlank() || ui.modal.isBlank()) -> ui.result(BioResult(true, message, route))
+                            !event.success &&
+                                event.operation !in setOf(BackupOperation.Clear, BackupOperation.Recover, BackupOperation.Restore) -> {
+                                ui.message = message
+                            }
                         }
                     }
                 }

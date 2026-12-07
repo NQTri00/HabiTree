@@ -76,7 +76,6 @@ class BackupViewModel(
                             val backup = operations.inspect(checkNotNull(document))
                             inspectedBackup = backup
                             mutableState.value = state.value.copy(pending = null, importSummary = summary(backup))
-                            emitEvent(BackupEvent.ConfirmImport)
                             return@launch
                         }
                     }
@@ -126,7 +125,8 @@ class BackupViewModel(
     }
 
     private fun onScreen(action: BackupScreenAction) {
-        if (state.value.pending != null) return
+        val current = state.value
+        if (current.pending != null || current.importSummary != null) return
         when (action) {
             BackupScreenAction.Export -> start(BackupOperation.Export)
             BackupScreenAction.Import -> start(BackupOperation.Import)

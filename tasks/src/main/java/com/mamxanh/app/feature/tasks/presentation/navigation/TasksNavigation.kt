@@ -5,8 +5,8 @@ import androidx.compose.runtime.compositionLocalOf
 import com.mamxanh.app.core.presentation.navigation.HabiTreeFeatureDestination
 import com.mamxanh.app.core.presentation.navigation.HabiTreeFeatureModule
 import com.mamxanh.app.core.presentation.navigation.HabiTreeNavKey
-import com.mamxanh.app.feature.tasks.presentation.ui.detail.TaskDetailDisplay
 import com.mamxanh.app.feature.tasks.presentation.ui.detail.TaskDetailScreen
+import com.mamxanh.app.feature.tasks.presentation.ui.detail.TaskDetailState
 import com.mamxanh.app.feature.tasks.presentation.ui.focus.FocusDisplay
 import com.mamxanh.app.feature.tasks.presentation.ui.focus.FocusScreen
 import com.mamxanh.app.feature.tasks.presentation.ui.form.TaskFormDisplay
@@ -128,7 +128,7 @@ val LocalTaskListRouteContent =
     }
 
 class TaskDetailRouteContent(
-    val t: TaskDetailDisplay?,
+    val state: TaskDetailState,
     val onTasks: () -> Unit,
     val onComplete: () -> Unit,
     val onEdit: () -> Unit,
@@ -178,7 +178,7 @@ val tasksFeatureNavigation =
         HabiTreeFeatureDestination("task", content = {
             val content = LocalTaskDetailRouteContent.current(it.argument)
             TaskDetailScreen(
-                t = content.t,
+                state = content.state,
                 onTasks = content.onTasks,
                 onComplete = content.onComplete,
                 onEdit = content.onEdit,
