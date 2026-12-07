@@ -5,6 +5,8 @@ import com.mamxanh.app.core.presentation.UiAction
 sealed interface GardenIntent : UiAction {
     data object Refresh : GardenIntent
 
+    data object SynchronizeCollection : GardenIntent
+
     data object OpenInventory : GardenIntent
 
     data object OpenCatalog : GardenIntent

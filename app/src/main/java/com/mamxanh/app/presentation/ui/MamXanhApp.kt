@@ -6,8 +6,8 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.mamxanh.app.feature.tasks.domain.usecase.ResolveTaskReminderUseCase
 import com.mamxanh.app.feature.tasks.domain.usecase.TaskReminderDestination
+import com.mamxanh.app.feature.tasks.presentation.timer.FocusRuntimeViewModel
 import com.mamxanh.app.feature.tasks.presentation.timer.TaskTimerViewModel
-import com.mamxanh.app.feature.tasks.presentation.ui.engagement.EngagementViewModel
 import com.mamxanh.app.presentation.bio.BioNativeHost
 import com.mamxanh.shared.data.GameStorage
 import kotlinx.coroutines.Dispatchers
@@ -17,17 +17,17 @@ import kotlinx.coroutines.withContext
 @Composable
 fun MamXanhApp(
     taskTimers: TaskTimerViewModel,
-    engagementVm: EngagementViewModel,
+    focusRuntime: FocusRuntimeViewModel,
     incomingEntity: Long? = null,
     onIncomingHandled: (Long) -> Unit = {},
 ) {
     val resolveReminder = org.koin.compose.koinInject<ResolveTaskReminderUseCase>()
     val lifecycleOwner = LocalLifecycleOwner.current
     val storage = org.koin.compose.koinInject<GameStorage>()
-    DisposableEffect(lifecycleOwner, taskTimers, engagementVm) {
+    DisposableEffect(lifecycleOwner, taskTimers, focusRuntime) {
         fun foreground(active: Boolean) {
             taskTimers.foreground(active)
-            engagementVm.foreground(active)
+            focusRuntime.foreground(active)
         }
         val observer =
             LifecycleEventObserver { _, event ->

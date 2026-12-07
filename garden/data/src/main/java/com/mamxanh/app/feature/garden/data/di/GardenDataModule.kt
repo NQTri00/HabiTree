@@ -8,13 +8,19 @@ import com.mamxanh.app.feature.garden.domain.model.GardenWatering
 import com.mamxanh.app.feature.garden.domain.model.Tree
 import com.mamxanh.app.feature.garden.domain.usecase.GardenActionResult
 import com.mamxanh.app.feature.garden.domain.usecase.GardenRepository
+import com.mamxanh.shared.data.GameStorage
 import com.mamxanh.shared.model.TreeGrowthState
 import org.koin.dsl.module
 import com.mamxanh.shared.feature.garden.domain.GardenRepository as SharedGardenRepository
 
 private class AndroidGardenRepository(
     private val source: SharedGardenRepository,
+    private val storage: GameStorage,
 ) : GardenRepository {
+    override fun synchronizeCollection() {
+        storage.livingGarden()
+    }
+
     override fun loadGarden(): Garden {
         val snapshot = source.loadGarden()
         return Garden(
@@ -70,5 +76,5 @@ private class AndroidGardenRepository(
 
 val gardenDataModule =
     module {
-        single<GardenRepository> { AndroidGardenRepository(get<SharedGardenRepository>()) }
+        single<GardenRepository> { AndroidGardenRepository(get<SharedGardenRepository>(), get()) }
     }

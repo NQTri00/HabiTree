@@ -17,6 +17,7 @@ import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.compose.runtime.saveable.SaverScope
+import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import com.mamxanh.app.core.components.localization.AppLanguageController
@@ -707,6 +708,13 @@ class NavigationRestorationTest {
             val confirmation = AppText.text(TextKey.CopyKetThucPhien7ea116)
             revealLabel(start)
             clickLabel(start)
+            awaitLabel(AppText.text(TextKey.CopyTamDung676358))
+            scenario.moveToState(Lifecycle.State.CREATED)
+            scenario.moveToState(Lifecycle.State.RESUMED)
+            val resume = AppText.text(TextKey.CopyTiepTuc87a7ae)
+            awaitLabel(resume)
+            clickLabel(resume)
+            awaitLabel(AppText.text(TextKey.CopyTamDung676358))
             revealLabel(end)
             clickLabel(end)
             awaitLabel(confirmation)

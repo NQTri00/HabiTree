@@ -3,8 +3,13 @@ package com.mamxanh.app.feature.tasks.data.repository
 import com.mamxanh.app.core.domain.RepositoryResult
 import com.mamxanh.app.feature.tasks.domain.repository.ActiveFocusSession
 import com.mamxanh.app.feature.tasks.domain.repository.ActiveFocusState
+import com.mamxanh.app.feature.tasks.domain.repository.FocusActiveSession
 import com.mamxanh.app.feature.tasks.domain.repository.FocusControl
+import com.mamxanh.app.feature.tasks.domain.repository.FocusEligibleTask
 import com.mamxanh.app.feature.tasks.domain.repository.FocusSessionRepository
+import com.mamxanh.app.feature.tasks.domain.repository.FocusSessionTitle
+import com.mamxanh.app.feature.tasks.domain.repository.FocusSnapshot
+import com.mamxanh.app.feature.tasks.domain.repository.FocusSnapshotRepository
 import com.mamxanh.shared.data.GameStorage
 import com.mamxanh.shared.model.ActionResult
 import com.mamxanh.shared.model.EngagementAction
@@ -12,17 +17,44 @@ import org.koin.dsl.module
 
 class FocusSessionRepositoryImpl(
     private val storage: GameStorage,
-) : FocusSessionRepository {
+) : FocusSessionRepository,
+    FocusSnapshotRepository {
+    override val changes get() = storage.changes
+
+    override fun load(): FocusSnapshot {
+        val sessions = storage.engagementSnapshot().focus
+        return FocusSnapshot(
+            active =
+                sessions.mapNotNull { session ->
+                    val state = activeState(session.state) ?: return@mapNotNull null
+                    FocusActiveSession(
+                        ActiveFocusSession(session.id, state),
+                        FocusSessionTitle(session.taskId, session.title),
+                        session.remaining.toInt(),
+                    )
+                },
+            eligibleTasks =
+                storage
+                    .tasks()
+                    .filter {
+                        it.config.verification == "TIMER" && !it.doneToday && it.available && it.lifecycle == "ACTIVE"
+                    }.map { FocusEligibleTask(it.id, it.title, it.config.minutes) },
+            history = sessions.filter { it.state == "COMPLETE" }.map { FocusSessionTitle(it.taskId, it.title) },
+        )
+    }
+
     override fun activeSessions(): List<ActiveFocusSession> =
         storage.engagementSnapshot().focus.mapNotNull { session ->
-            val state =
-                when (session.state) {
-                    "RUNNING" -> ActiveFocusState.Running
-                    "PAUSED" -> ActiveFocusState.Paused
-                    "BREAK" -> ActiveFocusState.Break
-                    else -> return@mapNotNull null
-                }
+            val state = activeState(session.state) ?: return@mapNotNull null
             ActiveFocusSession(session.id, state)
+        }
+
+    private fun activeState(state: String): ActiveFocusState? =
+        when (state) {
+            "RUNNING" -> ActiveFocusState.Running
+            "PAUSED" -> ActiveFocusState.Paused
+            "BREAK" -> ActiveFocusState.Break
+            else -> null
         }
 
     override fun start(
@@ -53,5 +85,7 @@ class FocusSessionRepositoryImpl(
 
 val focusSessionDataModule =
     module {
-        single<FocusSessionRepository> { FocusSessionRepositoryImpl(get()) }
+        single { FocusSessionRepositoryImpl(get()) }
+        single<FocusSessionRepository> { get<FocusSessionRepositoryImpl>() }
+        single<FocusSnapshotRepository> { get<FocusSessionRepositoryImpl>() }
     }

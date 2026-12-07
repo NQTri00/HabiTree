@@ -2,7 +2,6 @@ package com.mamxanh.app.presentation.bio
 
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.Lifecycle
@@ -14,8 +13,6 @@ import com.mamxanh.app.feature.garden.presentation.ui.garden.GardenAction
 import com.mamxanh.app.feature.garden.presentation.ui.garden.GardenEvent
 import com.mamxanh.app.feature.garden.presentation.ui.garden.GardenIntent
 import com.mamxanh.app.feature.garden.presentation.ui.garden.GardenViewModel
-import com.mamxanh.app.feature.garden.presentation.ui.livinggarden.LivingGardenViewModel
-import com.mamxanh.shared.model.catalog
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
@@ -25,14 +22,11 @@ internal fun liveGardenRouteContent(
 ): GardenRouteContent {
     val model = koinViewModel<GardenViewModel>()
     val state by model.state.collectAsStateWithLifecycle()
-    val living = koinViewModel<LivingGardenViewModel>()
-    val collection by living.state.collectAsStateWithLifecycle()
-    DisposableEffect(living) {
-        living.observeCollection(true)
-        onDispose { living.observeCollection(false) }
-    }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(model, refresh) { if (!refresh.loading) model.dispatch(GardenIntent.Refresh) }
+    LaunchedEffect(model, ui.route, refresh.revision, refresh.loading) {
+        if (ui.route == "garden" && !refresh.loading) model.dispatch(GardenIntent.SynchronizeCollection)
+    }
     LaunchedEffect(model, lifecycle, ui) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             model.events.collect { event ->
@@ -64,11 +58,7 @@ internal fun liveGardenRouteContent(
     }
     if (state.isLoading) LinearProgressIndicator()
     return GardenRouteContent(
-        state.display(
-            collection.snapshot.species.size.takeUnless {
-                collection.loading
-            } ?: catalog.size,
-        ),
+        state.display(),
     ) gardenAction@{ action ->
         if (ui.route != "garden" || ui.modal.isNotBlank()) return@gardenAction
         model.dispatch(

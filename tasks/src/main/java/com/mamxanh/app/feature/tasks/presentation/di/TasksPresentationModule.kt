@@ -2,9 +2,9 @@ package com.mamxanh.app.feature.tasks.presentation.di
 
 import com.mamxanh.app.feature.tasks.domain.repository.FocusSessionCommands
 import com.mamxanh.app.feature.tasks.domain.usecase.ResolveTaskReminderUseCase
+import com.mamxanh.app.feature.tasks.presentation.timer.FocusRuntimeViewModel
 import com.mamxanh.app.feature.tasks.presentation.timer.TaskTimerViewModel
 import com.mamxanh.app.feature.tasks.presentation.ui.detail.TaskDetailViewModel
-import com.mamxanh.app.feature.tasks.presentation.ui.engagement.EngagementViewModel
 import com.mamxanh.app.feature.tasks.presentation.ui.focus.FocusViewModel
 import com.mamxanh.app.feature.tasks.presentation.ui.form.TaskFormViewModel
 import com.mamxanh.app.feature.tasks.presentation.ui.insights.InsightsViewModel
@@ -27,5 +27,5 @@ val tasksPresentationModule =
         viewModel { parameters -> TaskDetailViewModel(get(), parameters.get()) }
         viewModel { parameters -> TaskFormViewModel(get(), get(), parameters.get()) }
         viewModel { parameters -> FocusViewModel(get(), get(), parameters.get()) }
-        viewModelOf(::EngagementViewModel)
+        viewModelOf(::FocusRuntimeViewModel)
     }

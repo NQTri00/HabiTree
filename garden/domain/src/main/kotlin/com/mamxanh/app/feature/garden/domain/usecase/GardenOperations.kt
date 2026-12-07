@@ -12,6 +12,8 @@ interface GardenRepository {
 
     fun loadGarden(): Garden
 
+    fun synchronizeCollection()
+
     fun plant(
         speciesId: String,
         name: String,

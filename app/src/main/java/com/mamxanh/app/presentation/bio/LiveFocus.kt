@@ -8,8 +8,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
-import com.mamxanh.app.feature.tasks.presentation.ui.engagement.EngagementUiState
-import com.mamxanh.app.feature.tasks.presentation.ui.engagement.EngagementViewModel
+import com.mamxanh.app.feature.tasks.domain.repository.FocusSnapshot
+import com.mamxanh.app.feature.tasks.presentation.timer.FocusRuntimeViewModel
 import com.mamxanh.app.feature.tasks.presentation.ui.focus.FocusAction
 import com.mamxanh.app.feature.tasks.presentation.ui.focus.FocusDock
 import com.mamxanh.app.feature.tasks.presentation.ui.focus.FocusDockAction
@@ -29,7 +29,7 @@ internal fun bindLiveFocus(ui: BioController): LiveFocus {
             parameters = { parametersOf(argument) },
         )
     val state by model.state.collectAsStateWithLifecycle()
-    val engagement by koinViewModel<EngagementViewModel>().state.collectAsStateWithLifecycle()
+    val snapshot by koinViewModel<FocusRuntimeViewModel>().state.collectAsStateWithLifecycle()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(ui, model) {
         val leave: () -> Unit = { model.dispatch(FocusAction.Leave) }
@@ -50,7 +50,7 @@ internal fun bindLiveFocus(ui: BioController): LiveFocus {
             }
         }
     }
-    return LiveFocus(state, engagement) { action ->
+    return LiveFocus(state, snapshot) { action ->
         val activeModal = if (action == FocusAction.End) "focus-end" else ""
         if (ui.route == "focus" && ui.param == argument && ui.modal == activeModal) model.dispatch(action)
     }
@@ -58,16 +58,16 @@ internal fun bindLiveFocus(ui: BioController): LiveFocus {
 
 internal class LiveFocus(
     private val state: FocusState,
-    private val engagement: EngagementUiState,
+    private val snapshot: FocusSnapshot?,
     private val dispatch: (FocusAction) -> Unit,
 ) {
     val busy: Boolean get() = state.busy
     val endError: String get() = state.endError
-    val hasSession: Boolean get() = state.display(engagement, "").present
+    val hasSession: Boolean get() = snapshot?.active?.isNotEmpty() == true
 
     fun end() = dispatch(FocusAction.End)
 
-    fun display(date: String) = state.display(engagement, date)
+    fun display(date: String) = state.display(snapshot ?: FocusSnapshot(), date)
 
     fun selectTask(id: String) = dispatch(FocusAction.SelectTask(id))
 
@@ -75,8 +75,8 @@ internal class LiveFocus(
 
     @Composable
     fun Actions(loading: Boolean) {
-        val display = state.display(engagement, "")
-        val start = display.startAction()?.takeUnless { loading || engagement.loading }
+        val display = display("")
+        val start = display.startAction()?.takeUnless { loading || snapshot == null }
         FocusDock(
             FocusDockState(
                 hasSession = display.present,

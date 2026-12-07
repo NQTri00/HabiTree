@@ -1,7 +1,8 @@
 ﻿package com.mamxanh.app.feature.tasks.presentation.ui.focus
 
 import com.mamxanh.app.core.presentation.UiState
-import com.mamxanh.app.feature.tasks.presentation.ui.engagement.EngagementUiState
+import com.mamxanh.app.feature.tasks.domain.repository.ActiveFocusState
+import com.mamxanh.app.feature.tasks.domain.repository.FocusSnapshot
 import com.mamxanh.shared.localization.AppText
 import com.mamxanh.shared.localization.TextKey
 
@@ -16,36 +17,26 @@ data class FocusState(
     val endError: String = "",
 ) : UiState {
     fun display(
-        engagement: EngagementUiState,
+        snapshot: FocusSnapshot,
         date: String,
     ): FocusDisplay {
-        val current = engagement.snapshot.focus.firstOrNull { it.state in activeStates }
+        val current = snapshot.active.firstOrNull()
         val eligibleTasks =
-            engagement.tasks
-                .filter {
-                    it.config.verification == "TIMER" && !it.doneToday && it.available && it.lifecycle == "ACTIVE"
-                }.map { FocusTaskChoice(it.id.toString(), it.title, it.config.minutes) }
+            snapshot.eligibleTasks.map { FocusTaskChoice(it.id.toString(), it.title, it.minutes) }
         val task = eligibleTasks.firstOrNull { it.id == taskId }
         return FocusDisplay(
             title =
-                current?.let { focusSessionTitle(it.taskId, it.title) }
+                current?.title?.let { focusSessionTitle(it.taskId, it.title) }
                     ?: AppText.text(TextKey.CopyMotKhoangRiengMinh9ead0d),
             present = current != null,
-            running = current?.state == "RUNNING",
-            onBreak = current?.state == "BREAK",
-            remaining = current?.remaining?.toInt() ?: lastValidMinutes * 60,
+            running = current?.session?.state == ActiveFocusState.Running,
+            onBreak = current?.session?.state == ActiveFocusState.Break,
+            remaining = current?.remainingSeconds ?: lastValidMinutes * 60,
             date = date,
             minutes = task?.minutes?.toString() ?: minutes,
             task = task?.id ?: "0",
             eligibleTasks = eligibleTasks,
-            history =
-                engagement.snapshot.focus
-                    .filter { it.state == "COMPLETE" }
-                    .map { focusSessionTitle(it.taskId, it.title) },
+            history = snapshot.history.map { focusSessionTitle(it.taskId, it.title) },
         )
-    }
-
-    private companion object {
-        val activeStates = setOf("RUNNING", "PAUSED", "BREAK")
     }
 }

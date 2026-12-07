@@ -6,6 +6,7 @@ import com.mamxanh.app.feature.garden.domain.model.GardenTreeGrowth
 import com.mamxanh.shared.localization.AppText
 import com.mamxanh.shared.localization.TextKey
 import com.mamxanh.shared.model.Balance
+import com.mamxanh.shared.model.catalog
 
 data class GardenState(
     val garden: Garden = Garden(),
@@ -20,7 +21,7 @@ data class GardenState(
     fun canUnlock(plotId: Int?): Boolean =
         !isLoading && plotId != null && garden.plots.firstOrNull { !it.isUnlocked }?.id == plotId && garden.coins >= nextUnlockCost
 
-    fun display(speciesCount: Int): GardenDisplayState {
+    fun display(): GardenDisplayState {
         val trees = garden.trees.associateBy { it.id }
         val unlocked = garden.plots.filter { it.isUnlocked }
         val plots =
@@ -66,7 +67,7 @@ data class GardenState(
             filter,
             trees.size,
             unlocked.count { it.treeId == null },
-            speciesCount,
+            catalog.size,
             trees.values.any { it.status.alive && !it.status.waterActive },
             visible,
         )

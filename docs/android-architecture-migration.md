@@ -4,7 +4,9 @@ The [migration checklist](android-migration-plan.md) records the active Android 
 
 ## Latest published checkpoint
 
-Revision `8e88ab5` removes the retired task screen model and adjusts tab and Shop card typography. The local Android 15 run passed 47 app tests and 130 SQLite tests. Both APK editions launched twice. The release includes 784 Compose images, 432 browser comparison rows, and a hierarchy of all 1,726 tracked paths across 46 owners. The independent local build of the 19 source exports was verified at `755c435`. [Latest release and APKs](https://github.com/NQTri00/HabiTree/releases/latest)
+Revision `f4bff67` moves the Settings system callbacks into the Android host and includes the narrow Tree layout and localized Decoration tab. The Android 15 run passed 46 of 47 app tests and all 130 SQLite tests. The Encyclopedia case passed on an isolated retry. Both APK editions launched twice. The release contains 784 Compose images, 432 browser comparison rows, and a hierarchy of all 1,727 tracked paths across 46 owners. GitHub lists one release and all eight asset checksums match. [Latest release and APKs](https://github.com/NQTri00/HabiTree/releases/latest)
+
+Local revision `bd40706` moves Backup confirmation and Task Detail loading into feature state. The affected sources compiled against cached Android dependencies and three Backup ViewModel tests passed in an isolated JVM run. Full Android assembly, device tests, and a render of the new loading preview are pending. The earlier independent local build of the 19 source exports was verified at `755c435`.
 
 The current route and popup ownership is recorded in the [live MVI inventory](android-live-mvi-inventory.md). The [migration checklist](android-migration-plan.md) tracks the remaining work on feature ownership, visual parity, independent publication and production verification.
 

@@ -39,6 +39,8 @@ class PlantingMviTest {
 
                 override fun waterAll(key: String): GardenActionResult = error("Unexpected watering command")
 
+                override fun synchronizeCollection() = error("Unexpected collection synchronization")
+
                 override fun unlockPlot(plotId: Int): Boolean = error("Unexpected unlock command")
             }
         val model = PlantingViewModel(repository, SavedStateHandle())

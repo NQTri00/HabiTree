@@ -10,6 +10,7 @@ import com.mamxanh.shared.localization.AppText
 import com.mamxanh.shared.localization.TextKey
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -22,6 +23,7 @@ class GardenViewModel(
     val uiState get() = state
     val effects get() = events
     private var mutating = false
+    private var collectionRefresh: Job? = null
 
     init {
         dispatch(GardenIntent.Refresh)
@@ -74,6 +76,19 @@ class GardenViewModel(
                         }
                     }
                 }
+            GardenIntent.SynchronizeCollection -> {
+                collectionRefresh?.cancel()
+                collectionRefresh =
+                    viewModelScope.launch {
+                        try {
+                            withContext(Dispatchers.IO) { repository.synchronizeCollection() }
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (_: Exception) {
+                            emitEvent(GardenEvent.MutationFinished(false, failureMessage()))
+                        }
+                    }
+            }
             GardenIntent.OpenShop -> viewModelScope.launch { emitEvent(GardenEvent.OpenShop) }
             is GardenIntent.OpenTree -> viewModelScope.launch { emitEvent(GardenEvent.OpenTree(intent.id)) }
             GardenIntent.DismissMessage -> mutableState.value = mutableState.value.copy(message = null)
