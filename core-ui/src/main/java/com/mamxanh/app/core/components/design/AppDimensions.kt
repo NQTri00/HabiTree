@@ -23,7 +23,7 @@ object AppDimensions {
     val Dp15 = 15.dp
     val Dp150 = 150.dp
     val HomeHeroArtworkHeight = 170.dp
-    val HomeShortHeroArtworkHeight = 130.dp
+    val HomeShortHeroArtworkHeight = 140.dp
     val TreeShortHeroArtworkHeight = 160.dp
     val TreeNarrowHeroArtworkHeight = 200.dp
     val Dp16 = 16.dp
