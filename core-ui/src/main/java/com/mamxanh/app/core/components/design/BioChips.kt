@@ -46,6 +46,7 @@ fun BioChips(
     selected: String,
     labelSize: Int,
     bottomInset: Dp = AppDimensions.Dp0,
+    topInset: Dp = ChipTokens.TopInset,
     onSelect: (String) -> Unit,
 ) {
     Row(
@@ -53,7 +54,7 @@ fun BioChips(
             Modifier
                 .fillMaxWidth()
                 .horizontalScroll(rememberScrollState())
-                .padding(top = ChipTokens.TopInset, bottom = bottomInset),
+                .padding(top = topInset, bottom = bottomInset),
         horizontalArrangement = Arrangement.spacedBy(ChipTokens.Gap),
     ) {
         options.forEach { (id, label) ->

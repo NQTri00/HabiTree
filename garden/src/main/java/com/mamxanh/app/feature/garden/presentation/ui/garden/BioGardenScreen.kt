@@ -5,7 +5,12 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
@@ -69,10 +74,11 @@ fun BioGardenScreen(
         ),
         filter,
         labelSize = AppTypography.SIZE_12,
-        bottomInset = AppDimensions.Dp4,
+        topInset = AppDimensions.Dp0,
     ) { onAction(GardenAction.Filter(it)) }
     val plots = state.plots
     val plotLine = bp.line
+    val lockedPlotLine = bp.control
     BioGrid(plots.size) { index, modifier ->
         val entry = plots[index]
         val plot = entry.number
@@ -81,10 +87,28 @@ fun BioGardenScreen(
         val emptyPlot = t == null && !locked
         val growthLabel = t?.let { "${it.progress}% · ${it.stageLabel}" }.orEmpty()
         val plotModifier =
-            if (t == null) {
-                modifier
-            } else {
-                modifier.semantics { stateDescription = growthLabel }
+            when {
+                locked ->
+                    modifier.drawWithContent {
+                        drawContent()
+                        val stroke = GardenTokens.PlotOutlineWidth.toPx()
+                        drawRoundRect(
+                            color = lockedPlotLine,
+                            topLeft = Offset(stroke / 2, stroke / 2),
+                            size = Size(size.width - stroke, size.height - stroke),
+                            cornerRadius = CornerRadius(GardenTokens.PlotOutlineRadius.toPx()),
+                            style =
+                                Stroke(
+                                    stroke,
+                                    pathEffect =
+                                        PathEffect.dashPathEffect(
+                                            floatArrayOf(GardenTokens.PlotOutlineDash.toPx(), GardenTokens.PlotOutlineGap.toPx()),
+                                        ),
+                                ),
+                        )
+                    }
+                t == null -> modifier
+                else -> modifier.semantics { stateDescription = growthLabel }
             }
         BioCard(
             plotModifier,
@@ -105,11 +129,9 @@ fun BioGardenScreen(
                     Canvas(Modifier.fillMaxSize()) {
                         drawRoundRect(
                             plotLine,
-                            cornerRadius =
-                                androidx.compose.ui.geometry
-                                    .CornerRadius(GardenTokens.PlotOutlineRadius.toPx()),
+                            cornerRadius = CornerRadius(GardenTokens.PlotOutlineRadius.toPx()),
                             style =
-                                androidx.compose.ui.graphics.drawscope.Stroke(
+                                Stroke(
                                     GardenTokens.PlotOutlineWidth.toPx(),
                                     pathEffect =
                                         PathEffect.dashPathEffect(
