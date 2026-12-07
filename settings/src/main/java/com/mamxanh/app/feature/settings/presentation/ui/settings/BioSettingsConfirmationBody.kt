@@ -1,9 +1,12 @@
 package com.mamxanh.app.feature.settings.presentation.ui.settings
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import com.mamxanh.app.core.components.design.*
 import com.mamxanh.app.feature.settings.presentation.BackupImportSummary
 import com.mamxanh.core.ui.R
@@ -103,5 +106,81 @@ fun BioSettingsConfirmationBody(
                 tint = bp.muted,
             )
         }
+    }
+}
+
+@Preview(name = "Permission confirmation body", widthDp = 335, showBackground = true, locale = "en")
+@Preview(name = "Permission confirmation body", widthDp = 335, showBackground = true, locale = "vi")
+@Composable
+private fun BioPermissionBodyPreview() {
+    syncBioPreviewLanguage()
+    Column(verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp8)) {
+        BioSettingsConfirmationBody(SettingsConfirmation.Permission, {}, {}, {}, null)
+    }
+}
+
+@Preview(name = "Permission choice body", widthDp = 335, showBackground = true, locale = "en")
+@Preview(name = "Permission choice body", widthDp = 335, showBackground = true, locale = "vi")
+@Composable
+private fun BioPermissionChoiceBodyPreview() {
+    syncBioPreviewLanguage()
+    Column(verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp8)) {
+        BioSettingsConfirmationBody(SettingsConfirmation.PermissionChoice, {}, {}, {}, null)
+    }
+}
+
+@Preview(name = "Permission settings body", widthDp = 335, showBackground = true, locale = "en")
+@Preview(name = "Permission settings body", widthDp = 335, showBackground = true, locale = "vi")
+@Composable
+private fun BioPermissionSettingsBodyPreview() {
+    syncBioPreviewLanguage()
+    Column(verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp8)) {
+        BioSettingsConfirmationBody(SettingsConfirmation.PermissionSettings, {}, {}, {}, null)
+    }
+}
+
+@Preview(name = "Clear confirmation body", widthDp = 335, showBackground = true, locale = "en")
+@Preview(name = "Clear confirmation body", widthDp = 335, showBackground = true, locale = "vi")
+@Composable
+private fun BioClearBodyPreview() {
+    syncBioPreviewLanguage()
+    Column(verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp8)) {
+        BioSettingsConfirmationBody(SettingsConfirmation.Clear, {}, {}, {}, null)
+    }
+}
+
+@Preview(name = "Final clear confirmation body", widthDp = 335, showBackground = true, locale = "en")
+@Preview(name = "Final clear confirmation body", widthDp = 335, showBackground = true, locale = "vi")
+@Composable
+private fun BioClearFinalBodyPreview() {
+    syncBioPreviewLanguage()
+    Column(verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp8)) {
+        BioSettingsConfirmationBody(SettingsConfirmation.ClearFinal, {}, {}, {}, null)
+    }
+}
+
+@Preview(name = "Recover confirmation body", widthDp = 335, showBackground = true, locale = "en")
+@Preview(name = "Recover confirmation body", widthDp = 335, showBackground = true, locale = "vi")
+@Composable
+private fun BioRecoverBodyPreview() {
+    syncBioPreviewLanguage()
+    Column(verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp8)) {
+        BioSettingsConfirmationBody(SettingsConfirmation.Recover, {}, {}, {}, null)
+    }
+}
+
+@Preview(name = "Import confirmation body", widthDp = 335, showBackground = true, locale = "en")
+@Preview(name = "Import confirmation body", widthDp = 335, showBackground = true, locale = "vi")
+@Composable
+private fun BioConfirmImportBodyPreview() {
+    syncBioPreviewLanguage()
+    Column(verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp8)) {
+        BioSettingsConfirmationBody(
+            SettingsConfirmation.ConfirmImport,
+            {},
+            {},
+            {},
+            BackupImportSummary("12", "4", "21", "2026-11-17", "1.0"),
+        )
     }
 }

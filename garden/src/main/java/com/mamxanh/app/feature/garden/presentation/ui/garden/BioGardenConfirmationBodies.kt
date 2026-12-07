@@ -1,9 +1,12 @@
 package com.mamxanh.app.feature.garden.presentation.ui.garden
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import com.mamxanh.app.core.components.design.*
 import com.mamxanh.app.feature.garden.domain.model.GardenWatering
 import com.mamxanh.core.ui.R
@@ -43,4 +46,32 @@ fun BioUnlockPlotBody(
             tint = bp.muted,
         )
     }
+}
+
+@Preview(name = "Water all confirmation body", widthDp = 335, showBackground = true, locale = "en")
+@Preview(name = "Water all confirmation body", widthDp = 335, showBackground = true, locale = "vi")
+@Composable
+private fun BioWaterAllBodyPreview() {
+    syncBioPreviewLanguage()
+    Column(verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp8)) {
+        BioWaterAllBody(GardenWatering(eligible = 2, active = 1, dead = 0))
+    }
+}
+
+@Preview(name = "Unlock plot confirmation body", widthDp = 335, showBackground = true, locale = "en")
+@Preview(name = "Unlock plot confirmation body", widthDp = 335, showBackground = true, locale = "vi")
+@Composable
+private fun BioUnlockPlotBodyPreview() {
+    syncBioPreviewLanguage()
+    Column(verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp8)) {
+        BioUnlockPlotBody(cost = 400, unlockCoins = 250)
+    }
+}
+
+@Preview(name = "Affordable plot confirmation body", widthDp = 335, showBackground = true, locale = "en")
+@Preview(name = "Affordable plot confirmation body", widthDp = 335, showBackground = true, locale = "vi")
+@Composable
+private fun BioAffordablePlotBodyPreview() {
+    syncBioPreviewLanguage()
+    BioUnlockPlotBody(cost = 400, unlockCoins = 620)
 }

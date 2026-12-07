@@ -1,5 +1,7 @@
 package com.mamxanh.app.feature.tree.presentation.ui.detail
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -59,4 +61,24 @@ fun BioFertilizerHelpBody() {
 private fun TreeFertilizerHelpPreview() {
     syncBioPreviewLanguage()
     BioFertilizerHelpBody()
+}
+
+@Preview(name = "Sell tree confirmation body", widthDp = 335, showBackground = true, locale = "en")
+@Preview(name = "Sell tree confirmation body", widthDp = 335, showBackground = true, locale = "vi")
+@Composable
+private fun BioSellTreeBodyPreview() {
+    syncBioPreviewLanguage()
+    Column(verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp8)) {
+        BioDispositionBody(stringResource(R.string.copy_dao_hong_xuan_c2fd99), sale = 120, granted = 38)
+    }
+}
+
+@Preview(name = "Clear tree confirmation body", widthDp = 335, showBackground = true, locale = "en")
+@Preview(name = "Clear tree confirmation body", widthDp = 335, showBackground = true, locale = "vi")
+@Composable
+private fun BioRemoveTreeBodyPreview() {
+    syncBioPreviewLanguage()
+    Column(verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp8)) {
+        BioDispositionBody(stringResource(R.string.copy_dao_hong_xuan_c2fd99))
+    }
 }

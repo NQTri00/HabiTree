@@ -12,8 +12,8 @@ import com.mamxanh.app.feature.garden.presentation.ui.garden.BioWaterAllBody
 import com.mamxanh.app.feature.settings.presentation.BackupImportSummary
 import com.mamxanh.app.feature.settings.presentation.ui.settings.BioSettingsConfirmationBody
 import com.mamxanh.app.feature.settings.presentation.ui.settings.SettingsConfirmation
-import com.mamxanh.app.feature.tasks.presentation.navigation.BioTaskConfirmationBody
-import com.mamxanh.app.feature.tasks.presentation.navigation.TaskConfirmation
+import com.mamxanh.app.feature.tasks.presentation.ui.confirmation.BioTaskConfirmationBody
+import com.mamxanh.app.feature.tasks.presentation.ui.confirmation.TaskConfirmation
 import com.mamxanh.app.feature.tree.domain.repository.TreeCareReceipt
 import com.mamxanh.app.feature.tree.presentation.ui.detail.BioDispositionBody
 import com.mamxanh.app.feature.tree.presentation.ui.detail.BioFertilizerHelpBody
