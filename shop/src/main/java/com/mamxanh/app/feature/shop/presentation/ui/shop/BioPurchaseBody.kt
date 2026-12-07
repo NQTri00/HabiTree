@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -15,6 +16,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import com.mamxanh.app.core.components.design.*
 import com.mamxanh.core.ui.R
+
+private const val QUANTITY_BUTTON_SYMBOL_SIZE = 20
 
 @Composable
 fun BioPurchaseBody(
@@ -131,27 +134,17 @@ fun BioPurchaseQuantity(
     busy: Boolean,
     onQuantity: (Int) -> Unit,
 ) {
-    val canDecrease = quantity > 1 && !busy
-    val decreaseLabel = stringResource(R.string.shop_decrease_quantity)
     Row(
-        Modifier.fillMaxWidth().heightIn(min = AppDimensions.Dp52),
-        horizontalArrangement = Arrangement.Center,
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(AppDimensions.Dp25, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val shape = bioShape(AppRadii.VALUE_12)
-        Box(
-            Modifier
-                .size(AppDimensions.Dp48)
-                .alpha(if (canDecrease) AppOpacity.VALUE_1 else AppOpacity.VALUE_45)
-                .background(bp.surface, shape)
-                .border(AppDimensions.Dp1, bp.line, shape)
-                .semantics { contentDescription = decreaseLabel }
-                .clickable(enabled = canDecrease, role = Role.Button) { onQuantity(quantity - 1) },
-            contentAlignment = Alignment.Center,
-        ) {
-            Bt("\u2212", size = AppTypography.SIZE_22, tint = bp.deep)
-        }
-        Spacer(Modifier.width(AppDimensions.Dp25))
+        PurchaseQuantityButton(
+            symbol = "\u2212",
+            label = stringResource(R.string.shop_decrease_quantity),
+            enabled = quantity > 1 && !busy,
+            onClick = { onQuantity(quantity - 1) },
+        )
         BioField(
             "",
             quantity.toString(),
@@ -162,14 +155,34 @@ fun BioPurchaseQuantity(
             accessibilityLabel = stringResource(R.string.shop_purchase_quantity),
             enabled = !busy,
         )
-        Spacer(Modifier.width(AppDimensions.Dp25))
-        BioIconButton(
-            "plus",
-            { onQuantity(quantity + 1) },
-            boxed = true,
-            enabled = quantity < 99 && !busy,
+        PurchaseQuantityButton(
+            symbol = "+",
             label = stringResource(R.string.shop_increase_quantity),
+            enabled = quantity < 99 && !busy,
+            onClick = { onQuantity(quantity + 1) },
         )
+    }
+}
+
+@Composable
+private fun PurchaseQuantityButton(
+    symbol: String,
+    label: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    val shape = RoundedCornerShape(AppDimensions.Dp14)
+    Box(
+        Modifier
+            .size(width = AppDimensions.Dp48, height = AppDimensions.Dp52)
+            .alpha(if (enabled) AppOpacity.VALUE_1 else AppOpacity.VALUE_45)
+            .background(bp.surface, shape)
+            .border(AppDimensions.Dp1, bp.line, shape)
+            .semantics { contentDescription = label }
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Bt(symbol, size = QUANTITY_BUTTON_SYMBOL_SIZE)
     }
 }
 
