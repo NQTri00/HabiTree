@@ -6,7 +6,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.*
-import com.mamxanh.app.feature.tasks.presentation.ui.list.TasksViewModel
+import com.mamxanh.app.feature.tasks.presentation.timer.TaskTimerViewModel
 import com.mamxanh.app.presentation.ui.MamXanhApp
 import org.koin.androidx.compose.koinViewModel
 
@@ -46,13 +46,15 @@ class MainActivity : ComponentActivity() {
         )
         if (android.os.Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
         setContent {
-            val tasksVm: TasksViewModel = koinViewModel()
+            val taskTimers: TaskTimerViewModel = koinViewModel()
             val engagementVm: com.mamxanh.app.feature.tasks.presentation.ui.engagement.EngagementViewModel = koinViewModel()
             MamXanhApp(
-                tasksVm,
+                taskTimers,
                 engagementVm,
                 incomingEntity = incomingEntity,
-                onIncomingHandled = { incomingEntity = null },
+                onIncomingHandled = { handled ->
+                    if (incomingEntity == handled) incomingEntity = null
+                },
             )
         }
     }

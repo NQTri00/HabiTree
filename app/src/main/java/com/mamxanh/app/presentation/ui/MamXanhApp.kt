@@ -4,27 +4,29 @@ import androidx.compose.runtime.*
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.mamxanh.app.feature.tasks.domain.usecase.ResolveTaskReminderUseCase
+import com.mamxanh.app.feature.tasks.domain.usecase.TaskReminderDestination
+import com.mamxanh.app.feature.tasks.presentation.timer.TaskTimerViewModel
 import com.mamxanh.app.feature.tasks.presentation.ui.engagement.EngagementViewModel
-import com.mamxanh.app.feature.tasks.presentation.ui.list.TasksAction
-import com.mamxanh.app.feature.tasks.presentation.ui.list.TasksViewModel
 import com.mamxanh.app.presentation.bio.BioNativeHost
 import com.mamxanh.shared.data.GameStorage
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
-/** The native UI owns screen snapshots; only session timers need legacy coordinators. */
+/** Connects native navigation and timer lifecycle to the Android host. */
 @Composable
 fun MamXanhApp(
-    tasksVm: TasksViewModel,
+    taskTimers: TaskTimerViewModel,
     engagementVm: EngagementViewModel,
     incomingEntity: Long? = null,
-    onIncomingHandled: () -> Unit = {},
+    onIncomingHandled: (Long) -> Unit = {},
 ) {
-    val tasks by tasksVm.uiState.collectAsStateWithLifecycle()
+    val resolveReminder = org.koin.compose.koinInject<ResolveTaskReminderUseCase>()
     val lifecycleOwner = LocalLifecycleOwner.current
     val storage = org.koin.compose.koinInject<GameStorage>()
-    DisposableEffect(lifecycleOwner, tasksVm, engagementVm) {
+    DisposableEffect(lifecycleOwner, taskTimers, engagementVm) {
         fun foreground(active: Boolean) {
-            tasksVm.dispatch(TasksAction.Foreground(active))
+            taskTimers.foreground(active)
             engagementVm.foreground(active)
         }
         val observer =
@@ -39,23 +41,25 @@ fun MamXanhApp(
             foreground(false)
         }
     }
-    val incomingTask = incomingEntity?.takeIf { it > 0 && !tasks.isLoading }
-    val task = tasks.tasks.firstOrNull { it.id == incomingTask }
-    LaunchedEffect(incomingTask, task) {
-        if (incomingTask != null && task == null) onIncomingHandled()
+    val incomingTask = incomingEntity?.takeIf { it > 0 }
+    var reminderDestination by remember(incomingTask) { mutableStateOf<TaskReminderDestination?>(null) }
+    val currentOnIncomingHandled by rememberUpdatedState(onIncomingHandled)
+    LaunchedEffect(incomingTask, resolveReminder) {
+        val id = incomingTask ?: return@LaunchedEffect
+        val destination = withContext(Dispatchers.IO) { resolveReminder(id) }
+        if (destination == null) currentOnIncomingHandled(id) else reminderDestination = destination
     }
+
     BioNativeHost(
         storage,
         externalTree = incomingEntity?.takeIf { it < 0 }?.let { -it },
         externalRoute =
-            if (task == null) {
-                ""
-            } else if (task.config.verification == "TIMER") {
-                "FOCUS"
-            } else {
-                "INSIGHTS"
+            when (reminderDestination) {
+                TaskReminderDestination.Focus -> "FOCUS"
+                TaskReminderDestination.Insights -> "INSIGHTS"
+                null -> ""
             },
-        externalTask = task?.id ?: 0,
-        onExternalHandled = onIncomingHandled,
+        externalTask = incomingTask ?: 0,
+        onExternalHandled = { incomingEntity?.let(currentOnIncomingHandled) },
     )
 }

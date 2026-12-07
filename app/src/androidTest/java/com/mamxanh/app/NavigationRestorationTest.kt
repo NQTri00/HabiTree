@@ -355,12 +355,17 @@ class NavigationRestorationTest {
                     ensureFixtureSeed(storage)
                     assertTrue("Reminder fixture requires an empty unlocked plot", storage.plant("succulent", TREE_NAME))
                 }
-                storage.tasks().single { it.title == TASK_TITLE }.id to
+                assertTrue(storage.saveTask(null, TaskConfig(title = TIMER_TASK_TITLE, verification = "TIMER")).success)
+                val tasks = storage.tasks()
+                Triple(
+                    tasks.single { it.title == TASK_TITLE }.id,
                     storage
                         .garden()
                         .trees
                         .single { it.name == TREE_NAME }
-                        .id
+                        .id,
+                    tasks.single { it.title == TIMER_TASK_TITLE }.id,
+                )
             }
 
         ActivityScenario.launch<MainActivity>(reminderIntent(entities.first)).use { scenario ->
@@ -391,6 +396,11 @@ class NavigationRestorationTest {
             scenario.recreate()
             awaitLabel(AppText.text(TextKey.CopyCayCuaBan64f9d7))
             revealLabel(species)
+        }
+
+        ActivityScenario.launch<MainActivity>(reminderIntent(entities.third)).use {
+            awaitLabel(AppText.text(TextKey.CopyBatDauKhiBanSanSang3d0a9a))
+            awaitLabel(AppText.text(TextKey.Copy01PhutCe85cf, TIMER_TASK_TITLE, 5))
         }
     }
 
@@ -1180,6 +1190,7 @@ class NavigationRestorationTest {
 
     private companion object {
         const val TASK_TITLE = "Navigation reminder task"
+        const val TIMER_TASK_TITLE = "Navigation reminder timer task"
         const val TREE_NAME = "Navigation reminder tree"
     }
 }
