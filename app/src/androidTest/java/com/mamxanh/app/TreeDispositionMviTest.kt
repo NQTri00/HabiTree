@@ -67,6 +67,9 @@ class TreeDispositionMviTest {
         }
         val pending = runBlocking { withTimeout(5_000) { model.state.first { it.quote != null && !it.isLoading } } }
         instrumentation.runOnMainSync {
+            model.dispatch(TreeAction.DismissDisposition(1, sell = true))
+            model.dispatch(TreeAction.DismissDisposition(2, sell = false))
+            assertEquals(pending, model.state.value)
             model.dispatch(TreeAction.Dispose(1, sell = true))
             assertFalse(model.state.value.isLoading)
             model.dispatch(TreeAction.Dispose(2, sell = false))

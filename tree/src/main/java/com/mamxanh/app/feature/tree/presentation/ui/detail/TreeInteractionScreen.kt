@@ -128,7 +128,7 @@ fun TreeInteractionScreen(
         if (state.dispositionId == tree.id) {
             MintDialog(
                 if (state.selling)AppText.text(TextKey.CopyBanCay5210c7) else AppText.text(TextKey.CopyDonCayE3d410),
-                { if (!state.isLoading)onIntent(TreeAction.DismissDisposition) },
+                { if (!state.isLoading)onIntent(TreeAction.DismissDisposition(tree.id, sell = state.selling)) },
                 if (state.selling)AppText.text(TextKey.CopyBanCay5210c7) else AppText.text(TextKey.CopyDonCayE3d410),
                 { onIntent(TreeAction.ConfirmDisposition) },
                 cancelLabel = AppText.text(TextKey.CopyGiuLai3c3ba2),

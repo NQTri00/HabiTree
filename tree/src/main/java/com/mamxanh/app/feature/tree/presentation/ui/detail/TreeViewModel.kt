@@ -63,8 +63,11 @@ class TreeViewModel(
                 mutableState.value = mutableState.value.copy(isPanelExpanded = intent.expanded)
                 return
             }
-            TreeAction.DismissDisposition -> {
-                mutableState.value = mutableState.value.copy(dispositionId = null, quote = null)
+            is TreeAction.DismissDisposition -> {
+                val current = state.value
+                if (!current.isLoading && current.dispositionId == intent.id && current.selling == intent.sell) {
+                    mutableState.value = current.copy(dispositionId = null, quote = null, actionKey = "", dispositionError = "")
+                }
                 return
             }
             TreeAction.OpenAccessoryShop -> {

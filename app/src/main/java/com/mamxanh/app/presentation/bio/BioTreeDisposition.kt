@@ -41,6 +41,6 @@ internal fun bindBioTreeDisposition(
         error = disposition?.dispositionError.orEmpty(),
         loading = state.isLoading,
         confirm = { if (treeId != null) model.dispatch(TreeAction.Dispose(treeId, selling)) },
-        dismiss = { model.dispatch(TreeAction.DismissDisposition) },
+        dismiss = { if (treeId != null) model.dispatch(TreeAction.DismissDisposition(treeId, selling)) },
     )
 }

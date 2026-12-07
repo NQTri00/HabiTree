@@ -59,7 +59,10 @@ sealed interface TreeAction : UiAction {
         val openDialog: Boolean = true,
     ) : TreeAction
 
-    data object DismissDisposition : TreeAction
+    data class DismissDisposition(
+        val id: Long,
+        val sell: Boolean,
+    ) : TreeAction
 
     data object ConfirmDisposition : TreeAction
 }
