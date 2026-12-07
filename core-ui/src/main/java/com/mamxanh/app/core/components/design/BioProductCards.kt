@@ -132,7 +132,7 @@ fun BioProductCard(
             if (seed &&
                 !inventory
             ) {
-                Bt(bioTier(item.tier), size = AppTypography.SIZE_12, line = AppTypography.LINE_HEIGHT_17, tint = bp.muted)
+                Bt(bioTier(item.tier), size = AppTypography.SIZE_11, line = AppTypography.LINE_HEIGHT_15_4, tint = bp.muted)
             }
         }
     }

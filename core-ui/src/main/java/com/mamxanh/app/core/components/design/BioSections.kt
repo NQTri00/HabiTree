@@ -11,6 +11,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.graphics.*
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.*
@@ -99,6 +100,7 @@ import com.mamxanh.core.ui.R
     selected: String,
     onSelect: (String) -> Unit,
 ) {
+    val compactWidth = LocalConfiguration.current.screenWidthDp < AppThemeEffects.COMPACT_WIDTH
     Row(
         Modifier
             .fillMaxWidth()
@@ -114,34 +116,23 @@ import com.mamxanh.core.ui.R
         horizontalArrangement = Arrangement.spacedBy(AppDimensions.Dp3),
     ) {
         options.forEach { (id, label) ->
+            val active = id == selected
             Box(
                 Modifier
                     .weight(1f)
                     .heightIn(min = AppDimensions.Dp48)
                     .background(
-                        if (id ==
-                            selected
-                        ) {
-                            bp.surface
-                        } else {
-                            AppColors.Transparent
-                        },
+                        if (active) bp.surface else AppColors.Transparent,
                         RoundedCornerShape(AppDimensions.Dp11),
-                    ).selectable(selected = id == selected, role = Role.Tab) { onSelect(id) }
+                    ).selectable(selected = active, role = Role.Tab) { onSelect(id) }
                     .padding(horizontal = AppDimensions.Dp6, vertical = AppDimensions.Dp9),
                 contentAlignment = Alignment.Center,
             ) {
                 Bt(
                     label,
-                    size = AppTypography.SIZE_12,
-                    tint =
-                        if (id ==
-                            selected
-                        ) {
-                            bp.deep
-                        } else {
-                            bp.muted
-                        },
+                    size = if (compactWidth) AppTypography.SIZE_11 else AppTypography.SIZE_12,
+                    tint = if (active) bp.deep else bp.muted,
+                    semi = active,
                     align = TextAlign.Center,
                     maxLines = 1,
                 )
