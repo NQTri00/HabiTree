@@ -5,6 +5,7 @@ import com.mamxanh.app.core.presentation.UiEvent
 sealed interface ShopEvent : UiEvent {
     data class ShowProduct(
         val id: String,
+        val sourceTab: String,
         val accessoryTarget: String?,
     ) : ShopEvent
 

@@ -15,6 +15,7 @@ sealed interface ShopAction : UiAction {
 
     data class SelectProduct(
         val id: String,
+        val sourceTab: String,
         val accessoryTarget: String?,
     ) : ShopAction
 

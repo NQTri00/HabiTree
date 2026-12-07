@@ -38,8 +38,9 @@ class ShopViewModel(
         val intent = action
         when (intent) {
             is ShopAction.SelectProduct -> {
-                if (state.value.isPurchasing) return
-                viewModelScope.launch { emitEvent(ShopEvent.ShowProduct(intent.id, intent.accessoryTarget)) }
+                val current = state.value
+                if (current.isPurchasing || intent.sourceTab != current.tab) return
+                viewModelScope.launch { emitEvent(ShopEvent.ShowProduct(intent.id, intent.sourceTab, intent.accessoryTarget)) }
             }
             is ShopAction.OpenPurchase -> {
                 if (state.value.purchaseId != intent.id) updatePurchase(intent.id, 1, checkoutError = "")

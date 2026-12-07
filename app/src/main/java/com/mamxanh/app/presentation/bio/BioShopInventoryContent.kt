@@ -88,15 +88,19 @@ internal fun liveShopRouteContent(
 ): ShopRouteContent {
     val target = argument.ifBlank { ui.accessoryTargetArgument }.ifBlank { ui.selectedHomeTreeId }
     val selected = accessoryCatalog?.trees?.firstOrNull { it.id == argument }
+
+    fun active() = ui.route == "shop" && ui.param == argument && ui.modal.isBlank()
     return liveShopContent(
         state = live.state,
         shoppingTree = selected?.let { ShopTreeContext(it.id, it.name, it.speciesId) },
         ownsAccessory = { accessoryCatalog?.owns(it) == true },
         equippedAccessory = { accessoryCatalog?.equipped(it) == true },
-        onTab = live::selectTab,
-        onInventory = { ui.go("inventory") },
-        onTree = { ui.go("tree", it) },
-        onShop = { ui.go("shop") },
-        onProduct = { id, accessory -> live.selectProduct(id, target.takeIf { accessory }) },
+        onTab = { if (active()) live.selectTab(it) },
+        onInventory = { if (active()) ui.go("inventory") },
+        onTree = { if (active()) ui.go("tree", it) },
+        onShop = { if (active()) ui.go("shop") },
+        onProduct = { id, accessory ->
+            if (active()) live.selectProduct(id, target.takeIf { accessory })
+        },
     )
 }

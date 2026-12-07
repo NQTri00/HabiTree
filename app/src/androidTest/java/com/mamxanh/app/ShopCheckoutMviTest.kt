@@ -7,6 +7,7 @@ import com.mamxanh.app.feature.shop.domain.model.ShopWallet
 import com.mamxanh.app.feature.shop.domain.repository.PlantCheckoutReceipt
 import com.mamxanh.app.feature.shop.domain.repository.ShopRepository
 import com.mamxanh.app.feature.shop.presentation.ui.shop.ShopAction
+import com.mamxanh.app.feature.shop.presentation.ui.shop.ShopEvent
 import com.mamxanh.app.feature.shop.presentation.ui.shop.ShopPendingAction
 import com.mamxanh.app.feature.shop.presentation.ui.shop.ShopViewModel
 import kotlinx.coroutines.CompletableDeferred
@@ -54,6 +55,14 @@ class ShopCheckoutMviTest {
         val model = ShopViewModel(repository, SavedStateHandle())
         runBlocking { withTimeout(5_000) { model.state.first { !it.isLoading } } }
         val instrumentation = InstrumentationRegistry.getInstrumentation()
+        instrumentation.runOnMainSync {
+            model.dispatch(ShopAction.SelectTab("care"))
+            model.dispatch(ShopAction.SelectProduct("succulent", sourceTab = "seeds", accessoryTarget = null))
+            model.dispatch(ShopAction.SelectProduct("can_copper", sourceTab = "care", accessoryTarget = null))
+        }
+        val product = runBlocking { withTimeout(5_000) { model.events.first { it is ShopEvent.ShowProduct } } }
+        assertEquals(ShopEvent.ShowProduct("can_copper", sourceTab = "care", accessoryTarget = null), product)
+
         instrumentation.runOnMainSync {
             model.dispatch(ShopAction.OpenPurchase("succulent"))
             model.dispatch(ShopAction.SetQuantity("succulent", 7))

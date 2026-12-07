@@ -42,7 +42,7 @@ internal fun bindLiveShop(
             model.events.collect { event ->
                 when (event) {
                     is ShopEvent.ShowProduct -> {
-                        if (ui.route != "shop" || ui.modal.isNotBlank()) return@collect
+                        if (ui.route != "shop" || ui.modal.isNotBlank() || model.state.value.tab != event.sourceTab) return@collect
                         val target = event.accessoryTarget
                         if (target == null) ui.show("purchase", event.id) else ui.openAccessory(event.id, target)
                     }
@@ -53,8 +53,8 @@ internal fun bindLiveShop(
                             ui.message = event.message
                         }
                     }
-                    is ShopEvent.Feedback -> ui.message = event.message
-                    ShopEvent.OpenGarden -> ui.go("garden")
+                    is ShopEvent.Feedback -> if (ui.route == "shop") ui.message = event.message else Unit
+                    ShopEvent.OpenGarden -> if (ui.route == "shop" && ui.modal.isBlank()) ui.go("garden") else Unit
                     ShopEvent.InventoryChanged -> Unit
                 }
             }
@@ -72,7 +72,7 @@ internal class LiveShop(
     fun selectProduct(
         id: String,
         accessoryTarget: String?,
-    ) = dispatch(ShopAction.SelectProduct(id, accessoryTarget))
+    ) = dispatch(ShopAction.SelectProduct(id, state.tab, accessoryTarget))
 
     fun quantity(id: String): Int = if (state.purchaseId == id) state.quantity else 1
 
