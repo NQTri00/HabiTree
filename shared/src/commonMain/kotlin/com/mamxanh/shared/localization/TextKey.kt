@@ -1147,5 +1147,6 @@ enum class TextKey {
     ShopEquippingAccessory,
     TasksOnboardingConfirmEffort,
     ReferenceLavenderTreeName,
-    TasksPreviewFocusStudy
+    TasksPreviewFocusStudy,
+    TreeTabDecoration
 }

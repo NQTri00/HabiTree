@@ -1171,4 +1171,5 @@
     <string name="tasks_onboarding_confirm_effort">Tap to confirm · %1$s</string>
     <string name="reference_lavender_tree_name" formatted="false">Gentle lavender</string>
     <string name="tasks_preview_focus_study" formatted="false">Focused study</string>
+    <string name="tree_tab_decoration" formatted="false">Decoration</string>
 </resources>

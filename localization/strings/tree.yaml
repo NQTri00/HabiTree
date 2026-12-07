@@ -160,3 +160,9 @@ copy_no_a00232:
   en: Ribbon
   canonical: false
   source: tree/src/main/java/com/mamxanh/app/feature/tree/presentation/components/TreeInteractionParts.kt
+tree_tab_decoration:
+  order: 1147
+  vi: Trang trí
+  en: Decoration
+  canonical: false
+  source: tree/src/main/java/com/mamxanh/app/feature/tree/presentation/ui/detail/BioTreeScreen.kt

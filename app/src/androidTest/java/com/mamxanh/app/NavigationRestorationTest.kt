@@ -256,7 +256,7 @@ class NavigationRestorationTest {
         val tree = prepareSelectableTrees().last()
         val treeName = AppText.plantName(tree.speciesId, tree.name)
         val intent = Intent(context, MainActivity::class.java).putExtra("engagement_task", -tree.id)
-        val decoration = context.getString(CopyR.string.copy_trang_tri_d48231)
+        val decoration = context.getString(CopyR.string.tree_tab_decoration)
         val browse = AppText.text(TextKey.CopyTiemPhuKienE4d7d0)
         val backToTree = AppText.text(TextKey.CopyVeCayB033ce)
         val product = AppText.text(TextKey.CopyNoDiuDangE01645)

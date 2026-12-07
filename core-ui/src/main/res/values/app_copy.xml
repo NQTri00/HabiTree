@@ -1165,4 +1165,5 @@
     <string name="tasks_onboarding_confirm_effort">Bấm xác nhận · %1$s</string>
     <string name="reference_lavender_tree_name" formatted="false">Oải hương dịu</string>
     <string name="tasks_preview_focus_study" formatted="false">Học tập trung</string>
+    <string name="tree_tab_decoration" formatted="false">Trang trí</string>
 </resources>

@@ -41,7 +41,7 @@ fun BioTreeScreen(
     BioTabs(
         listOf(
             "care" to stringResource(R.string.copy_cham_soc_7b7df6),
-            "decor" to stringResource(R.string.copy_trang_tri_d48231),
+            "decor" to stringResource(R.string.tree_tab_decoration),
             "info" to stringResource(R.string.copy_thong_tin_4aa16c),
         ),
         tab,
