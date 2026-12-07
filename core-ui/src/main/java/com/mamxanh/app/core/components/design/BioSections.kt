@@ -112,7 +112,7 @@ import com.mamxanh.core.ui.R
                 AppDimensions.Dp1,
                 AppColors.White.copy(alpha = AppOpacity.VALUE_5),
                 RoundedCornerShape(AppDimensions.Dp15),
-            ).padding(AppDimensions.Dp5),
+            ).padding(horizontal = AppDimensions.Dp5, vertical = AppDimensions.Dp3),
         horizontalArrangement = Arrangement.spacedBy(AppDimensions.Dp3),
     ) {
         options.forEach { (id, label) ->
@@ -121,11 +121,12 @@ import com.mamxanh.core.ui.R
                 Modifier
                     .weight(1f)
                     .heightIn(min = AppDimensions.Dp48)
+                    .selectable(selected = active, role = Role.Tab) { onSelect(id) }
+                    .padding(vertical = AppDimensions.Dp2)
                     .background(
                         if (active) bp.surface else AppColors.Transparent,
                         RoundedCornerShape(AppDimensions.Dp11),
-                    ).selectable(selected = active, role = Role.Tab) { onSelect(id) }
-                    .padding(horizontal = AppDimensions.Dp6, vertical = AppDimensions.Dp9),
+                    ).padding(horizontal = AppDimensions.Dp6, vertical = AppDimensions.Dp9),
                 contentAlignment = Alignment.Center,
             ) {
                 Bt(
