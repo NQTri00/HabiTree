@@ -956,7 +956,7 @@ class NavigationRestorationTest {
             awaitLabelGone(AppText.text(TextKey.Copy0Cay1OTrong964022, 0, 0))
             val encyclopedia = AppText.text(TextKey.CopyBachThaoF2ed64)
             clickLabel(encyclopedia, scrollForward = true)
-            revealLabel(species)
+            // The fixture species is the first catalog entry. Wait for it while the catalog loads.
             clickLabel(species)
             revealLabel(treeName)
             scenario.recreate()
