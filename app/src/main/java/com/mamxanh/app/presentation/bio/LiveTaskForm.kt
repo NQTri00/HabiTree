@@ -63,7 +63,13 @@ internal fun bindLiveTaskForm(ui: BioController): LiveTaskForm {
             }
         }
     }
-    return LiveTaskForm(state, model::dispatch, ui::back)
+
+    fun formIsActive() = ui.route == "task-new" && ui.param == argument && ui.modal.isBlank()
+    return LiveTaskForm(
+        state,
+        { action -> if (formIsActive()) model.dispatch(action) },
+        { if (formIsActive()) ui.back() },
+    )
 }
 
 internal class TaskFormNavigation(

@@ -46,16 +46,23 @@ internal fun bindLiveCatalog(
             }
         }
     }
-    return LiveCatalog(state, model::dispatch)
+    return LiveCatalog(state) { source, action ->
+        if (ui.route == source.routeId && ui.param == source.argument && ui.modal.isBlank()) {
+            model.dispatch(action)
+        }
+    }
 }
 
 internal class LiveCatalog(
     val state: CatalogState,
-    private val dispatch: (CatalogAction) -> Unit,
+    private val dispatch: (BioDestination, CatalogAction) -> Unit,
 ) {
-    fun openSpecies(id: String) = dispatch(CatalogAction.OpenSpecies(id))
+    fun openSpecies(id: String) = dispatch(BioDestination(BioRoute.ENCYCLOPEDIA), CatalogAction.OpenSpecies(id))
 
-    fun openTree(id: String) = dispatch(CatalogAction.OpenTree(id))
+    fun openTree(
+        species: String,
+        id: String,
+    ) = dispatch(BioDestination(BioRoute.SPECIES, species), CatalogAction.OpenTree(id))
 
-    fun openSeeds() = dispatch(CatalogAction.OpenSeeds)
+    fun openSeeds(species: String) = dispatch(BioDestination(BioRoute.SPECIES, species), CatalogAction.OpenSeeds)
 }

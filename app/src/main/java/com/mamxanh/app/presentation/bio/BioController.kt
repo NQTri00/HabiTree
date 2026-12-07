@@ -23,6 +23,9 @@ import org.json.JSONObject
     var modal: String
         get() = currentModal
         set(value) {
+            if (route != "shop" && currentModal.isPlantingDialog() && !value.isPlantingDialog()) {
+                preferredPlantingPlot = null
+            }
             currentModal = value
             if (value != "discard") pendingDiscard = null
         }
@@ -37,6 +40,7 @@ import org.json.JSONObject
     var backupWorking: (() -> Boolean)? = null
     val busy: Boolean get() = if (isNativeHost) backupWorking?.invoke() == true else preview.busy
     var preferredPlantingPlot by mutableStateOf<Int?>(null)
+        private set
     var accessoryTargetArgument by mutableStateOf("")
         private set
 
@@ -52,6 +56,16 @@ import org.json.JSONObject
         if (!isNativeHost) preview.plantingSelection.select(plot?.toString().orEmpty())
         show("seed-picker")
     }
+
+    fun openSeedShop() {
+        if (modal != "seed-picker") return
+        val plot = preferredPlantingPlot
+        requestShopTab("seeds")
+        go("shop")
+        if (route == "shop") preferredPlantingPlot = plot
+    }
+
+    private fun String.isPlantingDialog(): Boolean = this == "seed-picker" || this == "plant"
 
     fun openAccessory(
         sku: String,
@@ -133,7 +147,7 @@ import org.json.JSONObject
                     BioController(s.s("route", "home"), s.s("param"), s.s("modal").takeUnless { it == "confirm-import" }.orEmpty()).apply {
                         modalId = s.s("modalId")
                         accessoryTargetArgument = s.s("targetTree")
-                        preferredPlantingPlot = s.s("plot").toIntOrNull()
+                        preferredPlantingPlot = s.s("plot").toIntOrNull().takeIf { route == "shop" || modal.isPlantingDialog() }
                         if (modal == "discard") {
                             val destination = BioDestination(s.s("pendingRoute", "tasks"), s.s("pendingParam"))
                             pendingDiscard =
@@ -197,6 +211,7 @@ import org.json.JSONObject
             preview.taskSelection.clearFocus()
         }
         navigator.goTo(BioDestination(next, id), replaceStack = root)
+        preferredPlantingPlot = null
         modal = ""
         message = ""
         if (next == "tree") {
@@ -218,6 +233,7 @@ import org.json.JSONObject
             return
         }
         pauseFocus()
+        preferredPlantingPlot = null
         navigator.goBack(BioDestination(BioRoute.HOME))
     }
 

@@ -45,7 +45,7 @@ internal fun liveGardenRouteContent(
                     is GardenEvent.ConfirmUnlock -> ui.show("unlock", event.plotId.toString())
                     is GardenEvent.OpenTree -> ui.go("tree", event.id.toString())
                     is GardenEvent.PickSeed -> {
-                        ui.openSeedPicker(event.plotId ?: ui.preferredPlantingPlot)
+                        ui.openSeedPicker(event.plotId)
                     }
                     is GardenEvent.MutationFinished -> {
                         val matchesConfirmation =
@@ -69,7 +69,8 @@ internal fun liveGardenRouteContent(
                 collection.loading
             } ?: catalog.size,
         ),
-    ) { action ->
+    ) gardenAction@{ action ->
+        if (ui.route != "garden" || ui.modal.isNotBlank()) return@gardenAction
         model.dispatch(
             when (action) {
                 GardenAction.Inventory -> GardenIntent.OpenInventory

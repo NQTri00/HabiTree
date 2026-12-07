@@ -50,7 +50,10 @@ internal fun bindLiveFocus(ui: BioController): LiveFocus {
             }
         }
     }
-    return LiveFocus(state, engagement, model::dispatch)
+    return LiveFocus(state, engagement) { action ->
+        val activeModal = if (action == FocusAction.End) "focus-end" else ""
+        if (ui.route == "focus" && ui.param == argument && ui.modal == activeModal) model.dispatch(action)
+    }
 }
 
 internal class LiveFocus(

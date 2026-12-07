@@ -53,7 +53,7 @@ internal fun bindLiveInsights(
         }
     }
     return LiveInsights(state, id) { action ->
-        if (ui.route == "insights" && ui.param == id) model.dispatch(action)
+        if (ui.route == "insights" && ui.param == id && ui.modal.isBlank()) model.dispatch(action)
     }
 }
 

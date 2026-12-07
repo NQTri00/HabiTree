@@ -86,7 +86,7 @@ class PlantingViewModel(
                             null
                         }
                     update(PlantingState())
-                    emitEvent(PlantingEvent.Planted(treeId))
+                    emitEvent(PlantingEvent.Planted(draft.seed, treeId))
                 } else {
                     val garden = withContext(Dispatchers.IO) { repository.loadGarden() }
                     val plots = garden.availablePlantingPlots()

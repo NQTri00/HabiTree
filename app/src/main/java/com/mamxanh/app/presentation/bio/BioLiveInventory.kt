@@ -51,7 +51,13 @@ internal fun liveInventoryRouteContent(
         }
     }
     if (state.loading || state.busy) LinearProgressIndicator()
-    return inventoryRouteContent(ui, LiveInventory(state, model::dispatch), accessoryCatalog)
+    return inventoryRouteContent(
+        ui,
+        LiveInventory(state) { action ->
+            if (ui.route == "inventory" && ui.modal.isBlank()) model.dispatch(action)
+        },
+        accessoryCatalog,
+    )
 }
 
 internal class LiveInventory(

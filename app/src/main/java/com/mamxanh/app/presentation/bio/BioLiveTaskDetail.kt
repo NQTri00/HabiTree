@@ -48,13 +48,17 @@ internal fun liveTaskDetailRouteContent(
         }
     }
     if (state.loading || state.busy) LinearProgressIndicator()
+
+    fun dispatch(action: TaskDetailAction) {
+        if (ui.route == "task" && ui.param == id && ui.modal.isBlank()) model.dispatch(action)
+    }
     return TaskDetailRouteContent(
         t = state.task,
-        onTasks = { model.dispatch(TaskDetailAction.OpenList) },
-        onComplete = { model.dispatch(TaskDetailAction.Complete) },
-        onEdit = { model.dispatch(TaskDetailAction.Edit) },
-        onInsights = { model.dispatch(TaskDetailAction.Insights) },
-        onLifecycle = { model.dispatch(TaskDetailAction.ChangeLifecycle(it)) },
-        onArchive = { model.dispatch(TaskDetailAction.RequestArchive) },
+        onTasks = { dispatch(TaskDetailAction.OpenList) },
+        onComplete = { dispatch(TaskDetailAction.Complete) },
+        onEdit = { dispatch(TaskDetailAction.Edit) },
+        onInsights = { dispatch(TaskDetailAction.Insights) },
+        onLifecycle = { dispatch(TaskDetailAction.ChangeLifecycle(it)) },
+        onArchive = { dispatch(TaskDetailAction.RequestArchive) },
     )
 }

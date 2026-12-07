@@ -48,13 +48,17 @@ internal fun liveSettingsRouteContent(ui: BioController): SettingsRouteContent {
         }
     }
     val display = state.display()
+
+    fun dispatch(action: SettingsAction) {
+        if (ui.route == "settings" && ui.modal.isBlank()) model.dispatch(action)
+    }
     return SettingsRouteContent(
         state = display,
-        onLanguage = { model.dispatch(SettingsAction.ChangeLanguage(it)) },
-        onToggle = { key, value -> model.dispatch(SettingsAction.Toggle(key, value)) },
-        onSave = { _, _ -> model.dispatch(SettingsAction.Save) },
-        onLink = { model.dispatch(SettingsAction.Open(it)) },
-        editQuietHours = { start, end -> model.dispatch(SettingsAction.EditQuietHours(start, end)) },
+        onLanguage = { dispatch(SettingsAction.ChangeLanguage(it)) },
+        onToggle = { key, value -> dispatch(SettingsAction.Toggle(key, value)) },
+        onSave = { _, _ -> dispatch(SettingsAction.Save) },
+        onLink = { dispatch(SettingsAction.Open(it)) },
+        editQuietHours = { start, end -> dispatch(SettingsAction.EditQuietHours(start, end)) },
         busy = state.busy || state.persisted == null,
     )
 }

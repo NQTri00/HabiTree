@@ -50,8 +50,14 @@ internal fun liveStatisticsRouteContent(
                 dailyCompletions = statistics.displayCompletions(),
                 dayLabels = statisticsDayLabels(refresh.date),
             ),
-        onNavigate = { model.dispatch(StatsAction.Open(it)) },
-        onRefresh = { if (!state.isLoading) model.dispatch(StatsAction.RefreshFromScreen) },
+        onNavigate = {
+            if (ui.route == "stats" && ui.modal.isBlank()) model.dispatch(StatsAction.Open(it))
+        },
+        onRefresh = {
+            if (ui.route == "stats" && ui.modal.isBlank() && !model.state.value.isLoading) {
+                model.dispatch(StatsAction.RefreshFromScreen)
+            }
+        },
     )
 }
 

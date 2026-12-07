@@ -28,12 +28,14 @@ internal fun bindLiveTemplates(ui: BioController): LiveTemplates {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             model.events.collect { event ->
                 when (event) {
-                    is TemplatesEvent.Feedback -> ui.message = event.message
+                    is TemplatesEvent.Feedback -> if (ui.route == "templates") ui.message = event.message else Unit
                 }
             }
         }
     }
-    return LiveTemplates(state, model::dispatch)
+    return LiveTemplates(state) { action ->
+        if (ui.route == "templates" && ui.modal.isBlank()) model.dispatch(action)
+    }
 }
 
 internal class LiveTemplates(

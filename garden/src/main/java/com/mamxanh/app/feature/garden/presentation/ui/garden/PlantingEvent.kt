@@ -4,6 +4,7 @@ import com.mamxanh.app.core.presentation.UiEvent
 
 sealed interface PlantingEvent : UiEvent {
     data class Planted(
+        val seed: String,
         val treeId: Long?,
     ) : PlantingEvent
 }

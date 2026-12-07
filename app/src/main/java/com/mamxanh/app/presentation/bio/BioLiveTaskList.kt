@@ -35,12 +35,16 @@ internal fun bindLiveTaskList(ui: BioController): TaskListRouteContent {
             }
         }
     }
+
+    fun dispatch(action: TaskListAction) {
+        if (ui.route == "tasks" && ui.modal.isBlank()) viewModel.dispatch(action)
+    }
     return TaskListRouteContent(
         state.copy(busy = state.busy || ui.busy),
-        viewModel::dispatch,
+        ::dispatch,
         {
             HomeReward(state.rewardClaimed, state.canClaimReward && !state.busy && !ui.busy) {
-                viewModel.dispatch(TaskListAction.ClaimReward)
+                dispatch(TaskListAction.ClaimReward)
             }
         },
     )

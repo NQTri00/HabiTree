@@ -40,9 +40,9 @@ internal fun bindLivePlanting(
     LaunchedEffect(model, lifecycle, ui) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             model.events.collect { event ->
-                if (ui.modal !in setOf("plant", "seed-picker")) return@collect
                 when (event) {
                     is PlantingEvent.Planted -> {
+                        if (ui.modal != "plant" || ui.modalId != event.seed) return@collect
                         ui.modal = ""
                         if (event.treeId != null) ui.go("tree", event.treeId.toString())
                         ui.message = AppText.text(TextKey.CopyMotMamXanhMoi63e3dc)

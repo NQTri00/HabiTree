@@ -127,7 +127,7 @@ internal fun liveSpeciesRouteContent(
                 trees = trees,
                 collection = collected,
             ),
-        onTree = live::openTree,
-        onShop = live::openSeeds,
+        onTree = { live.openTree(argument, it) },
+        onShop = { live.openSeeds(argument) },
     )
 }

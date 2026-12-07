@@ -49,36 +49,38 @@ internal fun bindLiveJournal(
             }
         }
     }
-    return LiveJournal(state, model::dispatch)
+    return LiveJournal(state) { source, action ->
+        if (ui.route == source.id && ui.modal.isBlank()) model.dispatch(action)
+    }
 }
 
 internal class LiveJournal(
     val state: JournalState,
-    private val dispatch: (JournalAction) -> Unit,
+    private val dispatch: (BioRoute, JournalAction) -> Unit,
 ) {
-    fun openTasks() = dispatch(JournalAction.OpenTasks)
+    fun openTasks() = dispatch(BioRoute.REVIEW, JournalAction.OpenTasks)
 
-    fun openRest() = dispatch(JournalAction.OpenRest)
+    fun openRest() = dispatch(BioRoute.REVIEW, JournalAction.OpenRest)
 
-    fun openRelated(target: TimelineRelated) = dispatch(JournalAction.OpenRelated(target))
+    fun openRelated(target: TimelineRelated) = dispatch(BioRoute.TIMELINE, JournalAction.OpenRelated(target))
 
     fun editReflection(
         week: String,
         note: String,
-    ) = dispatch(JournalAction.Edit(JournalNote.WeeklyReflection(week, note)))
+    ) = dispatch(BioRoute.REVIEW, JournalAction.Edit(JournalNote.WeeklyReflection(week, note)))
 
     fun saveReflection(
         week: String,
         note: String,
-    ) = dispatch(JournalAction.Save(JournalNote.WeeklyReflection(week, note)))
+    ) = dispatch(BioRoute.REVIEW, JournalAction.Save(JournalNote.WeeklyReflection(week, note)))
 
     fun editMemory(
         id: String,
         note: String,
-    ) = dispatch(JournalAction.Edit(JournalNote.TimelineMemory(id, note)))
+    ) = dispatch(BioRoute.TIMELINE, JournalAction.Edit(JournalNote.TimelineMemory(id, note)))
 
     fun saveMemory(
         id: String,
         note: String,
-    ) = dispatch(JournalAction.Save(JournalNote.TimelineMemory(id, note)))
+    ) = dispatch(BioRoute.TIMELINE, JournalAction.Save(JournalNote.TimelineMemory(id, note)))
 }

@@ -56,6 +56,19 @@ class NavigationRestorationTest {
 
         assertEquals("seed-picker", restored.modal)
         assertEquals(5, restored.preferredPlantingPlot)
+
+        restored.show("plant", "succulent")
+        assertEquals(5, restored.preferredPlantingPlot)
+        restored.back()
+        assertEquals(null, restored.preferredPlantingPlot)
+
+        restored.openSeedPicker(5)
+        restored.openSeedShop()
+        assertEquals("shop", restored.route)
+        assertEquals(5, restored.preferredPlantingPlot)
+        restored.back()
+        assertEquals("garden", restored.route)
+        assertEquals(null, restored.preferredPlantingPlot)
     }
 
     private val instrumentation = InstrumentationRegistry.getInstrumentation()

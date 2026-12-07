@@ -168,17 +168,16 @@ import org.koin.androidx.compose.koinViewModel
                 "tree-picker" ->
                     if (world.native) {
                         if (treeHomeSelection != null) {
-                            BioLiveTreePicker(treeHomeSelection) { ui.show("seed-picker") }
+                            BioLiveTreePicker(treeHomeSelection) { ui.openSeedPicker(null) }
                         }
                     } else {
                         BioPreviewTreePicker(world, ui)
                     }
                 "seed-picker" -> {
-                    val onSeed: (String) -> Unit = { ui.show("plant", it) }
-                    val onShop: () -> Unit = {
-                        ui.requestShopTab("seeds")
-                        ui.go("shop")
+                    val onSeed: (String) -> Unit = {
+                        if (ui.modal == "seed-picker") ui.show("plant", it)
                     }
+                    val onShop = ui::openSeedShop
                     if (world.native) {
                         if (planting != null) BioLiveSeedPicker(planting, onSeed, onShop)
                     } else {

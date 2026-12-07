@@ -44,7 +44,7 @@ internal fun bindLiveRest(
         }
     }
     return LiveRest(state) { action ->
-        if (ui.route == "rest") model.dispatch(action)
+        if (ui.route == "rest" && ui.modal.isBlank()) model.dispatch(action)
     }
 }
 
