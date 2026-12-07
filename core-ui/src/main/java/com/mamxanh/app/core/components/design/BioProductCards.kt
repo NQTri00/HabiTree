@@ -128,6 +128,7 @@ fun BioProductCard(
                 },
                 size = AppTypography.SIZE_13,
                 tint = bp.deep,
+                line = AppTypography.PRODUCT_PRICE_LINE_HEIGHT,
             )
             if (seed &&
                 !inventory
