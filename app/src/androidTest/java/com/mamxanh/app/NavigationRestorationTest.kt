@@ -783,13 +783,15 @@ class NavigationRestorationTest {
                 )
             }
         }
-        ActivityScenario.launch<MainActivity>(Intent(context, MainActivity::class.java)).use {
+        ActivityScenario.launch<MainActivity>(Intent(context, MainActivity::class.java)).use { scenario ->
             clickLabel(AppText.text(TextKey.CopyNhatKy1e6c3c))
             clickLabel(AppText.text(TextKey.CopyTuyChon598c1b))
             val request = AppText.text(TextKey.CopyQuyenThongBao58e97d)
             val proceed = AppText.text(TextKey.CopyTiepTuc87a7ae)
             revealLabel(request)
             clickLabel(request)
+            awaitLabel(proceed)
+            scenario.recreate()
             clickLabel(proceed)
             clickSystemPermissionButton("permission_deny_button")
             awaitLabel(AppText.text(TextKey.CopyThongBaoTatViecVaBoDemVanDungDuoc70a974))

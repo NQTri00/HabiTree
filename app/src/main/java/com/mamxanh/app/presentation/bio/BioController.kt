@@ -91,9 +91,6 @@ import org.json.JSONObject
     var plantingBusy: (() -> Boolean)? = null
     var shopBuying: (() -> Boolean)? = null
     var dismissModal: (() -> Unit)? = null
-    var selectLanguage: (String) -> Unit = {}
-    var requestNotificationPermission: () -> Unit = {}
-    var openNotificationSettings: () -> Unit = {}
     var taskFormNavigation: TaskFormNavigation? = null
     private val taskFormDirty: Boolean
         get() = if (isNativeHost) taskFormNavigation?.isDirty?.invoke() == true else preview.taskDraft.isDirty

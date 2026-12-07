@@ -34,8 +34,13 @@ import org.koin.androidx.compose.koinViewModel
     val backup = if (world.native && ui.route == "data") backupViewModel() else null
     val backupState = backup?.state?.collectAsStateWithLifecycle()?.value
     val backupSummary = backupState?.importSummary
-    val settingsModel = if (world.native && type.startsWith("permission")) settingsViewModel() else null
+    val settingsModel = if (world.native && ui.route == "settings" && type.startsWith("permission")) settingsViewModel() else null
     val id = ui.modalId
+
+    fun dispatchPermission(action: SettingsAction) {
+        if (ui.route == "settings" && ui.modal == type && ui.modalId == id) settingsModel?.dispatch(action)
+    }
+
     val cosmetic = if (world.native && type == "accessory") gardenCosmetics.firstOrNull { it.id == id } else null
     val referenceItem = if (world.native) null else world.product(id)
     val livePurchase = world.native && type == "purchase"
@@ -244,10 +249,10 @@ import org.koin.androidx.compose.koinViewModel
                         watering = gardenDetails?.garden?.waterAll,
                         unlockCost = gardenDetails?.nextUnlockCost,
                         unlockCoins = if (world.native) gardenDetails?.garden?.coins ?: 0 else world.coins,
-                        requestPermission = settingsModel?.let { model -> { model.dispatch(SettingsAction.RequestPermission) } },
+                        requestPermission = settingsModel?.let { { dispatchPermission(SettingsAction.RequestPermission) } },
                         openPermissionSettings =
-                            settingsModel?.let { model ->
-                                { model.dispatch(SettingsAction.OpenPermissionSettings) }
+                            settingsModel?.let {
+                                { dispatchPermission(SettingsAction.OpenPermissionSettings) }
                             },
                     )
             }

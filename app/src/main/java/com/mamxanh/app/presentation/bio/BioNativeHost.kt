@@ -1,14 +1,5 @@
 package com.mamxanh.app.presentation.bio
 
-import android.Manifest
-import android.content.Context
-import android.content.Intent
-import android.content.pm.PackageManager
-import android.net.Uri
-import android.os.Build
-import android.provider.Settings
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -22,16 +13,12 @@ import com.mamxanh.app.core.presentation.navigation.HabiTreeRouteRegistry
 import com.mamxanh.app.data.TaskReminders
 import com.mamxanh.app.feature.home.presentation.ui.home.HomeAction
 import com.mamxanh.app.feature.home.presentation.ui.home.HomeViewModel
-import com.mamxanh.app.feature.settings.presentation.NotificationPermissionResult
 import com.mamxanh.app.feature.settings.presentation.ui.backup.BackupAction
 import com.mamxanh.shared.data.GameStorage
-import com.mamxanh.shared.data.sql.*
-import com.mamxanh.shared.model.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
-import java.util.*
 
 @Composable fun BioNativeHost(
     storage: GameStorage,
@@ -43,7 +30,6 @@ import java.util.*
     val home = koinViewModel<HomeViewModel>()
     val homeState by home.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    val permissionPrefs = remember { context.getSharedPreferences("engagement_permissions", Context.MODE_PRIVATE) }
     val ui =
         rememberSaveable(saver = BioController.Saver) {
             BioController()
@@ -126,45 +112,7 @@ import java.util.*
     }
 
     BindAndroidBackup(ui, backupModel, ::refresh)
-    val settingsModel = settingsViewModel()
-    val permission =
-        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
-            if (ui.route != "settings") return@rememberLauncherForActivityResult
-            val result = if (allowed) NotificationPermissionResult.Granted else NotificationPermissionResult.Denied
-            settingsModel.dispatch(
-                com.mamxanh.app.feature.settings.presentation.ui.settings.SettingsAction
-                    .PermissionFinished(result),
-            )
-        }
-    ui.selectLanguage = { tag ->
-        com.mamxanh.app.core.components.localization.AppLanguageController
-            .select(context, tag)
-    }
-    ui.openNotificationSettings = {
-        ui.modal = ""
-        context.startActivity(
-            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
-        )
-    }
-    ui.requestNotificationPermission = {
-        val granted =
-            Build.VERSION.SDK_INT < 33 ||
-                context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
-        val rationale =
-            Build.VERSION.SDK_INT >= 33 &&
-                (context as? android.app.Activity)?.shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS) == true
-        when {
-            ui.modal == "permission-settings" -> ui.openNotificationSettings()
-            granted || permissionPrefs.getBoolean("requested", false) && !rationale -> {
-                settingsModel.dispatch(com.mamxanh.app.feature.settings.presentation.ui.settings.SettingsAction.PermissionRequiresSettings)
-            }
-            else -> {
-                permissionPrefs.edit().putBoolean("requested", true).apply()
-                ui.modal = ""
-                if (Build.VERSION.SDK_INT >= 33) permission.launch(Manifest.permission.POST_NOTIFICATIONS)
-            }
-        }
-    }
+    BindAndroidSettings(ui, settingsViewModel())
     BindLiveHome(ui, home)
     BioApplication(
         world,

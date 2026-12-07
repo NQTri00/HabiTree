@@ -68,9 +68,9 @@ The default manifest is `docs/bio-parity/preview-jobs.json`. The English and Vie
 | discard | Tasks | BioController.go or back opens this for a dirty form. The footer invokes the route-supplied discard callback before following the saved pending navigation. |
 | ticket | Tasks engagement | The Rest binding opens confirmation. The modal uses Rest's eligibility and dispatches `RestAction.BuyTicket`. |
 | adjust | Tasks engagement | The Insights binding passes the task ID. The modal dispatches `InsightsAction.ApplyAdjustment` using that ID. |
-| permission | Settings | The live Settings binding consumes the typed link event and opens the popup. Confirm dispatches SettingsAction.RequestPermission. The binding consumes the request event and invokes the Android host launcher. The fixture path opens permission-choice. |
+| permission | Settings | The Android settings binding consumes the typed link event and opens the popup. Confirm dispatches SettingsAction.RequestPermission. The binding checks the active route and permission dialog before launching the Android permission request. The fixture path opens permission-choice. |
 | permission-choice | Settings | BioModalFooter opens the permission choice from the non-native path. |
-| permission-settings | Settings | BioNativeHost opens this when permission requires system Settings. The host consumes the result of the system action. |
+| permission-settings | Settings | BioAndroidSettings opens this when the active permission dialog requires system Settings. The host handles permission results and opens Android app settings from the active dialog. |
 | clear | Settings | `BackupViewModel` emits the first clear prompt. The footer dispatches `BackupAction.ClearNext`. |
 | clear-final | Settings | `BackupViewModel` emits the final prompt. Confirmation dispatches `BackupAction.Confirm(Clear)`; the host performs the Android storage operation. |
 | recover | Settings | `BackupViewModel` emits recovery confirmation and validates the pending operation before the host invokes the recovery file adapter. |
