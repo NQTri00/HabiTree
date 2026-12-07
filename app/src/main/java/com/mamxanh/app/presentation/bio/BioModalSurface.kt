@@ -9,6 +9,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.graphics.*
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.*
@@ -32,8 +33,12 @@ private object ModalTokens {
     val Elevation = AppDimensions.Dp12
     val BorderWidth = AppDimensions.Dp1
     val ContentSideInset = AppDimensions.Dp16
-    val HeaderTopInset = AppDimensions.Dp9
-    val HeaderBottomInset = AppDimensions.Dp3
+    val HeaderTopInset = AppDimensions.Dp14
+    val HeaderBottomInset = AppDimensions.Dp8
+    val CompactHeaderTopInset = AppDimensions.Dp9
+    val CompactHeaderBottomInset = AppDimensions.Dp3
+    val LicenseHeaderBottomInset = AppDimensions.Dp5
+    const val COMPACT_HEADER_FONT_SCALE = 1.3f
     val HeaderActionGap = AppDimensions.Dp8
     val BodyTopInset = AppDimensions.Dp12
     val BodyBottomInset = AppDimensions.Dp18
@@ -70,8 +75,11 @@ internal fun BioModalSurface(
     dismiss: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
     dismissEnabled: Boolean = !busy,
+    compactHeader: Boolean = false,
+    licenseHeader: Boolean = false,
     footer: @Composable ColumnScope.() -> Unit,
 ) {
+    val useCompactHeader = compactHeader || licenseHeader || LocalDensity.current.fontScale >= ModalTokens.COMPACT_HEADER_FONT_SCALE
     BoxWithConstraints(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize().background(ModalTokens.Scrim).clickable(enabled = dismissEnabled, onClick = dismiss))
         val limit = maxHeight - ModalTokens.ViewportHeightClearance
@@ -112,8 +120,13 @@ internal fun BioModalSurface(
                 Modifier.fillMaxWidth().padding(
                     start = ModalTokens.ContentSideInset,
                     end = ModalTokens.ContentSideInset,
-                    top = ModalTokens.HeaderTopInset,
-                    bottom = ModalTokens.HeaderBottomInset,
+                    top = if (useCompactHeader) ModalTokens.CompactHeaderTopInset else ModalTokens.HeaderTopInset,
+                    bottom =
+                        when {
+                            licenseHeader -> ModalTokens.LicenseHeaderBottomInset
+                            useCompactHeader -> ModalTokens.CompactHeaderBottomInset
+                            else -> ModalTokens.HeaderBottomInset
+                        },
                 ),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(ModalTokens.HeaderActionGap),
@@ -129,7 +142,7 @@ internal fun BioModalSurface(
                 BioIconButton(
                     "close",
                     dismiss,
-                    modifier = Modifier.offset(x = ModalTokens.HeaderActionGap),
+                    modifier = if (useCompactHeader) Modifier.offset(x = ModalTokens.HeaderActionGap) else Modifier,
                     enabled = dismissEnabled,
                     iconSize = ModalTokens.CloseIconSize,
                     tint = bp.muted,

@@ -149,6 +149,13 @@ import org.koin.androidx.compose.koinViewModel
         title = title,
         busy = ui.busy,
         dismissEnabled = canDismiss,
+        compactHeader =
+            when (type) {
+                "tree-picker", "permission-choice", "permission-settings", "recover" -> true
+                "purchase" -> !seed
+                else -> false
+            },
+        licenseHeader = type == "license",
         message =
             when {
                 type == "purchase" && shop != null -> shop.checkoutError(id)
