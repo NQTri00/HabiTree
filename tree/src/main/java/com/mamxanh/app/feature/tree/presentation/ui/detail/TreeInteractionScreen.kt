@@ -8,9 +8,14 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.TextUnit
 import com.mamxanh.app.core.components.*
 import com.mamxanh.app.core.components.components.*
 import com.mamxanh.app.core.components.design.AppColors
@@ -48,7 +53,7 @@ fun TreeInteractionScreen(
                 Modifier.fillMaxWidth().padding(horizontal = AppDimensions.Dp16, vertical = AppDimensions.Dp8),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                IconButton(onOpenGarden) { Text("‹", color = Deep, fontSize = AppTypography.Sp26) }
+                TreeDirectionButton("‹", TextKey.CopyQuayLai6d7935, Deep, AppTypography.Sp26, onOpenGarden)
                 Text(
                     AppText.text(TextKey.CopyCayCuaBan64f9d7),
                     Modifier.weight(1f),
@@ -90,7 +95,9 @@ fun TreeInteractionScreen(
                             )
                         }
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            if (onPrevious != null)IconButton(onPrevious) { Text("‹", color = Green, fontSize = AppTypography.Sp24) }
+                            if (onPrevious != null) {
+                                TreeDirectionButton("‹", TextKey.CopyCayTruoc6648b1, Green, AppTypography.Sp24, onPrevious)
+                            }
                             Text(
                                 tree.name,
                                 Modifier.weight(1f),
@@ -100,7 +107,9 @@ fun TreeInteractionScreen(
                                 fontWeight = FontWeight.Bold,
                                 textAlign = TextAlign.Center,
                             )
-                            if (onNext != null)IconButton(onNext) { Text("›", color = Green, fontSize = AppTypography.Sp24) }
+                            if (onNext != null) {
+                                TreeDirectionButton("›", TextKey.CopyCayTiepTheo242116, Green, AppTypography.Sp24, onNext)
+                            }
                         }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(AppText.text(TextKey.CopyTienDoE59478), color = Muted, fontSize = AppTypography.Sp12)
@@ -158,6 +167,20 @@ fun TreeInteractionScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun TreeDirectionButton(
+    glyph: String,
+    label: TextKey,
+    tint: Color,
+    size: TextUnit,
+    onClick: () -> Unit,
+) {
+    val description = AppText.text(label)
+    IconButton(onClick, Modifier.semantics { contentDescription = description }) {
+        Text(glyph, Modifier.clearAndSetSemantics {}, color = tint, fontSize = size)
     }
 }
 

@@ -39,10 +39,13 @@ fun HomeScreen(
 ) {
     val d = state.dashboard
     val tree = d.trees.firstOrNull()
+    val journeyLabel = AppText.text(TextKey.CopyHanhTrinh566b59)
     MintBackdrop(modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             MintCompactHeader(d.coins, title = AppText.text(TextKey.CopyMamXanh692a0a), actions = {
-                IconButton(onJourney) { GardenArtwork(GardenArt.CATEGORY, Modifier.size(AppDimensions.Dp22)) }
+                IconButton(onJourney, Modifier.semantics { contentDescription = journeyLabel }) {
+                    GardenArtwork(GardenArt.CATEGORY, Modifier.size(AppDimensions.Dp22))
+                }
             })
             Column(
                 Modifier
