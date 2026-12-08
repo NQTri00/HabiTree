@@ -102,7 +102,10 @@ fun TaskFormScreen(
             if (value(TaskFormField.Frequency) ==
                 "CUSTOM"
             ) {
-                Column(Modifier.bringIntoViewRequester(daysLocation)) {
+                Column(
+                    Modifier.bringIntoViewRequester(daysLocation),
+                    verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp6),
+                ) {
                     Bt(stringResource(R.string.choose_weekdays), size = AppTypography.SIZE_12, tint = bp.muted)
                     BioError(
                         if (error ==
@@ -113,42 +116,42 @@ fun TaskFormScreen(
                             ""
                         },
                     )
-                }
-                BioGrid(7, 4) { i, m ->
-                    val selected = value(TaskFormField.Days).contains(i.toString())
-                    Row(
-                        m
-                            .heightIn(
-                                min = AppDimensions.Dp48,
-                            ).border(
-                                AppDimensions.Dp1,
-                                bp.line,
-                                bioShape(AppRadii.VALUE_13),
-                            ).background(
-                                if (selected)bp.accent else AppColors.White.copy(alpha = AppOpacity.VALUE_55),
-                                bioShape(AppRadii.VALUE_13),
-                            ).clickable {
-                                change(
-                                    TaskFormField.Days,
-                                    if (selected) {
-                                        value(TaskFormField.Days).replace(i.toString(), "")
-                                    } else {
-                                        value(TaskFormField.Days) +
-                                            i
-                                    },
-                                )
-                            },
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center,
-                    ) {
-                        Bt(if (selected)"☑"else "□", size = AppTypography.SIZE_14)
-                        Spacer(Modifier.width(AppDimensions.Dp5))
-                        Bt(
-                            bioWeekday(
-                                i + 1,
-                            ),
-                            size = AppTypography.SIZE_11,
-                        )
+                    BioGrid(7, 4) { i, m ->
+                        val selected = value(TaskFormField.Days).contains(i.toString())
+                        Row(
+                            m
+                                .heightIn(
+                                    min = AppDimensions.Dp48,
+                                ).border(
+                                    AppDimensions.Dp1,
+                                    bp.line,
+                                    bioShape(AppRadii.VALUE_13),
+                                ).background(
+                                    if (selected)bp.accent else AppColors.White.copy(alpha = AppOpacity.VALUE_55),
+                                    bioShape(AppRadii.VALUE_13),
+                                ).clickable {
+                                    change(
+                                        TaskFormField.Days,
+                                        if (selected) {
+                                            value(TaskFormField.Days).replace(i.toString(), "")
+                                        } else {
+                                            value(TaskFormField.Days) +
+                                                i
+                                        },
+                                    )
+                                },
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center,
+                        ) {
+                            Bt(if (selected)"☑"else "□", size = AppTypography.SIZE_14)
+                            Spacer(Modifier.width(AppDimensions.Dp5))
+                            Bt(
+                                bioWeekday(
+                                    i + 1,
+                                ),
+                                size = AppTypography.SIZE_11,
+                            )
+                        }
                     }
                 }
             }
