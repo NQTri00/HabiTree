@@ -9,6 +9,11 @@ data class NetworkConfig(
 ) {
     init {
         baseUrl?.let {
+            val authority = it.substringAfter("://", "").takeWhile { character -> character !in "/?#" }
+            val hasExplicitHost = it.startsWith("https://", ignoreCase = true) && authority.isNotBlank()
+            require(hasExplicitHost && it.none(Char::isWhitespace)) {
+                "Backend URL must use an explicit HTTPS host."
+            }
             val url = Url(it)
             require(url.protocol == URLProtocol.HTTPS && url.host.isNotBlank()) {
                 "Backend URL must use HTTPS."

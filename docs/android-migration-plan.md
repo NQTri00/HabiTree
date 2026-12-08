@@ -302,6 +302,8 @@ The completed build and test entries below describe historical checkpoints. The 
 
   The checkpoint uses an unset `mamxanh.apiBaseUrl` property. The project, local and active Gradle-home property files and the Gradle environment override provide no value. The device runs establish offline behavior. No production endpoint, test identity, authentication contract or certificate pin pair is available for the remaining verification.
 
+  Endpoint configuration regression. A host test demonstrated that Ktor accepted `https:/backend` despite the missing authority. The configuration now requires an explicit HTTPS authority before parsing and continues to reject HTTP, relative addresses, credentials, and fragments. Offline and configured dependency-injection tests, the complete Android host test suites, formatting, architecture verification and debug assembly passed. Production authentication and certificate pin checks remain open. The local red and successful logs are `habitree-network-origin-red.log` and `habitree-network-origin-verified.log` in AndroidCLI state.
+
 ## Verification and final deliverables
 
 - [x] **V01 · Preview inventory.** The source inventory maps all 22 route IDs and 23 popup types to 144 scenarios in each of the default, English and Vietnamese batches. Every popup has a source trigger. The component manifest adds 10 methods, including one with two variants. The hosted artifact at `aa6c2a5` contains and resolves all 443 PNGs with no missing or duplicated images. [Hosted evidence](https://github.com/NQTri00/HabiTree/actions/runs/44794941288)
