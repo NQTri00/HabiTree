@@ -26,6 +26,7 @@ fun TaskListScreen(
     reward: @Composable () -> Unit,
 ) {
     val filter = state.filter
+    val compact = LocalConfiguration.current.screenWidthDp < AppThemeEffects.COMPACT_WIDTH
     BioIntro(
         stringResource(R.string.copy_viec_hom_nay_22a0a4),
         stringResource(R.string.copy_tung_chut_mot_238966),
@@ -68,7 +69,7 @@ fun TaskListScreen(
         ),
         filter,
         labelSize = AppTypography.SIZE_12,
-        bottomInset = AppDimensions.Dp4,
+        bottomInset = if (compact) AppDimensions.Dp0 else AppDimensions.Dp4,
     ) { onAction(TaskListAction.Filter(it)) }
     val list = state.items
     Column(verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp12)) {
@@ -131,7 +132,9 @@ fun TaskListRow(
     onOpen: () -> Unit,
     onComplete: () -> Unit,
 ) {
-    val language = AppLanguage.fromTag(LocalConfiguration.current.locales[0].toLanguageTag())
+    val configuration = LocalConfiguration.current
+    val language = AppLanguage.fromTag(configuration.locales[0].toLanguageTag())
+    val compact = configuration.screenWidthDp < AppThemeEffects.COMPACT_WIDTH
     val done = task.done
     val timer = task.timer
     val completionLabel =
@@ -149,9 +152,15 @@ fun TaskListRow(
         Row(
             Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(AppDimensions.Dp12),
+            horizontalArrangement = Arrangement.spacedBy(if (compact) AppDimensions.Dp8 else AppDimensions.Dp12),
         ) {
-            Box(Modifier.size(AppDimensions.Dp38).background(bp.soft, bioShape(AppRadii.VALUE_12)), contentAlignment = Alignment.Center) {
+            Box(
+                Modifier
+                    .padding(end = if (compact) AppDimensions.Dp4 else AppDimensions.Dp0)
+                    .size(AppDimensions.Dp38)
+                    .background(bp.soft, bioShape(AppRadii.VALUE_12)),
+                contentAlignment = Alignment.Center,
+            ) {
                 Bi(
                     if (timer) {
                         "clock"
@@ -202,8 +211,7 @@ fun TaskListRow(
                 val shape = RoundedCornerShape(percent = 50)
                 Box(
                     Modifier
-                        .width(AppDimensions.Dp48)
-                        .fillMaxHeight()
+                        .size(if (compact) AppDimensions.Dp44 else AppDimensions.Dp48)
                         .background(if (done) bp.deep else bp.soft.copy(alpha = AppOpacity.VALUE_35), shape)
                         .border(AppDimensions.Dp1, if (done) bp.deep else bp.control, shape),
                     contentAlignment = Alignment.Center,

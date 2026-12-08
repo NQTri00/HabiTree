@@ -185,7 +185,7 @@ internal object GeneratedCopy {
         "Việc tạm dừng",
         "Việc lưu trữ",
         "TỪNG CHÚT MỘT",
-        "{0}/{1} việc đã xong",
+        "{0}/{1} việc bắt buộc đã xong",
         "Việc mẫu",
         "Không có việc tạm dừng",
         "Chưa có việc lưu trữ",

@@ -854,7 +854,7 @@ date_iso_placeholder:
   source: tasks/src/main/java/com/mamxanh/app/feature/tasks/presentation/ui/engagement/EngagementScreens.kt
 copy_0_1_viec_da_xong_cf7a5d:
   order: 182
-  vi: '{completed}/{required} việc đã xong'
+  vi: '{completed}/{required} việc bắt buộc đã xong'
   en: '{completed}/{required} tasks done'
   en_one: '{completed}/{required} task done'
   placeholders:
