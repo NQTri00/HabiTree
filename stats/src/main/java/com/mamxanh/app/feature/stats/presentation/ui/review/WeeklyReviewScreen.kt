@@ -37,14 +37,15 @@ fun WeeklyReviewScreen(
     val note = draft ?: requireNotNull(previewNote).value
     Bt(
         AppText.text(TextKey.CopyTuanTuA3719d) + bioDisplayDate(review.startDisplay),
-        size = AppTypography.SIZE_11,
+        size = AppTypography.SIZE_10,
         mono = true,
         tint = bp.muted,
-        spacing = AppTypography.TRACKING_1_2,
+        spacing = AppTypography.TRACKING_1_8,
     )
     Bt(
         stringResource(R.string.copy_tuan_cua_ban_c82d43),
         size = AppTypography.SIZE_27,
+        line = AppTypography.LINE_HEIGHT_35_1,
         bold = true,
         spacing = AppTypography.TRACKING_MINUS_1,
     )
