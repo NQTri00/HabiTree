@@ -2,7 +2,17 @@ package com.mamxanh.app.di
 
 import com.mamxanh.app.BuildConfig
 import com.mamxanh.app.core.config.HabiTreeConfigProvider
+import com.mamxanh.app.core.data.assets.LocalAssetDeliveryRepository
+import com.mamxanh.app.core.data.auth.OfflineFirstAuthRepository
+import com.mamxanh.app.core.data.sync.OfflineFirstCloudSyncRepository
 import com.mamxanh.app.core.domain.RepositoryResult
+import com.mamxanh.app.core.domain.assets.AssetDeliveryRepository
+import com.mamxanh.app.core.domain.assets.AssetManifest
+import com.mamxanh.app.core.domain.assets.AssetPackDescriptor
+import com.mamxanh.app.core.domain.assets.AssetPackId
+import com.mamxanh.app.core.domain.assets.AssetPackKind
+import com.mamxanh.app.core.domain.auth.AuthRepository
+import com.mamxanh.app.core.domain.sync.CloudSyncRepository
 import com.mamxanh.app.core.presentation.navigation.HabiTreeFeatureDestination
 import com.mamxanh.app.core.presentation.navigation.HabiTreeRouteRegistry
 import com.mamxanh.app.data.BackupService
@@ -94,4 +104,39 @@ fun appModule(configProvider: HabiTreeConfigProvider = HabiTreeConfigProvider())
                 }
             }
         }
+        single<AuthRepository> { OfflineFirstAuthRepository() }
+        single<CloudSyncRepository> { OfflineFirstCloudSyncRepository(get()) }
+        single<AssetDeliveryRepository> { LocalAssetDeliveryRepository(defaultAssetManifest()) }
     }
+
+private fun defaultAssetManifest(): AssetManifest =
+    AssetManifest(
+        schemaVersion = 1,
+        packs =
+            listOf(
+                AssetPackDescriptor(
+                    id = AssetPackId("starter-core"),
+                    kind = AssetPackKind.STARTER_CORE,
+                    version = 1,
+                    sizeBytes = 4_200_000L,
+                    sha256 = "bundled",
+                    bundled = true,
+                ),
+                AssetPackDescriptor(
+                    id = AssetPackId("species-sakura-growth"),
+                    kind = AssetPackKind.GROWTH_ANIMATION,
+                    version = 1,
+                    sizeBytes = 12_500_000L,
+                    sha256 = "pending-remote-sha256",
+                    bundled = false,
+                ),
+                AssetPackDescriptor(
+                    id = AssetPackId("species-mandarin-bonsai-growth"),
+                    kind = AssetPackKind.GROWTH_ANIMATION,
+                    version = 1,
+                    sizeBytes = 11_800_000L,
+                    sha256 = "pending-remote-sha256",
+                    bundled = false,
+                ),
+            ),
+    )

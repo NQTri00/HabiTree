@@ -106,6 +106,7 @@ kotlin {
 }
 dependencies {
     implementation(project(":core-config"))
+    implementation(project(":core-data"))
     implementation(project(":core-domain"))
     implementation(project(":core-presentation"))
     implementation(libs.androidx.navigation3.ui)
