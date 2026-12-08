@@ -7,6 +7,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.*
 import com.mamxanh.app.core.components.design.*
@@ -24,7 +27,11 @@ import com.mamxanh.core.ui.R
 ) {
     BioCard(modifier.fillMaxWidth(), padding = AppSpacing.VALUE_14, radius = AppRadii.VALUE_14) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Bt(message, Modifier.weight(1f), size = AppTypography.SIZE_12)
+            Bt(
+                message,
+                Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
+                size = AppTypography.SIZE_12,
+            )
             BioIconButton("close", onDismiss)
         }
     }

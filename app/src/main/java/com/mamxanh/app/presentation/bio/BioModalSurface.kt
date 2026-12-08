@@ -11,7 +11,9 @@ import androidx.compose.ui.draw.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
@@ -188,7 +190,7 @@ internal fun BioModalSurface(
                         padding = ModalTokens.FEEDBACK_PADDING,
                         radius = ModalTokens.FEEDBACK_RADIUS,
                     ) {
-                        Bt(message, size = AppTypography.SIZE_12)
+                        Bt(message, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, size = AppTypography.SIZE_12)
                     }
                 }
                 content()
