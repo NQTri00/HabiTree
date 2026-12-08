@@ -32,6 +32,7 @@ fun SettingsScreen(
     Bt(
         stringResource(R.string.copy_theo_nhip_cua_ban_8e2e15),
         size = AppTypography.SIZE_27,
+        line = AppTypography.LINE_HEIGHT_35_1,
         bold = true,
         spacing = AppTypography.TRACKING_MINUS_1,
     )
@@ -47,7 +48,7 @@ fun SettingsScreen(
             language.tag,
             onSelect = onLanguage,
         )
-        Spacer(Modifier.height(AppDimensions.Dp8))
+        Spacer(Modifier.height(AppDimensions.Dp7))
         Bt(languageDescription, size = AppTypography.SIZE_12, tint = bp.muted)
     }
     BioCard(Modifier.fillMaxWidth()) {
