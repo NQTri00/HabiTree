@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.mamxanh.app.core.components.design.AppDimensions
 import com.mamxanh.app.core.components.design.AppTypography
@@ -21,6 +22,7 @@ import com.mamxanh.app.core.domain.assets.AssetPackKind
 import com.mamxanh.app.core.domain.assets.AssetPackState
 import com.mamxanh.app.core.domain.auth.AuthSession
 import com.mamxanh.app.core.domain.sync.SyncState
+import com.mamxanh.feature.settings.R
 
 private const val BYTES_PER_KIB = 1024L
 private const val BYTES_PER_MIB = 1024L * 1024L
@@ -44,34 +46,34 @@ private fun CloudAccountCard(
     onAction: (CloudStorageAction) -> Unit,
 ) {
     BioCard(Modifier.fillMaxWidth()) {
-        Bt("Account & Cloud Sync", size = AppTypography.SIZE_17, bold = true)
+        Bt(stringResource(R.string.settings_cloud_title), size = AppTypography.SIZE_17, bold = true)
         val accountLabel =
             when (val session = state.session) {
-                AuthSession.Guest -> "Guest mode (offline-first local garden)"
-                is AuthSession.Authenticated -> "Signed in: ${session.user.displayName}"
+                AuthSession.Guest -> stringResource(R.string.settings_cloud_guest)
+                is AuthSession.Authenticated -> stringResource(R.string.settings_cloud_signed_in, session.user.displayName)
             }
         Bt(accountLabel, size = AppTypography.SIZE_12, tint = bp.muted)
         val syncLabel =
             when (val sync = state.syncState) {
-                SyncState.Idle -> "Sync status: Idle"
-                SyncState.Syncing -> "Sync status: Syncing..."
-                SyncState.Offline -> "Sync status: Offline"
-                is SyncState.Synced -> "Synced revision #${sync.syncedRevision}"
-                is SyncState.Error -> "Sync error: ${sync.message}"
+                SyncState.Idle -> stringResource(R.string.settings_cloud_sync_idle)
+                SyncState.Syncing -> stringResource(R.string.settings_cloud_sync_syncing)
+                SyncState.Offline -> stringResource(R.string.settings_cloud_sync_offline)
+                is SyncState.Synced -> stringResource(R.string.settings_cloud_sync_synced, sync.syncedRevision)
+                is SyncState.Error -> stringResource(R.string.settings_cloud_sync_error, sync.message)
             }
         Bt(syncLabel, size = AppTypography.SIZE_12, tint = bp.muted)
         Spacer(Modifier.height(AppDimensions.Dp12))
         Row(horizontalArrangement = Arrangement.spacedBy(AppDimensions.Dp12)) {
             if (state.session is AuthSession.Guest) {
                 BioButton(
-                    label = "Sign in with Google",
+                    label = stringResource(R.string.settings_cloud_sign_in_google),
                     onClick = { onAction(CloudStorageAction.SignInWithGoogle) },
                     modifier = Modifier.weight(1f),
                     enabled = !state.busy,
                 )
             } else {
                 BioButton(
-                    label = "Sign out",
+                    label = stringResource(R.string.settings_cloud_sign_out),
                     onClick = { onAction(CloudStorageAction.SignOut) },
                     modifier = Modifier.weight(1f),
                     secondary = true,
@@ -79,7 +81,7 @@ private fun CloudAccountCard(
                 )
             }
             BioButton(
-                label = "Sync now",
+                label = stringResource(R.string.settings_cloud_sync_now),
                 onClick = { onAction(CloudStorageAction.TriggerSync(localRevision)) },
                 modifier = Modifier.weight(1f),
                 secondary = true,
@@ -95,8 +97,12 @@ private fun AssetPacksCard(
     onAction: (CloudStorageAction) -> Unit,
 ) {
     BioCard(Modifier.fillMaxWidth()) {
-        Bt("On-Demand Asset Packs", size = AppTypography.SIZE_17, bold = true)
-        Bt("Downloaded cache: ${formatBytes(state.cachedBytes)}", size = AppTypography.SIZE_12, tint = bp.muted)
+        Bt(stringResource(R.string.settings_cloud_assets_title), size = AppTypography.SIZE_17, bold = true)
+        Bt(
+            stringResource(R.string.settings_cloud_assets_cache, formatBytes(state.cachedBytes)),
+            size = AppTypography.SIZE_12,
+            tint = bp.muted,
+        )
         Spacer(Modifier.height(AppDimensions.Dp12))
         Column(verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp10)) {
             state.packs.forEach { pack ->
@@ -117,7 +123,7 @@ private fun AssetPacksCard(
                         AssetPackState.Bundled -> Unit
                         AssetPackState.NotDownloaded, is AssetPackState.Failed ->
                             BioButton(
-                                label = "Download",
+                                label = stringResource(R.string.settings_cloud_pack_download),
                                 onClick = { onAction(CloudStorageAction.DownloadPack(pack.id)) },
                                 secondary = true,
                                 enabled = !state.busy,
@@ -128,7 +134,7 @@ private fun AssetPacksCard(
 
                         is AssetPackState.Downloaded ->
                             BioButton(
-                                label = "Clear",
+                                label = stringResource(R.string.settings_cloud_pack_clear),
                                 onClick = { onAction(CloudStorageAction.EvictPack(pack.id)) },
                                 secondary = true,
                                 enabled = !state.busy,
@@ -140,13 +146,14 @@ private fun AssetPacksCard(
     }
 }
 
+@Composable
 private fun packStatusLabel(state: AssetPackState): String =
     when (state) {
-        AssetPackState.Bundled -> "Bundled"
-        AssetPackState.NotDownloaded -> "Not downloaded"
-        is AssetPackState.Downloading -> "Downloading ${state.progressPercent}%"
-        is AssetPackState.Downloaded -> "Downloaded"
-        is AssetPackState.Failed -> "Failed"
+        AssetPackState.Bundled -> stringResource(R.string.settings_cloud_pack_bundled)
+        AssetPackState.NotDownloaded -> stringResource(R.string.settings_cloud_pack_not_downloaded)
+        is AssetPackState.Downloading -> stringResource(R.string.settings_cloud_pack_downloading, state.progressPercent)
+        is AssetPackState.Downloaded -> stringResource(R.string.settings_cloud_pack_downloaded)
+        is AssetPackState.Failed -> stringResource(R.string.settings_cloud_pack_failed)
     }
 
 private fun formatBytes(bytes: Long): String =

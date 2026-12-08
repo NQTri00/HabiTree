@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_cloud_title">Tài khoản &amp; Đồng bộ đám mây</string>
+    <string name="settings_cloud_guest">Chế độ khách (khu vườn lưu cục bộ)</string>
+    <string name="settings_cloud_signed_in">Đã đăng nhập: %1$s</string>
+    <string name="settings_cloud_sync_idle">Trạng thái đồng bộ: Chờ</string>
+    <string name="settings_cloud_sync_syncing">Trạng thái đồng bộ: Đang đồng bộ…</string>
+    <string name="settings_cloud_sync_offline">Trạng thái đồng bộ: Ngoại tuyến</string>
+    <string name="settings_cloud_sync_synced">Đã đồng bộ bản #%1$d</string>
+    <string name="settings_cloud_sync_error">Lỗi đồng bộ: %1$s</string>
+    <string name="settings_cloud_sign_in_google">Đăng nhập Google</string>
+    <string name="settings_cloud_sign_out">Đăng xuất</string>
+    <string name="settings_cloud_sync_now">Đồng bộ ngay</string>
+    <string name="settings_cloud_assets_title">Gói tài nguyên tải theo nhu cầu</string>
+    <string name="settings_cloud_assets_cache">Bộ nhớ đệm đã tải: %1$s</string>
+    <string name="settings_cloud_pack_download">Tải về</string>
+    <string name="settings_cloud_pack_clear">Xóa đệm</string>
+    <string name="settings_cloud_pack_bundled">Có sẵn</string>
+    <string name="settings_cloud_pack_not_downloaded">Chưa tải</string>
+    <string name="settings_cloud_pack_downloading">Đang tải %1$d%%</string>
+    <string name="settings_cloud_pack_downloaded">Đã tải</string>
+    <string name="settings_cloud_pack_failed">Thất bại</string>
+</resources>

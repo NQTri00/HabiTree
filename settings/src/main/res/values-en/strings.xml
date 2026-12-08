@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_cloud_title">Account &amp; Cloud Sync</string>
+    <string name="settings_cloud_guest">Guest mode (offline-first local garden)</string>
+    <string name="settings_cloud_signed_in">Signed in: %1$s</string>
+    <string name="settings_cloud_sync_idle">Sync status: Idle</string>
+    <string name="settings_cloud_sync_syncing">Sync status: Syncing…</string>
+    <string name="settings_cloud_sync_offline">Sync status: Offline</string>
+    <string name="settings_cloud_sync_synced">Synced revision #%1$d</string>
+    <string name="settings_cloud_sync_error">Sync error: %1$s</string>
+    <string name="settings_cloud_sign_in_google">Sign in with Google</string>
+    <string name="settings_cloud_sign_out">Sign out</string>
+    <string name="settings_cloud_sync_now">Sync now</string>
+    <string name="settings_cloud_assets_title">On-Demand Asset Packs</string>
+    <string name="settings_cloud_assets_cache">Downloaded cache: %1$s</string>
+    <string name="settings_cloud_pack_download">Download</string>
+    <string name="settings_cloud_pack_clear">Clear</string>
+    <string name="settings_cloud_pack_bundled">Bundled</string>
+    <string name="settings_cloud_pack_not_downloaded">Not downloaded</string>
+    <string name="settings_cloud_pack_downloading">Downloading %1$d%%</string>
+    <string name="settings_cloud_pack_downloaded">Downloaded</string>
+    <string name="settings_cloud_pack_failed">Failed</string>
+</resources>

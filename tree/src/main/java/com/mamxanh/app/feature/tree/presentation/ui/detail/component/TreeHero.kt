@@ -116,7 +116,11 @@ fun TreeHero(
             contentAlignment = Alignment.Center,
         ) {
             val plantHeight = if (home) artHeight else artHeight - AppDimensions.Dp12
-            val artwork = Modifier.height(plantHeight).fillMaxWidth().plantGrowthMotion(dead = dead, interactive = !home)
+            val artwork =
+                Modifier
+                    .height(plantHeight)
+                    .fillMaxWidth()
+                    .plantGrowthMotion(species = state.species, dead = dead, interactive = !home)
             TreeHeroPlantShadow(state.species, artwork, dead, p.hue)
             MattedGrowthPlantArtwork(state.species, state.stage, state.stages, artwork, dead)
             val accessory = state.accessoryIcon

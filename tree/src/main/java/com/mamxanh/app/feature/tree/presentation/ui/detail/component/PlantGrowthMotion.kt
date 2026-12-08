@@ -2,6 +2,7 @@ package com.mamxanh.app.feature.tree.presentation.ui.detail.component
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
@@ -25,36 +26,91 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.tooling.preview.Preview
 import com.mamxanh.app.core.components.design.AppDimensions
 import kotlinx.coroutines.launch
+import kotlin.math.PI
+import kotlin.math.pow
+import kotlin.math.sin
 
-private const val BREEZE_SWAY_DEGREES = 1.6f
-private const val BREEZE_DURATION_MS = 3200
-private const val BREATHE_SCALE_MAX = 1.012f
+private enum class PlantMotionCategory {
+    STATIC,
+    SUCCULENT,
+    GRASS,
+    BROADLEAF,
+    WOODY,
+}
+
+private data class WindProfile(
+    val breezeMinDeg: Float,
+    val breezeMaxDeg: Float,
+    val breezePeriodMs: Int,
+    val gustAmpDeg: Float,
+    val gustPeriodMs: Int,
+    val breatheScaleMax: Float,
+    val pokeImpulseDeg: Float,
+)
+
 private const val BREATHE_DURATION_MS = 4000
-private const val POKE_IMPULSE_DEGREES = 5.5f
 private const val HINGE_PIVOT_Y = 0.92f
+private const val GUST_SHARPNESS = 4.0
+
+private fun motionCategoryFor(species: String): PlantMotionCategory =
+    when (species) {
+        "cactus" -> PlantMotionCategory.STATIC
+        "aloe", "snake", "succulent" -> PlantMotionCategory.SUCCULENT
+        "lavender" -> PlantMotionCategory.GRASS
+        "pilea", "monstera", "ficus" -> PlantMotionCategory.BROADLEAF
+        else -> PlantMotionCategory.WOODY
+    }
+
+private fun windProfileFor(category: PlantMotionCategory): WindProfile? =
+    when (category) {
+        PlantMotionCategory.STATIC -> null
+        PlantMotionCategory.SUCCULENT -> WindProfile(0f, 0f, 4000, 0f, 9000, 1.015f, 2.5f)
+        PlantMotionCategory.GRASS -> WindProfile(-1.4f, 2.8f, 2600, 2.2f, 7500, 1.010f, 6.5f)
+        PlantMotionCategory.BROADLEAF -> WindProfile(-1.0f, 2.0f, 3000, 1.5f, 8200, 1.012f, 5.5f)
+        PlantMotionCategory.WOODY -> WindProfile(-0.9f, 1.8f, 3400, 1.4f, 8800, 1.010f, 5.0f)
+    }
 
 internal fun Modifier.plantGrowthMotion(
+    species: String,
     dead: Boolean,
     interactive: Boolean,
 ): Modifier =
     composed {
-        if (dead || LocalInspectionMode.current) {
+        val profile = windProfileFor(motionCategoryFor(species))
+        if (dead || profile == null || LocalInspectionMode.current) {
             return@composed this
         }
-        val transition = rememberInfiniteTransition(label = "plant-breeze")
+        val transition = rememberInfiniteTransition(label = "plant-wind")
         val breezeAngle by transition.animateFloat(
-            initialValue = -BREEZE_SWAY_DEGREES,
-            targetValue = BREEZE_SWAY_DEGREES,
+            initialValue = profile.breezeMinDeg,
+            targetValue = profile.breezeMaxDeg,
             animationSpec =
                 infiniteRepeatable(
-                    animation = tween(BREEZE_DURATION_MS, easing = FastOutSlowInEasing),
+                    animation = tween(profile.breezePeriodMs, easing = FastOutSlowInEasing),
                     repeatMode = RepeatMode.Reverse,
                 ),
             label = "breeze-angle",
         )
+        val gustPhase by transition.animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec =
+                infiniteRepeatable(
+                    animation = tween(profile.gustPeriodMs, easing = LinearEasing),
+                    repeatMode = RepeatMode.Restart,
+                ),
+            label = "gust-phase",
+        )
+        val gustAngle =
+            if (profile.gustAmpDeg > 0f) {
+                val wave = sin(gustPhase * PI).coerceAtLeast(0.0).pow(GUST_SHARPNESS)
+                (wave * profile.gustAmpDeg).toFloat()
+            } else {
+                0f
+            }
         val breatheScale by transition.animateFloat(
             initialValue = 1f,
-            targetValue = BREATHE_SCALE_MAX,
+            targetValue = profile.breatheScaleMax,
             animationSpec =
                 infiniteRepeatable(
                     animation = tween(BREATHE_DURATION_MS, easing = FastOutSlowInEasing),
@@ -69,7 +125,7 @@ internal fun Modifier.plantGrowthMotion(
             if (interactive) {
                 Modifier.clickable(interactionSource = interaction, indication = null) {
                     scope.launch {
-                        pokeAngle.snapTo(POKE_IMPULSE_DEGREES)
+                        pokeAngle.snapTo(profile.pokeImpulseDeg)
                         pokeAngle.animateTo(
                             targetValue = 0f,
                             animationSpec =
@@ -85,7 +141,7 @@ internal fun Modifier.plantGrowthMotion(
             }
         this.then(pokeModifier).graphicsLayer {
             transformOrigin = TransformOrigin(0.5f, HINGE_PIVOT_Y)
-            rotationZ = breezeAngle + pokeAngle.value
+            rotationZ = breezeAngle + gustAngle + pokeAngle.value
             scaleY = breatheScale
         }
     }
@@ -93,5 +149,5 @@ internal fun Modifier.plantGrowthMotion(
 @Preview(showBackground = true)
 @Composable
 private fun PlantGrowthMotionPreview() {
-    Box(Modifier.size(AppDimensions.Dp48).plantGrowthMotion(dead = false, interactive = true))
+    Box(Modifier.size(AppDimensions.Dp48).plantGrowthMotion(species = "cherry", dead = false, interactive = true))
 }
