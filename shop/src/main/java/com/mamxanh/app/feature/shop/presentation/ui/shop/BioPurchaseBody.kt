@@ -43,8 +43,8 @@ fun BioPurchaseBody(
                 Modifier.size(AppDimensions.Dp90),
             )
         } else {
-            Box(Modifier.size(AppDimensions.Dp48), contentAlignment = Alignment.Center) {
-                Bi(if (permanent) "water" else "fertilizer", size = AppIcons.SIZE_32)
+            Box(Modifier.width(AppDimensions.Dp20), contentAlignment = Alignment.Center) {
+                Bi(if (permanent) "water" else "fertilizer", size = AppIcons.SIZE_20)
             }
         }
         Column(Modifier.weight(1f)) {
