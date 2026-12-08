@@ -117,32 +117,81 @@ fun BioGardenScreen(
             padding = GardenTokens.PLOT_CARD_PADDING,
             onClick = { onAction(GardenAction.Plot(entry)) },
         ) {
-            if (t == null) {
-                Spacer(Modifier.weight(1f))
-            }
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .height(
-                        if (emptyPlot) GardenTokens.EmptyPlotArtworkHeight else GardenTokens.PlotArtworkHeight,
-                    ).background(if (locked)AppColors.Transparent else bp.soft, bioShape(GardenTokens.PLOT_ARTWORK_RADIUS)),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (t != null)BioPlant(t.species, Modifier.fillMaxSize(), t.dead)else Bi("plus", size = GardenTokens.EMPTY_PLOT_ICON_SIZE)
-                if (emptyPlot) {
-                    Canvas(Modifier.fillMaxSize()) {
-                        drawRoundRect(
-                            plotLine,
-                            cornerRadius = CornerRadius(GardenTokens.PlotOutlineRadius.toPx()),
-                            style =
-                                Stroke(
-                                    GardenTokens.PlotOutlineWidth.toPx(),
-                                    pathEffect =
-                                        PathEffect.dashPathEffect(
-                                            floatArrayOf(GardenTokens.PlotOutlineDash.toPx(), GardenTokens.PlotOutlineGap.toPx()),
+            Box {
+                Column {
+                    if (t == null) {
+                        Spacer(Modifier.weight(1f))
+                    }
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(
+                                if (emptyPlot) GardenTokens.EmptyPlotArtworkHeight else GardenTokens.PlotArtworkHeight,
+                            ).background(if (locked)AppColors.Transparent else bp.soft, bioShape(GardenTokens.PLOT_ARTWORK_RADIUS)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (t != null) {
+                            BioPlant(t.species, Modifier.fillMaxSize(), t.dead)
+                        } else {
+                            Bi("plus", size = GardenTokens.EMPTY_PLOT_ICON_SIZE)
+                        }
+                        if (emptyPlot) {
+                            Canvas(Modifier.fillMaxSize()) {
+                                drawRoundRect(
+                                    plotLine,
+                                    cornerRadius = CornerRadius(GardenTokens.PlotOutlineRadius.toPx()),
+                                    style =
+                                        Stroke(
+                                            GardenTokens.PlotOutlineWidth.toPx(),
+                                            pathEffect =
+                                                PathEffect.dashPathEffect(
+                                                    floatArrayOf(GardenTokens.PlotOutlineDash.toPx(), GardenTokens.PlotOutlineGap.toPx()),
+                                                ),
                                         ),
-                                ),
+                                )
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(if (t == null) GardenTokens.VacantPlotNameTopGap else GardenTokens.PlotNameTopGap))
+                    val name =
+                        when {
+                            t != null -> t.name
+                            locked -> stringResource(R.string.copy_them_o_trong_9979ac)
+                            else -> stringResource(R.string.copy_gieo_cay_31adde)
+                        }
+                    Bt(name, size = GardenTokens.PLOT_NAME_SIZE, semi = true)
+                    if (t !=
+                        null
+                    ) {
+                        Spacer(Modifier.height(GardenTokens.PlotProgressTopGap))
+                        BioProgress(t.progress / 100f, Modifier.clearAndSetSemantics { })
+                        Bt(growthLabel, Modifier.clearAndSetSemantics { }, size = GardenTokens.PLOT_METADATA_SIZE, tint = bp.muted)
+                        Spacer(Modifier.height(GardenTokens.PlotWaterStatusTopGap))
+                        Bt(
+                            if (t.dead) {
+                                stringResource(R.string.copy_kho_heo_bf546a)
+                            } else if (t.watered) {
+                                stringResource(R.string.copy_da_tuoi_de2042)
+                            } else {
+                                stringResource(R.string.copy_can_tuoi_a0957f)
+                            },
+                            size = GardenTokens.PLOT_METADATA_SIZE,
+                            tint = bp.muted,
                         )
+                    } else {
+                        Bt(
+                            if (locked) {
+                                stringResource(
+                                    R.string.copy_0_xu_251e68,
+                                    entry.price ?: 0,
+                                )
+                            } else {
+                                stringResource(R.string.copy_mot_khoi_dau_moi_280995)
+                            },
+                            size = GardenTokens.PLOT_METADATA_SIZE,
+                            tint = bp.muted,
+                        )
+                        Spacer(Modifier.weight(1f))
                     }
                 }
                 if (!locked) {
@@ -154,45 +203,6 @@ fun BioGardenScreen(
                         mono = true,
                     )
                 }
-            }
-            Spacer(Modifier.height(if (t == null) GardenTokens.VacantPlotNameTopGap else GardenTokens.PlotNameTopGap))
-            Bt(
-                t?.name ?: if (locked)stringResource(R.string.copy_them_o_trong_9979ac) else stringResource(R.string.copy_gieo_cay_31adde),
-                size = GardenTokens.PLOT_NAME_SIZE,
-                semi = true,
-            )
-            if (t !=
-                null
-            ) {
-                Spacer(Modifier.height(GardenTokens.PlotProgressTopGap))
-                BioProgress(t.progress / 100f, Modifier.clearAndSetSemantics { })
-                Bt(growthLabel, Modifier.clearAndSetSemantics { }, size = GardenTokens.PLOT_METADATA_SIZE, tint = bp.muted)
-                Spacer(Modifier.height(GardenTokens.PlotWaterStatusTopGap))
-                Bt(
-                    if (t.dead) {
-                        stringResource(R.string.copy_kho_heo_bf546a)
-                    } else if (t.watered) {
-                        stringResource(R.string.copy_da_tuoi_de2042)
-                    } else {
-                        stringResource(R.string.copy_can_tuoi_a0957f)
-                    },
-                    size = GardenTokens.PLOT_METADATA_SIZE,
-                    tint = bp.muted,
-                )
-            } else {
-                Bt(
-                    if (locked) {
-                        stringResource(
-                            R.string.copy_0_xu_251e68,
-                            entry.price ?: 0,
-                        )
-                    } else {
-                        stringResource(R.string.copy_mot_khoi_dau_moi_280995)
-                    },
-                    size = GardenTokens.PLOT_METADATA_SIZE,
-                    tint = bp.muted,
-                )
-                Spacer(Modifier.weight(1f))
             }
         }
     }
