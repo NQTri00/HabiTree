@@ -5,6 +5,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
@@ -17,6 +19,8 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.tooling.preview.Preview
 import com.mamxanh.app.core.components.design.AppDimensions
 import com.mamxanh.app.core.components.design.BioPlant
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 private val MATTED_SPECIES =
     setOf("pine", "cactus", "pilea", "lavender", "snake", "aloe", "mandarin", "cherry")
@@ -39,15 +43,19 @@ internal fun MattedGrowthPlantArtwork(
         (((stage - 1).coerceAtLeast(0) * (MAX_STAGE_INDEX - 1)) / (stages - 1).coerceAtLeast(1) + 1)
             .coerceIn(1, MAX_STAGE_INDEX)
     val context = LocalContext.current
-    val bitmap: ImageBitmap? =
-        remember(species, stageIndex) {
-            runCatching {
-                context.assets.open("plant_growth/$species/stage_$stageIndex.png").use { stream ->
-                    BitmapFactory.decodeStream(stream)?.asImageBitmap()
+    val bitmap: ImageBitmap? by
+        produceState<ImageBitmap?>(initialValue = null, species, stageIndex) {
+            value =
+                withContext(Dispatchers.IO) {
+                    runCatching {
+                        context.assets.open("plant_growth/$species/stage_$stageIndex.png").use { stream ->
+                            BitmapFactory.decodeStream(stream)?.asImageBitmap()
+                        }
+                    }.getOrNull()
                 }
-            }.getOrNull()
         }
-    if (bitmap == null) {
+    val decoded = bitmap
+    if (decoded == null) {
         BioPlant(species, modifier, dead)
         return
     }
@@ -60,7 +68,7 @@ internal fun MattedGrowthPlantArtwork(
             }
         }
     Image(
-        bitmap = bitmap,
+        bitmap = decoded,
         contentDescription = null,
         modifier = modifier,
         contentScale = ContentScale.Fit,

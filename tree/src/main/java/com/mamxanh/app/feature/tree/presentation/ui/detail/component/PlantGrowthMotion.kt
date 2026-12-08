@@ -1,5 +1,6 @@
 package com.mamxanh.app.feature.tree.presentation.ui.detail.component
 
+import android.provider.Settings
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
@@ -22,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.tooling.preview.Preview
 import com.mamxanh.app.core.components.design.AppDimensions
@@ -77,7 +79,14 @@ internal fun Modifier.plantGrowthMotion(
 ): Modifier =
     composed {
         val profile = windProfileFor(motionCategoryFor(species))
-        if (dead || profile == null || LocalInspectionMode.current) {
+        val context = LocalContext.current
+        val reducedMotion =
+            remember(context) {
+                runCatching {
+                    Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+                }.getOrDefault(false)
+            }
+        if (dead || profile == null || reducedMotion || LocalInspectionMode.current) {
             return@composed this
         }
         val transition = rememberInfiniteTransition(label = "plant-wind")

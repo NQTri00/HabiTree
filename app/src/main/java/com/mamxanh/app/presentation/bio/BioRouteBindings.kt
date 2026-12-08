@@ -5,7 +5,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.unit.Dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.mamxanh.app.core.components.design.LocalBioExpanded
 import com.mamxanh.app.core.components.design.bioDisplayDate
 import com.mamxanh.app.feature.catalog.presentation.navigation.LocalEncyclopediaRouteContent
@@ -111,10 +114,13 @@ internal fun BioRouteBindings(
                 val backup by model.state.collectAsStateWithLifecycle()
                 val cloudModel: CloudStorageViewModel = koinViewModel()
                 val cloudState by cloudModel.state.collectAsStateWithLifecycle()
-                LaunchedEffect(cloudModel) {
-                    cloudModel.events.collect { event ->
-                        when (event) {
-                            is CloudStorageEvent.Feedback -> ui.show(event.message)
+                val lifecycleOwner = LocalLifecycleOwner.current
+                LaunchedEffect(cloudModel, lifecycleOwner) {
+                    lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                        cloudModel.events.collect { event ->
+                            when (event) {
+                                is CloudStorageEvent.Feedback -> ui.show(event.message)
+                            }
                         }
                     }
                 }
