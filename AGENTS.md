@@ -1,3 +1,15 @@
+# Autonomous execution
+
+Do not ask the user for confirmation or next-step choices. If a required fix, verification step, or improvement is identified within scope, execute it directly, verify it, and report the verified result.
+
+# Workspace map & web-first UI workflow
+
+Treat all of `E:\Workspace` as one project space:
+- `E:\Workspace\mamxanh-redesign`: UI/UX design source of truth (phone-only web prototype using `ui-ux-pro-max` + `MASTER.md`). For any UI change, update `mamxanh-redesign` first, run `package-html.py`, render and visually inspect the browser screenshot, then align Android in `E:\Workspace\thuc-tap-sinh` and visually inspect fresh `android preview render` PNGs side by side.
+- `E:\Workspace\plant-growth-layers` & `E:\Workspace\scripts`: plant growth GIF extraction, matting, per-species wind/motion components, and interactive HTML asset pipeline.
+- `E:\Workspace\thuc-tap-sinh`: Android + KMP codebase under `.agent/` Clean Architecture + MVI + KMP.
+- `E:\Workspace\habitree-architecture-evidence`: verified build, hierarchy, and visual comparison evidence.
+
 # Android project rules
 
 Read [the Android agent guide](.agent/README.md) and the relevant guides under
