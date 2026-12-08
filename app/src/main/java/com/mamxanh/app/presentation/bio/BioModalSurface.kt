@@ -56,13 +56,15 @@ private object ModalTokens {
 @Composable
 private fun BioModalSurfacePreview() {
     BioModalSurface(
-        title = "Restore backup",
+        title = stringResource(R.string.copy_khoi_phuc_ban_an_toan_9361dd),
         busy = false,
         message = "",
         scrollToBottom = false,
         dismiss = {},
-        content = { Text("Choose a backup to restore.", color = bp.muted, fontSize = AppTypography.Sp14) },
-        footer = { BioButton("Cancel", {}, Modifier.fillMaxWidth(), secondary = true) },
+        content = {
+            Text(stringResource(R.string.copy_chon_tep_sao_luu_truoc_71112e), color = bp.muted, fontSize = AppTypography.Sp14)
+        },
+        footer = { BioButton(stringResource(R.string.copy_huy_74fcd3), {}, Modifier.fillMaxWidth(), secondary = true) },
     )
 }
 
