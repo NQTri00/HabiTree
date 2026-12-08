@@ -1,3 +1,7 @@
+# Mandatory Superpowers skill workflow
+
+Before any action, file exploration, or response, check applicable skills and read their `SKILL.md` first (starting with `using-superpowers`). Run process skills first (`brainstorming` / `systematic-debugging` / `writing-plans`), then domain/implementation skills (`plant-growth-layers`, `ui-ux-pro-max`, `compose-preview`), and always finish with `verification-before-completion` (fresh evidence before any claim). Announce `"Using [skill] to [purpose]"` and track every checklist step explicitly.
+
 # Autonomous execution
 
 Do not ask the user for confirmation or next-step choices. If a required fix, verification step, or improvement is identified within scope, execute it directly, verify it, and report the verified result.
