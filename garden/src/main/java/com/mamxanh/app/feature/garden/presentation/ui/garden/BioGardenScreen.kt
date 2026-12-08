@@ -30,6 +30,7 @@ private object GardenTokens {
     val PlotOutlineDash = AppDimensions.Dp3
     val PlotOutlineGap = AppDimensions.Dp3
     val PlotNameTopGap = AppDimensions.Dp25
+    val VacantPlotNameTopGap = AppDimensions.Dp14
     val PlotProgressTopGap = AppDimensions.Dp6
     val PlotWaterStatusTopGap = AppDimensions.Dp16
     const val EMPTY_PLOT_ALPHA = AppOpacity.VALUE_5
@@ -116,6 +117,9 @@ fun BioGardenScreen(
             padding = GardenTokens.PLOT_CARD_PADDING,
             onClick = { onAction(GardenAction.Plot(entry)) },
         ) {
+            if (t == null) {
+                Spacer(Modifier.weight(1f))
+            }
             Box(
                 Modifier
                     .fillMaxWidth()
@@ -151,7 +155,7 @@ fun BioGardenScreen(
                     )
                 }
             }
-            Spacer(Modifier.height(GardenTokens.PlotNameTopGap))
+            Spacer(Modifier.height(if (t == null) GardenTokens.VacantPlotNameTopGap else GardenTokens.PlotNameTopGap))
             Bt(
                 t?.name ?: if (locked)stringResource(R.string.copy_them_o_trong_9979ac) else stringResource(R.string.copy_gieo_cay_31adde),
                 size = GardenTokens.PLOT_NAME_SIZE,
@@ -188,6 +192,7 @@ fun BioGardenScreen(
                     size = GardenTokens.PLOT_METADATA_SIZE,
                     tint = bp.muted,
                 )
+                Spacer(Modifier.weight(1f))
             }
         }
     }
