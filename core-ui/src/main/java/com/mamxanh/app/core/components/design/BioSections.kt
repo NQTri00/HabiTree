@@ -249,7 +249,10 @@ import com.mamxanh.core.ui.R
     }
 }
 
-@Composable fun BioFacts(values: List<Pair<String, String>>) {
+@Composable fun BioFacts(
+    values: List<Pair<String, String>>,
+    valueWeight: Float = 1f,
+) {
     Column {
         values.forEachIndexed { i, (label, value) ->
             if (i >
@@ -262,7 +265,7 @@ import com.mamxanh.core.ui.R
                 horizontalArrangement = Arrangement.spacedBy(AppDimensions.Dp12),
             ) {
                 Bt(label, Modifier.weight(1f), size = AppTypography.SIZE_12, tint = bp.muted)
-                Bt(bioDisplayDate(value), Modifier.weight(1f), size = AppTypography.SIZE_12, align = TextAlign.End)
+                Bt(bioDisplayDate(value), Modifier.weight(valueWeight), size = AppTypography.SIZE_12, align = TextAlign.End)
             }
         }
     }

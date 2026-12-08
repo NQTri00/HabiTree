@@ -16,12 +16,15 @@ import com.mamxanh.app.core.components.design.*
 import com.mamxanh.app.feature.catalog.presentation.model.SpeciesDisplay
 import com.mamxanh.core.ui.R
 
+private const val LARGE_TEXT_FACT_VALUE_WEIGHT = 1.25f
+
 @Composable
 fun SpeciesScreen(
     state: SpeciesDisplay,
     onTree: (String) -> Unit,
     onShop: () -> Unit,
 ) {
+    val largeText = LocalDensity.current.fontScale > AppThemeEffects.LARGE_FONT_SCALE
     BioCard(Modifier.fillMaxWidth(), bp.soft, padding = AppSpacing.VALUE_18, radius = AppRadii.VALUE_26) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             BioTag(
@@ -41,7 +44,7 @@ fun SpeciesScreen(
         }
     }
     BioSection(stringResource(R.string.copy_cac_giai_doan_0_1_bee217, state.highest, state.stages))
-    BioGrid(state.stages, if (LocalDensity.current.fontScale > AppThemeEffects.LARGE_FONT_SCALE) 2 else 3) { index, modifier ->
+    BioGrid(state.stages, if (largeText) 2 else 3) { index, modifier ->
         val reached = index < state.highest
         val status = stringResource(if (reached) R.string.copy_da_dat_1b9e88 else R.string.copy_chua_dat_f4aa8f)
         Column(
@@ -73,6 +76,7 @@ fun SpeciesScreen(
                 stringResource(R.string.copy_cay_cao_nhat_dang_song_7d778f) to
                     (state.highestTree?.let { "$it/${state.stages}" } ?: stringResource(R.string.copy_chua_co_bc2b97)),
             ),
+            valueWeight = if (largeText) LARGE_TEXT_FACT_VALUE_WEIGHT else 1f,
         )
     }
     BioDetails(stringResource(R.string.copy_cham_soc_loai_f520bc)) {
