@@ -11,7 +11,7 @@ enum class AssetPackKind {
     STARTER_CORE,
     SPECIES_ART,
     GROWTH_ANIMATION,
-    SEASONAL_THEME,
+    BOTANICAL_THEME,
     AMBIENT_AUDIO,
 }
 

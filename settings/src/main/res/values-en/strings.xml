@@ -20,4 +20,8 @@
     <string name="settings_cloud_pack_downloading">Downloading %1$d%%</string>
     <string name="settings_cloud_pack_downloaded">Downloaded</string>
     <string name="settings_cloud_pack_failed">Failed</string>
+    <string name="settings_cloud_event_signed_out">Signed out to Guest mode</string>
+    <string name="settings_cloud_event_sync_complete">Cloud sync complete</string>
+    <string name="settings_cloud_event_pack_downloaded">Downloaded %1$s</string>
+    <string name="settings_cloud_event_pack_cleared">Cleared cache for %1$s</string>
 </resources>

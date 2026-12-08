@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -115,12 +116,31 @@ internal fun BioRouteBindings(
                 val cloudModel: CloudStorageViewModel = koinViewModel()
                 val cloudState by cloudModel.state.collectAsStateWithLifecycle()
                 val lifecycleOwner = LocalLifecycleOwner.current
+                val context = LocalContext.current
                 LaunchedEffect(cloudModel, lifecycleOwner) {
                     lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                         cloudModel.events.collect { event ->
-                            when (event) {
-                                is CloudStorageEvent.Feedback -> ui.show(event.message)
-                            }
+                            val message =
+                                when (event) {
+                                    is CloudStorageEvent.SignedIn ->
+                                        context.getString(com.mamxanh.feature.settings.R.string.settings_cloud_signed_in, event.displayName)
+                                    CloudStorageEvent.SignedOut ->
+                                        context.getString(com.mamxanh.feature.settings.R.string.settings_cloud_event_signed_out)
+                                    CloudStorageEvent.SyncComplete ->
+                                        context.getString(com.mamxanh.feature.settings.R.string.settings_cloud_event_sync_complete)
+                                    is CloudStorageEvent.PackDownloaded ->
+                                        context.getString(
+                                            com.mamxanh.feature.settings.R.string.settings_cloud_event_pack_downloaded,
+                                            event.packId,
+                                        )
+                                    is CloudStorageEvent.PackCleared ->
+                                        context.getString(
+                                            com.mamxanh.feature.settings.R.string.settings_cloud_event_pack_cleared,
+                                            event.packId,
+                                        )
+                                    is CloudStorageEvent.OperationError -> event.message
+                                }
+                            ui.show(message)
                         }
                     }
                 }

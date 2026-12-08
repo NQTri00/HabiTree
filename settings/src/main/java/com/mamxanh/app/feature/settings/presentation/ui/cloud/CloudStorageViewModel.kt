@@ -49,8 +49,8 @@ class CloudStorageViewModel(
         mutableState.value = state.value.copy(busy = true)
         viewModelScope.launch {
             when (val result = signInWithGoogle()) {
-                is RepositoryResult.Error -> emitEvent(CloudStorageEvent.Feedback(result.message))
-                is RepositoryResult.Success -> emitEvent(CloudStorageEvent.Feedback("Signed in as ${result.value.user.displayName}"))
+                is RepositoryResult.Error -> emitEvent(CloudStorageEvent.OperationError(result.message))
+                is RepositoryResult.Success -> emitEvent(CloudStorageEvent.SignedIn(result.value.user.displayName))
             }
             refreshSnapshot()
         }
@@ -61,7 +61,7 @@ class CloudStorageViewModel(
         mutableState.value = state.value.copy(busy = true)
         viewModelScope.launch {
             signOut()
-            emitEvent(CloudStorageEvent.Feedback("Signed out to Guest mode"))
+            emitEvent(CloudStorageEvent.SignedOut)
             refreshSnapshot()
         }
     }
@@ -71,8 +71,8 @@ class CloudStorageViewModel(
         mutableState.value = state.value.copy(busy = true)
         viewModelScope.launch {
             when (val result = triggerCloudSync(localRevision)) {
-                is RepositoryResult.Error -> emitEvent(CloudStorageEvent.Feedback(result.message))
-                is RepositoryResult.Success -> emitEvent(CloudStorageEvent.Feedback("Cloud sync complete"))
+                is RepositoryResult.Error -> emitEvent(CloudStorageEvent.OperationError(result.message))
+                is RepositoryResult.Success -> emitEvent(CloudStorageEvent.SyncComplete)
             }
             refreshSnapshot()
         }
@@ -83,8 +83,8 @@ class CloudStorageViewModel(
         mutableState.value = state.value.copy(busy = true)
         viewModelScope.launch {
             when (val result = downloadAssetPack(id) { refreshSnapshot() }) {
-                is RepositoryResult.Error -> emitEvent(CloudStorageEvent.Feedback(result.message))
-                is RepositoryResult.Success -> emitEvent(CloudStorageEvent.Feedback("Downloaded ${id.value}"))
+                is RepositoryResult.Error -> emitEvent(CloudStorageEvent.OperationError(result.message))
+                is RepositoryResult.Success -> emitEvent(CloudStorageEvent.PackDownloaded(id.value))
             }
             refreshSnapshot()
         }
@@ -95,8 +95,8 @@ class CloudStorageViewModel(
         mutableState.value = state.value.copy(busy = true)
         viewModelScope.launch {
             when (val result = evictAssetPack(id)) {
-                is RepositoryResult.Error -> emitEvent(CloudStorageEvent.Feedback(result.message))
-                is RepositoryResult.Success -> emitEvent(CloudStorageEvent.Feedback("Cleared cache for ${id.value}"))
+                is RepositoryResult.Error -> emitEvent(CloudStorageEvent.OperationError(result.message))
+                is RepositoryResult.Success -> emitEvent(CloudStorageEvent.PackCleared(id.value))
             }
             refreshSnapshot()
         }

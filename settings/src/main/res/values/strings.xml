@@ -20,4 +20,8 @@
     <string name="settings_cloud_pack_downloading">Đang tải %1$d%%</string>
     <string name="settings_cloud_pack_downloaded">Đã tải</string>
     <string name="settings_cloud_pack_failed">Thất bại</string>
+    <string name="settings_cloud_event_signed_out">Đã chuyển về chế độ khách</string>
+    <string name="settings_cloud_event_sync_complete">Đã hoàn tất đồng bộ đám mây</string>
+    <string name="settings_cloud_event_pack_downloaded">Đã tải gói %1$s</string>
+    <string name="settings_cloud_event_pack_cleared">Đã xóa bộ nhớ đệm %1$s</string>
 </resources>

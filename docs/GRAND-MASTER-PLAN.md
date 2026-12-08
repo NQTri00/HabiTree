@@ -43,7 +43,7 @@ Every new capability must strictly follow:
   - Data implementation in `:core-data`: `OfflineFirstCloudSyncRepository` with pluggable `RemoteSyncTransport` port (Firestore / Supabase / Ktor REST), tracking local storage revisions and degrading gracefully when offline.
 
 ### Phase D — Remote Config, Push Notifications & Production Hardening (Requires External Credentials)
-- **Remote Config (`:core-config`)**: Feature flags, seasonal events, and dynamic catalog updates.
+- **Remote Config (`:core-config`)**: Feature flags, botanical events, and dynamic catalog updates (no seasonal art/themes per `economy-and-growth-balancing.md`).
 - **Push Notifications**: FCM alongside existing local reminders, deep-linked via Navigation 3 typed keys.
 - **Production Networking (`M06`)**: Production API base URL, auth token interceptor, and certificate pin rotation.
 - **Independent Repository Publication (`M05`)**: Publish the 19 split modules to authorized GitHub/Maven destinations.

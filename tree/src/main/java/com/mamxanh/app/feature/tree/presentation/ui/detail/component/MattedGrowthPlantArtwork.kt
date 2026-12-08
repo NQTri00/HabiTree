@@ -1,6 +1,7 @@
 package com.mamxanh.app.feature.tree.presentation.ui.detail.component
 
 import android.graphics.BitmapFactory
+import android.util.LruCache
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -26,6 +27,9 @@ private val MATTED_SPECIES =
     setOf("pine", "cactus", "pilea", "lavender", "snake", "aloe", "mandarin", "cherry")
 
 private const val MAX_STAGE_INDEX = 4
+private const val BITMAP_CACHE_CAPACITY = 16
+
+private val plantBitmapCache = LruCache<String, ImageBitmap>(BITMAP_CACHE_CAPACITY)
 
 @Composable
 internal fun MattedGrowthPlantArtwork(
@@ -43,16 +47,23 @@ internal fun MattedGrowthPlantArtwork(
         (((stage - 1).coerceAtLeast(0) * (MAX_STAGE_INDEX - 1)) / (stages - 1).coerceAtLeast(1) + 1)
             .coerceIn(1, MAX_STAGE_INDEX)
     val context = LocalContext.current
+    val cacheKey = "$species:$stageIndex"
     val bitmap: ImageBitmap? by
-        produceState<ImageBitmap?>(initialValue = null, species, stageIndex) {
-            value =
-                withContext(Dispatchers.IO) {
-                    runCatching {
-                        context.assets.open("plant_growth/$species/stage_$stageIndex.png").use { stream ->
-                            BitmapFactory.decodeStream(stream)?.asImageBitmap()
-                        }
-                    }.getOrNull()
+        produceState<ImageBitmap?>(initialValue = plantBitmapCache.get(cacheKey), cacheKey) {
+            if (value == null) {
+                val loaded =
+                    withContext(Dispatchers.IO) {
+                        runCatching {
+                            context.assets.open("plant_growth/$species/stage_$stageIndex.png").use { stream ->
+                                BitmapFactory.decodeStream(stream)?.asImageBitmap()
+                            }
+                        }.getOrNull()
+                    }
+                if (loaded != null) {
+                    plantBitmapCache.put(cacheKey, loaded)
                 }
+                value = loaded
+            }
         }
     val decoded = bitmap
     if (decoded == null) {

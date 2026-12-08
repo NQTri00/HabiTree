@@ -1,5 +1,6 @@
 package com.mamxanh.app.presentation.bio
 
+import android.provider.Settings
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -16,6 +17,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.SaveableStateHolder
 import androidx.compose.ui.*
 import androidx.compose.ui.graphics.*
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.*
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
@@ -38,7 +40,14 @@ internal fun BioRouteDisplay(
     focusSetupGap: Dp? = null,
 ) {
     val backStack = remember(ui.backStack, routes) { ui.backStack.map(routes::keyFor) }
-    val animateTransitions = world.native
+    val context = LocalContext.current
+    val reducedMotion =
+        remember(context) {
+            runCatching {
+                Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+            }.getOrDefault(false)
+        }
+    val animateTransitions = world.native && !reducedMotion
     NavDisplay(
         backStack = backStack,
         modifier = modifier,

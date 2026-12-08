@@ -1,5 +1,6 @@
 package com.mamxanh.app.feature.settings.presentation.ui.cloud
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,6 +22,7 @@ import com.mamxanh.app.core.domain.assets.AssetPackId
 import com.mamxanh.app.core.domain.assets.AssetPackKind
 import com.mamxanh.app.core.domain.assets.AssetPackState
 import com.mamxanh.app.core.domain.auth.AuthSession
+import com.mamxanh.app.core.domain.auth.AuthUser
 import com.mamxanh.app.core.domain.sync.SyncState
 import com.mamxanh.feature.settings.R
 
@@ -188,6 +190,31 @@ private fun CloudStorageScreenPreview() {
                     ),
             ),
         localRevision = 1L,
+        onAction = {},
+    )
+}
+
+@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun CloudStorageScreenAuthenticatedDarkPreview() {
+    CloudStorageScreen(
+        state =
+            CloudStorageState(
+                session = AuthSession.Authenticated(AuthUser("u1", "Tri", "tri@example.test"), 999_999L),
+                syncState = SyncState.Synced(123_456L, 12L),
+                cachedBytes = 12_500_000L,
+                packs =
+                    listOf(
+                        AssetPackRow(
+                            id = AssetPackId("species-sakura-growth"),
+                            kind = AssetPackKind.GROWTH_ANIMATION,
+                            sizeBytes = 12_500_000L,
+                            bundled = false,
+                            state = AssetPackState.Downloaded("/cache/sakura", "abc", 12_500_000L),
+                        ),
+                    ),
+            ),
+        localRevision = 12L,
         onAction = {},
     )
 }
