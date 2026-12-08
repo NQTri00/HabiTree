@@ -118,7 +118,7 @@ fun TreeHero(
             val plantHeight = if (home) artHeight else artHeight - AppDimensions.Dp12
             val artwork = Modifier.height(plantHeight).fillMaxWidth().plantGrowthMotion(dead = dead, interactive = !home)
             TreeHeroPlantShadow(state.species, artwork, dead, p.hue)
-            BioPlant(state.species, artwork, dead)
+            MattedGrowthPlantArtwork(state.species, state.stage, state.stages, artwork, dead)
             val accessory = state.accessoryIcon
             if (accessory != null &&
                 !dead
