@@ -152,7 +152,6 @@ import org.koin.androidx.compose.koinViewModel
         compactHeader =
             when (type) {
                 "tree-picker", "permission-choice", "permission-settings", "recover" -> true
-                "purchase" -> !seed
                 else -> false
             },
         licenseHeader = type == "license",
