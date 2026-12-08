@@ -71,4 +71,4 @@
 
 - [x] **Step 1:** Record Track 1 verification evidence, APK SHA-256 digests, emulator pass counts, and remaining external blockers (`M05`, `M06`) / Track 3 parity scope (`Job 4` / `V02`).
 - [x] **Step 2:** Commit and push clean Track 1 checkpoint on `y-tuong/quangtri` (no APK binaries in Git).
-- [ ] **Step 3:** Publish Track 1 GitHub release with both verified Debug and Full Access APKs and verify uploaded asset digests.
+- [x] **Step 3:** Publish Track 1 GitHub release with both verified Debug and Full Access APKs and verify uploaded asset digests *(PUBLISHED: [android-track1-migration-bbe1e81](https://github.com/NQTri00/HabiTree/releases/tag/android-track1-migration-bbe1e81), both `HabiTree-debug-bbe1e81.apk` and `HabiTree-fullAccess-bbe1e81.apk` uploaded)*.

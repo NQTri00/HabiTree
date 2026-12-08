@@ -32,7 +32,13 @@ fun SpeciesScreen(
             )
             ;if (state.discovered) {
                 Spacer(Modifier.height(AppDimensions.Dp2))
-                BioPlant(state.id, Modifier.fillMaxWidth().height(AppDimensions.Dp220))
+                BioPlant(
+                    species = state.id,
+                    modifier = Modifier.fillMaxWidth().height(AppDimensions.Dp220),
+                    stage = state.highest,
+                    stages = state.stages,
+                    animated = true,
+                )
             } else {
                 Box(
                     Modifier.fillMaxWidth().height(AppDimensions.Dp140),
@@ -57,7 +63,7 @@ fun SpeciesScreen(
         ) {
             Box(Modifier.fillMaxWidth().height(AppDimensions.Dp40), contentAlignment = Alignment.Center) {
                 if (reached) {
-                    BioPlant(state.id, Modifier.fillMaxSize())
+                    BioPlant(state.id, Modifier.fillMaxSize(), stage = index + 1, stages = state.stages)
                 } else {
                     Bi("lock", size = AppIcons.SIZE_18, tint = bp.muted)
                 }

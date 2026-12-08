@@ -1,4 +1,4 @@
-package com.mamxanh.app.feature.tree.presentation.ui.detail.component
+package com.mamxanh.app.core.components.design
 
 import android.provider.Settings
 import androidx.compose.animation.core.Animatable
@@ -26,7 +26,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.tooling.preview.Preview
-import com.mamxanh.app.core.components.design.AppDimensions
 import kotlinx.coroutines.launch
 import kotlin.math.PI
 import kotlin.math.pow
@@ -53,6 +52,11 @@ private data class WindProfile(
 private const val BREATHE_DURATION_MS = 4000
 private const val HINGE_PIVOT_Y = 0.92f
 private const val GUST_SHARPNESS = 4.0
+private const val SPROUT_AMPLITUDE_SCALE = 0.72f
+private const val SAPLING_AMPLITUDE_SCALE = 0.88f
+private const val MATURE_AMPLITUDE_SCALE = 1.0f
+private const val SPROUT_RATIO_LIMIT = 0.34f
+private const val SAPLING_RATIO_LIMIT = 0.67f
 
 private fun motionCategoryFor(species: String): PlantMotionCategory =
     when (species) {
@@ -72,10 +76,25 @@ private fun windProfileFor(category: PlantMotionCategory): WindProfile? =
         PlantMotionCategory.WOODY -> WindProfile(-0.9f, 1.8f, 3400, 1.4f, 8800, 1.010f, 5.0f)
     }
 
-internal fun Modifier.plantGrowthMotion(
+private fun growthPhaseScale(
+    stage: Int,
+    stages: Int,
+): Float {
+    if (stage <= 0 || stages <= 1) return MATURE_AMPLITUDE_SCALE
+    val ratio = (stage.toFloat() / stages.toFloat()).coerceIn(0f, 1f)
+    return when {
+        ratio <= SPROUT_RATIO_LIMIT -> SPROUT_AMPLITUDE_SCALE
+        ratio <= SAPLING_RATIO_LIMIT -> SAPLING_AMPLITUDE_SCALE
+        else -> MATURE_AMPLITUDE_SCALE
+    }
+}
+
+fun Modifier.plantGrowthMotion(
     species: String,
     dead: Boolean,
     interactive: Boolean,
+    stage: Int = 0,
+    stages: Int = 0,
 ): Modifier =
     composed {
         val profile = windProfileFor(motionCategoryFor(species))
@@ -89,10 +108,11 @@ internal fun Modifier.plantGrowthMotion(
         if (dead || profile == null || reducedMotion || LocalInspectionMode.current) {
             return@composed this
         }
+        val phaseScale = growthPhaseScale(stage, stages)
         val transition = rememberInfiniteTransition(label = "plant-wind")
         val breezeAngle by transition.animateFloat(
-            initialValue = profile.breezeMinDeg,
-            targetValue = profile.breezeMaxDeg,
+            initialValue = profile.breezeMinDeg * phaseScale,
+            targetValue = profile.breezeMaxDeg * phaseScale,
             animationSpec =
                 infiniteRepeatable(
                     animation = tween(profile.breezePeriodMs, easing = FastOutSlowInEasing),
@@ -113,7 +133,7 @@ internal fun Modifier.plantGrowthMotion(
         val gustAngle =
             if (profile.gustAmpDeg > 0f) {
                 val wave = sin(gustPhase * PI).coerceAtLeast(0.0).pow(GUST_SHARPNESS)
-                (wave * profile.gustAmpDeg).toFloat()
+                (wave * profile.gustAmpDeg * phaseScale).toFloat()
             } else {
                 0f
             }
@@ -134,7 +154,7 @@ internal fun Modifier.plantGrowthMotion(
             if (interactive) {
                 Modifier.clickable(interactionSource = interaction, indication = null) {
                     scope.launch {
-                        pokeAngle.snapTo(profile.pokeImpulseDeg)
+                        pokeAngle.snapTo(profile.pokeImpulseDeg * phaseScale)
                         pokeAngle.animateTo(
                             targetValue = 0f,
                             animationSpec =
@@ -158,5 +178,5 @@ internal fun Modifier.plantGrowthMotion(
 @Preview(showBackground = true)
 @Composable
 private fun PlantGrowthMotionPreview() {
-    Box(Modifier.size(AppDimensions.Dp48).plantGrowthMotion(species = "cherry", dead = false, interactive = true))
+    Box(Modifier.size(AppDimensions.Dp48).plantGrowthMotion(species = "cherry", dead = false, interactive = true, stage = 5, stages = 9))
 }

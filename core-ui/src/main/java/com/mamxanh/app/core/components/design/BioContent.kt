@@ -104,6 +104,47 @@ import com.mamxanh.core.ui.R
     modifier: Modifier = Modifier,
     dead: Boolean = false,
     tint: Color? = null,
+    stage: Int = 0,
+    stages: Int = 0,
+    careCue: String = "HEALTHY",
+    animated: Boolean = false,
+    interactive: Boolean = false,
+) {
+    if (mattedStageCountFor(species) > 0) {
+        MattedGrowthPlantArtwork(
+            species = species,
+            stage = stage,
+            stages = stages,
+            modifier = modifier,
+            dead = dead,
+            tint = tint,
+            careCue = careCue,
+            animated = animated,
+            interactive = interactive,
+        )
+    } else {
+        val motionModifier =
+            if (animated) {
+                modifier.plantGrowthMotion(
+                    species = species,
+                    dead = dead,
+                    interactive = interactive,
+                    stage = stage,
+                    stages = stages,
+                )
+            } else {
+                modifier
+            }
+        BioFallbackPlant(species, motionModifier, dead, tint)
+    }
+}
+
+@Composable
+internal fun BioFallbackPlant(
+    species: String,
+    modifier: Modifier = Modifier,
+    dead: Boolean = false,
+    tint: Color? = null,
 ) {
     val context = LocalContext.current
     val resource = remember(species) { context.resources.getIdentifier("bio_plant_$species", "drawable", context.packageName) }

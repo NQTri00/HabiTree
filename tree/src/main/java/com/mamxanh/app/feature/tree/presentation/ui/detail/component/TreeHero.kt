@@ -120,9 +120,16 @@ fun TreeHero(
                 Modifier
                     .height(plantHeight)
                     .fillMaxWidth()
-                    .plantGrowthMotion(species = state.species, dead = dead, interactive = !home)
-            TreeHeroPlantShadow(state.species, artwork, dead, p.hue)
-            MattedGrowthPlantArtwork(state.species, state.stage, state.stages, artwork, dead)
+            TreeHeroPlantShadow(state.species, artwork, dead, p.hue, state.stage, state.stages)
+            MattedGrowthPlantArtwork(
+                species = state.species,
+                stage = state.stage,
+                stages = state.stages,
+                modifier = artwork,
+                dead = dead,
+                animated = true,
+                interactive = !home,
+            )
             val accessory = state.accessoryIcon
             if (accessory != null &&
                 !dead

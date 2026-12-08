@@ -131,7 +131,17 @@ fun BioGardenScreen(
                         contentAlignment = Alignment.Center,
                     ) {
                         if (t != null) {
-                            BioPlant(t.species, Modifier.fillMaxSize(), t.dead)
+                            val parts = t.stageLabel.split('/')
+                            val stage = parts.getOrNull(0)?.filter(Char::isDigit)?.toIntOrNull() ?: 0
+                            val stages = parts.getOrNull(1)?.filter(Char::isDigit)?.toIntOrNull() ?: 0
+                            BioPlant(
+                                species = t.species,
+                                modifier = Modifier.fillMaxSize(),
+                                dead = t.dead,
+                                stage = stage,
+                                stages = stages,
+                                animated = true,
+                            )
                         } else {
                             Bi("plus", size = GardenTokens.EMPTY_PLOT_ICON_SIZE)
                         }

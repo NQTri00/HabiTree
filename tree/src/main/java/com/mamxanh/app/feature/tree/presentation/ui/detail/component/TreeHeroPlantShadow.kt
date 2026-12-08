@@ -26,12 +26,16 @@ internal fun TreeHeroPlantShadow(
     artwork: Modifier,
     dead: Boolean,
     hue: Float,
+    stage: Int = 0,
+    stages: Int = 0,
 ) {
     if (!dead && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         BioPlant(
             species,
             artwork.offset(y = PlantShadowOffset).blur(PlantShadowBlur, BlurredEdgeTreatment.Unbounded),
             tint = Color.hsl(hue, PLANT_SHADOW_SATURATION, PLANT_SHADOW_LIGHTNESS, PLANT_SHADOW_ALPHA),
+            stage = stage,
+            stages = stages,
         )
     }
 }
