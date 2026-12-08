@@ -291,3 +291,284 @@ fun HomeLongNamePreview() {
 }
 
 // Each preview renders the actual composable in isolation, with home-screen sample data.
+
+@Preview(name = "Web design comparison", widthDp = 414, heightDp = 1200, device = "spec:width=414dp,height=1200dp,dpi=160")
+@Composable
+fun HomeWebDesignPreview() {
+    MamXanhPreviewTheme {
+        val base = previewHomeState()
+        HomeScreen(
+            base.copy(
+                dashboard =
+                    base.dashboard.copy(
+                        coins = 620,
+                        completedTasks = 1,
+                        seedCount = 2,
+                        nextGoal = AppText.text(TextKey.CopyChonHatChoGocVuon3c30f3),
+                        trees =
+                            base.dashboard.trees.map {
+                                it.copy(
+                                    status =
+                                        it.status.copy(
+                                            percentage = 46,
+                                            stageProgress = .46f,
+                                            stageIndex = 3,
+                                            stageCount = 9,
+                                            stageLabel = AppText.text(TextKey.CopyGiaiDoan01C0a0f8, 4, 9),
+                                        ),
+                                )
+                            },
+                        nextTasks =
+                            listOf(
+                                HomeTaskSummary(
+                                    1,
+                                    AppText.text(TextKey.CopyDoc10TrangSachA3c873),
+                                    AppText.canonical(TextKey.CopyHocTapA51516),
+                                    8,
+                                ),
+                            ),
+                        earnedToday = 24,
+                        streak = 5,
+                    ),
+            ),
+            {},
+            3,
+        )
+    }
+}
+
+@Composable
+private fun HomeComponentPreviewSurface(content: @Composable () -> Unit) {
+    MamXanhPreviewTheme {
+        MintBackdrop(Modifier.fillMaxSize()) {
+            Box(Modifier.fillMaxSize().padding(AppDimensions.Dp10), contentAlignment = Alignment.Center) { content() }
+        }
+    }
+}
+
+@Preview(widthDp = 360, heightDp = 180)
+@Composable
+fun HomeBackdropComponentPreview() {
+    MamXanhPreviewTheme { MintBackdrop(Modifier.fillMaxSize()) {} }
+}
+
+@Preview(widthDp = 360, heightDp = 60)
+@Composable
+fun HomeHeaderComponentPreview() {
+    HomeComponentPreviewSurface { MintCompactHeader(120) }
+}
+
+@Preview(widthDp = 100, heightDp = 60)
+@Composable
+fun HomeCoinBadgeComponentPreview() {
+    HomeComponentPreviewSurface { MintCoinBadge(120) }
+}
+
+@Preview(widthDp = 360, heightDp = 90)
+@Composable
+fun HomeFrameComponentPreview() {
+    HomeComponentPreviewSurface {
+        GardenBotanicalFrame(Modifier.fillMaxWidth(), contentPadding = PaddingValues(AppDimensions.Dp10), cornerSize = AppDimensions.Dp18) {
+            Text(AppText.text(TextKey.CopyDaoHongXuanC2fd99), color = Deep)
+        }
+    }
+}
+
+@Preview(widthDp = 360, heightDp = 35)
+@Composable
+fun HomeProgressComponentPreview() {
+    HomeComponentPreviewSurface {
+        MintProgress(
+            previewHomeState()
+                .dashboard.trees
+                .first()
+                .status.stageProgress,
+            Modifier.fillMaxWidth().height(AppDimensions.Dp5),
+        )
+    }
+}
+
+@Preview(widthDp = 288, heightDp = 320)
+@Composable
+fun HomePlantComponentPreview() {
+    HomeComponentPreviewSurface {
+        val tree = previewHomeState().dashboard.trees.first()
+        GardenPlantPortrait(
+            tree.speciesId,
+            tree.decoration,
+            Modifier.fillMaxSize(),
+            growth = tree.growth,
+            fitVisibleArtwork = true,
+            artworkAlignment = Alignment.Center,
+            withered = !tree.status.alive,
+        )
+    }
+}
+
+@Preview(widthDp = 80, heightDp = 80)
+@Composable
+fun HomeWaterComponentPreview() {
+    HomeComponentPreviewSurface {
+        val tree = previewHomeState().dashboard.trees.first()
+        MintCareIcon(
+            GardenArt.WATERING_CAN,
+            tree.status.waterLabel.ifBlank {
+                AppText.text(TextKey.CopyCanTuoiA0957f)
+            },
+            tree.status.canWater,
+            {},
+            checked = tree.status.waterActive,
+        )
+    }
+}
+
+@Preview(widthDp = 80, heightDp = 80)
+@Composable
+fun HomeFertilizerComponentPreview() {
+    HomeComponentPreviewSurface {
+        MintCareIcon(
+            GardenArt.FERTILIZER,
+            AppText.text(
+                TextKey.CopyBon2Tui23af29,
+            ),
+            previewHomeState()
+                .dashboard.trees
+                .first()
+                .status.canFertilize,
+            {
+            },
+        )
+    }
+}
+
+@Preview(widthDp = 340, heightDp = 60)
+@Composable
+fun HomeTreeStatusComponentPreview() {
+    HomeComponentPreviewSurface {
+        val status =
+            previewHomeState()
+                .dashboard.trees
+                .first()
+                .status
+        MintTreeStatus(
+            "${status.stageIndex + 1}/${status.stageCount}",
+            status.stateLabel.ifBlank { AppText.text(TextKey.CopyDangLon40daab) },
+            status.waterLabel.ifBlank { AppText.text(TextKey.CopyCanTuoiA0957f) },
+        )
+    }
+}
+
+@Preview(widthDp = 340, heightDp = 70)
+@Composable
+fun HomeMetricsComponentPreview() {
+    HomeComponentPreviewSurface {
+        val d = previewHomeState().dashboard
+        MintMetricStrip(
+            listOf(
+                AppText.text(TextKey.CopyHomNayE6747a) to "${d.earnedToday}/${com.mamxanh.shared.model.Balance.DAILY_CAP}",
+                AppText.text(TextKey.CopyKeHoach4caeaa) to "${d.completedTasks}/${d.totalTasks}",
+                AppText.text(TextKey.CopyChuoiNgay5ad2e6) to d.streak.toString(),
+            ),
+        )
+    }
+}
+
+@Preview(widthDp = 160, heightDp = 60)
+@Composable
+fun HomeStatusPillComponentPreview() {
+    HomeComponentPreviewSurface { MintStatusPill(AppText.text(TextKey.CopyDangLon40daab)) }
+}
+
+@Preview(widthDp = 360, heightDp = 80)
+@Composable
+fun HomeWeeklyReviewComponentPreview() {
+    HomeComponentPreviewSurface {
+        HomeLink(
+            GardenArt.CHECKLIST,
+            AppText.text(TextKey.CopyNhinLaiTuanFf3f0c),
+            AppText.text(TextKey.CopyMotKhoangDeDieuChinhNheNhang52ad01),
+            {},
+        )
+    }
+}
+
+@Preview(widthDp = 360, heightDp = 80)
+@Composable
+fun HomeAddHabitComponentPreview() {
+    HomeComponentPreviewSurface {
+        HomeLink(
+            GardenArt.CHECKLIST,
+            AppText.text(TextKey.CopyThemThoiQuen4d2eb4),
+            AppText.text(TextKey.CopyChonViecNhoChoNgayMoi2e19a4),
+            {},
+        )
+    }
+}
+
+@Preview(widthDp = 360, heightDp = 80)
+@Composable
+fun HomeSeedShopComponentPreview() {
+    HomeComponentPreviewSurface {
+        HomeLink(GardenArt.SEED, AppText.text(TextKey.CopyChonHatGiongEebad6), AppText.text(TextKey.CopyGheTiemHatB6db1f), {})
+    }
+}
+
+@Preview(widthDp = 360, heightDp = 80)
+@Composable
+fun HomeRewardComponentPreview() {
+    HomeComponentPreviewSurface {
+        HomeLink(
+            GardenArt.COIN,
+            AppText.text(
+                TextKey.CopyNhanThuongHomNay7b23cc,
+            ),
+            AppText.text(TextKey.Copy0Xu7c2391, previewHomeState().dashboard.dailyRewardCoins),
+            {
+            },
+        )
+    }
+}
+
+@Preview(widthDp = 360, heightDp = 80)
+@Composable
+fun HomeTaskComponentPreview() {
+    HomeComponentPreviewSurface {
+        HomeLink(GardenArt.CHECKLIST, AppText.text(TextKey.CopyDoc10TrangSachA3c873), AppText.text(TextKey.Copy10Xu8c4bbf), {})
+    }
+}
+
+@Preview(widthDp = 360, heightDp = 80)
+@Composable
+fun HomeGoalComponentPreview() {
+    HomeComponentPreviewSurface {
+        HomeLink(GardenArt.COIN, AppText.text(TextKey.CopyMucTieuTiepTheo9dbfa7), AppText.text(TextKey.CopyMuaHatGiongMoi35919a), {})
+    }
+}
+
+@Preview(widthDp = 80, heightDp = 80)
+@Composable
+fun HomeEmptySproutComponentPreview() {
+    HomeComponentPreviewSurface { MintEmptySprout(Modifier.size(AppDimensions.Dp55)) }
+}
+
+@Preview(widthDp = 360, heightDp = 80)
+@Composable
+fun HomePlantButtonComponentPreview() {
+    HomeComponentPreviewSurface {
+        GardenPaintedButton(AppText.text(TextKey.CopyGieoMamDauTien85032c), {}, Modifier.fillMaxWidth())
+    }
+}
+
+@Preview(widthDp = 360, heightDp = 100)
+@Composable
+fun HomeFeedbackComponentPreview() {
+    HomeComponentPreviewSurface {
+        MintFeedback(AppText.text(TextKey.CopyDaNhan0Xu9e4321, previewHomeState().dashboard.dailyRewardCoins), {})
+    }
+}
+
+@Preview(widthDp = 48, heightDp = 48)
+@Composable
+fun HomeArtworkComponentPreview() {
+    HomeComponentPreviewSurface { GardenArtwork(GardenArt.CHECKLIST, Modifier.size(AppDimensions.Dp16)) }
+}

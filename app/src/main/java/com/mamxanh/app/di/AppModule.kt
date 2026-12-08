@@ -11,8 +11,14 @@ import com.mamxanh.app.core.domain.assets.AssetManifest
 import com.mamxanh.app.core.domain.assets.AssetPackDescriptor
 import com.mamxanh.app.core.domain.assets.AssetPackId
 import com.mamxanh.app.core.domain.assets.AssetPackKind
+import com.mamxanh.app.core.domain.assets.DownloadAssetPackUseCase
+import com.mamxanh.app.core.domain.assets.EvictAssetPackUseCase
+import com.mamxanh.app.core.domain.assets.GetAssetCacheUsageUseCase
 import com.mamxanh.app.core.domain.auth.AuthRepository
+import com.mamxanh.app.core.domain.auth.SignInWithGoogleUseCase
+import com.mamxanh.app.core.domain.auth.SignOutUseCase
 import com.mamxanh.app.core.domain.sync.CloudSyncRepository
+import com.mamxanh.app.core.domain.sync.TriggerCloudSyncUseCase
 import com.mamxanh.app.core.presentation.navigation.HabiTreeFeatureDestination
 import com.mamxanh.app.core.presentation.navigation.HabiTreeRouteRegistry
 import com.mamxanh.app.data.BackupService
@@ -107,6 +113,12 @@ fun appModule(configProvider: HabiTreeConfigProvider = HabiTreeConfigProvider())
         single<AuthRepository> { OfflineFirstAuthRepository() }
         single<CloudSyncRepository> { OfflineFirstCloudSyncRepository(get()) }
         single<AssetDeliveryRepository> { LocalAssetDeliveryRepository(defaultAssetManifest()) }
+        factory { SignInWithGoogleUseCase(get()) }
+        factory { SignOutUseCase(get()) }
+        factory { TriggerCloudSyncUseCase(get()) }
+        factory { DownloadAssetPackUseCase(get()) }
+        factory { EvictAssetPackUseCase(get()) }
+        factory { GetAssetCacheUsageUseCase(get()) }
     }
 
 private fun defaultAssetManifest(): AssetManifest =

@@ -2,6 +2,15 @@
 
 The [migration checklist](android-migration-plan.md) records the active Android implementation and verification requirements in the [.agent guide](../.agent/README.md).
 
+## Track 1 architecture compliance checkpoint (2026-12-09)
+
+Colocated all 10 standalone `*Preview*.kt` / `*Previews.kt` files across `home`, `tasks`, `garden`, `tree`, `stats`, and `core-ui` into their owning Composable files per `.agent/android/coding-conventions.md` §5, replaced colocated preview literals with semantic tokens and `AppText` keys, and hardened `verifyArchitecture` in `build.gradle.kts` to enforce same-file previews, split MVI contracts, and `internal` `NavKey` declarations. Fixed two live regressions caught by emulator instrumentation: `BioRouteDisplay.kt` (`derivedStateOf` so `NavDisplay` observes `SnapshotStateList` route mutations) and `AppModule.kt` (Koin `factory` bindings for the 6 core domain use cases consumed by `CloudStorageViewModel`).
+
+- **Localization & design-token tests:** 18/18 passed (`OK` in 0.93s).
+- **Consolidated Gradle verification:** `BUILD SUCCESSFUL` (1,497 tasks: `ktlintFormat`, `ktlintCheck`, `verifyArchitecture`, `:app:lintDebug`, `:core-domain:test`, `:core-data:test`, `:app:testDebugUnitTest`, `:shared:testAndroidHostTest`, and all 5 APK assemblies).
+- **Emulator instrumentation:** 130/130 `:core-storage` SQLite tests passed; 47/47 `:app` verification tests passed (23 non-UI + 24 isolated `NavigationRestorationTest` cases at `720×1600`); both `app-debug.apk` (`1109dd0ce24a862c7d6da56e798b62c0249c93055b7e437929d02e56d7978fc2`) and `app-fullAccess.apk` (`63224a2a771a20fdafe66eeb1c496ec4e184d7f7899c5d9f4a23bd50cfce4476`) cold-launched `Status: ok`.
+- **Remaining open items:** `M05` (remote split-repo/Maven publication credentials) and `M06` (production endpoint/auth/TLS pins) remain externally blocked; `Job 4` / `V02` visual parity is scheduled for Track 3.
+
 ## Latest published checkpoint
 
 Revision `cba218c` is the sole published Android checkpoint. Formatting, architecture verification, lint, 32 host tests, 47 Android app cases, and 130 SQLite cases passed. Both APKs launched twice. The release contains 785 Compose images, 432 browser comparisons, and a hierarchy of all 1,725 tracked paths across 46 owners. GitHub verified all eight assets. [Latest release and APKs](https://github.com/NQTri00/HabiTree/releases/latest)

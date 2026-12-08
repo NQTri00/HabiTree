@@ -39,7 +39,7 @@ internal fun BioRouteDisplay(
     modifier: Modifier = Modifier,
     focusSetupGap: Dp? = null,
 ) {
-    val backStack = remember(ui.backStack, routes) { ui.backStack.map(routes::keyFor) }
+    val backStack by remember(ui, routes) { derivedStateOf { ui.backStack.map(routes::keyFor) } }
     val context = LocalContext.current
     val reducedMotion =
         remember(context) {

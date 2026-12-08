@@ -178,6 +178,27 @@ tasks.register("verifyArchitecture") {
             if(Regex("""(?m)^import (android\.|androidx\.|java\.|javax\.)""").containsMatchIn(source.readText()))
                 violations.add("Platform import in commonMain: ${source.relativeTo(rootDir)}")
         }
+        val mviStatePattern = Regex("""(?m):\s*UiState\b""")
+        val mviActionPattern = Regex("""(?m):\s*UiAction\b""")
+        val mviEventPattern = Regex("""(?m):\s*UiEvent\b""")
+        val navKeyDeclPattern = Regex("""(?m)^\s*(?!internal\b)(data\s+(class|object)|sealed\s+interface|object)\s+\w+.*:\s*HabiTreeNavKey\b""")
+        (features + "core-ui").forEach { owner ->
+            fileTree("$owner/src/main").matching { include("**/*.kt") }.forEach { source ->
+                if (source.name.endsWith("Preview.kt") || source.name.endsWith("Previews.kt")) {
+                    violations.add("Standalone preview file violates same-file preview rule: ${source.relativeTo(rootDir)}")
+                }
+                if (owner in features) {
+                    val content = source.readText()
+                    val mviHits = listOf(mviStatePattern, mviActionPattern, mviEventPattern).count { it.containsMatchIn(content) }
+                    if (mviHits > 1) {
+                        violations.add("Combined MVI contracts in one file: ${source.relativeTo(rootDir)}")
+                    }
+                    if (navKeyDeclPattern.containsMatchIn(content)) {
+                        violations.add("Non-internal NavKey declaration: ${source.relativeTo(rootDir)}")
+                    }
+                }
+            }
+        }
         check(violations.isEmpty()){violations.joinToString("\n")}
         println("Shared/platform ownership and feature dependency boundaries passed")
     }

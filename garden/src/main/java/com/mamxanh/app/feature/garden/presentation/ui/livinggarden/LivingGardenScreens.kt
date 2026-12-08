@@ -14,6 +14,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -293,4 +294,141 @@ private fun LivingGardenScreenPreview() {
             active = true,
         )
     }
+}
+
+private fun livingGardenFixture() =
+    LivingGardenUiState(
+        snapshot =
+            LivingGardenSnapshot(
+                version = 3,
+                placements =
+                    listOf(
+                        GardenPlacement("g", "ground_moss", 1),
+                        GardenPlacement("a", "accent_lantern", 1),
+                        GardenPlacement("b", "border_wood", 2),
+                    ),
+                sections = (1..4).map { GardenSection(it, ((it - 1) * 6 + 1..it * 6).toList(), it == 1, 5400) },
+                species =
+                    catalog.map {
+                        SpeciesRecord(
+                            it.id,
+                            1_767_225_600_000L,
+                            if (it.id == "cherry") 8 else 0,
+                            1,
+                            1_767_225_600_000L,
+                            if (it.id == "cherry") 1_794_484_800_000L else 0,
+                            living = 1,
+                            tallestStage = if (it.id == "cherry") 8 else 0,
+                            flourished = it.id == "cherry",
+                        )
+                    },
+                goals =
+                    listOf(
+                        CollectionGoal("collector", "Plant 3 species", 3, 3, "", 1),
+                        CollectionGoal("mature3", "Grow 3 mature species", 1, 3, "reward_sign"),
+                        CollectionGoal("bloom", "First flowering bloom", 1, 1, "reward_petals", 1),
+                        CollectionGoal("expansion", "Open new garden section", 0, 1, "reward_path"),
+                        CollectionGoal("section", "6 species in one section", 3, 6, "reward_plaque"),
+                    ),
+                owned = mapOf("ground_moss" to 1, "accent_lantern" to 1, "border_wood" to 1),
+                coins = 620,
+            ),
+        garden =
+            Garden(
+                trees =
+                    listOf(
+                        Tree(
+                            1,
+                            "cherry",
+                            "Spring cherry",
+                            120,
+                            "2026-01-01",
+                            status = TreeStatus(state = TreeGrowthState.MATURE, stageCount = 9, stageIndex = 8, stageProgress = 1f),
+                        ),
+                        Tree(2, "pine", "Evergreen pine", 30, "2026-01-01"),
+                        Tree(3, "snake", "Snake plant", 10, "2026-01-01"),
+                    ),
+                plots = (1..6).map { GardenPlot(it, it < 6, if (it <= 3) it.toLong() else null) },
+            ),
+        route = "STUDIO",
+        loading = false,
+        selected = "cherry",
+    )
+
+@Composable
+private fun LivingGardenDocument(content: @Composable ColumnScope.() -> Unit) {
+    MamXanhPreviewTheme {
+        ProvideTextStyle(TextStyle(fontSize = AppTypography.Sp12, lineHeight = AppTypography.Sp17)) {
+            Column(
+                Modifier.fillMaxWidth().padding(AppDimensions.Dp10),
+                verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp6),
+                content = content,
+            )
+        }
+    }
+}
+
+@Preview(name = "Encyclopedia · complete content", widthDp = 360, heightDp = 900, device = "spec:width=360dp,height=900dp,dpi=160")
+@Composable
+fun EncyclopediaDocumentPreview() {
+    LivingGardenDocument { Encyclopedia(livingGardenFixture()) { _, _ -> } }
+}
+
+@Preview(
+    name = "Species gallery · complete content",
+    widthDp = 320,
+    heightDp = 780,
+    fontScale = 1.3f,
+    device = "spec:width=320dp,height=780dp,dpi=160",
+)
+@Composable
+fun SpeciesDocumentPreview() {
+    LivingGardenDocument { SpeciesDetail(livingGardenFixture(), {}, {}) }
+}
+
+@Preview(name = "Appearance · complete content", widthDp = 360, heightDp = 620, device = "spec:width=360dp,height=620dp,dpi=160")
+@Composable
+fun AppearanceDocumentPreview() {
+    LivingGardenDocument { AppearanceContent(livingGardenFixture(), false, {}, {}, {}) }
+}
+
+@Preview(name = "Garden Studio · complete section", widthDp = 360, heightDp = 640, device = "spec:width=360dp,height=640dp,dpi=160")
+@Composable
+fun GardenStudioDocumentPreview() {
+    CompactScreenPreview(livingGardenFixture())
+}
+
+@Composable
+private fun CompactScreenPreview(state: LivingGardenUiState) {
+    MamXanhPreviewTheme { LivingGardenScreen(state, { _, _ -> }, {}, {}, { _, _ -> }, {}, {}, {}, {}, {}, {}, {}, true, {}, false) }
+}
+
+@Preview(name = "Decorations · complete catalog", widthDp = 360, heightDp = 720, device = "spec:width=360dp,height=720dp,dpi=160")
+@Composable
+fun CosmeticCatalogDocumentPreview() {
+    CompactScreenPreview(livingGardenFixture().copy(route = "SHOP"))
+}
+
+@Preview(
+    name = "Decoration detail · complete content",
+    widthDp = 320,
+    heightDp = 440,
+    fontScale = 1.3f,
+    device = "spec:width=320dp,height=440dp,dpi=160",
+)
+@Composable
+fun CosmeticDetailDocumentPreview() {
+    LivingGardenDocument { CosmeticDetail(livingGardenFixture().copy(selected = "accent_lantern"), { _, _ -> }, {}) }
+}
+
+@Preview(
+    name = "Expansion · complete confirmation",
+    widthDp = 320,
+    heightDp = 360,
+    fontScale = 1.3f,
+    device = "spec:width=320dp,height=360dp,dpi=160",
+)
+@Composable
+fun ExpansionDocumentPreview() {
+    CompactScreenPreview(livingGardenFixture().copy(route = "EXPANSION", selected = "2"))
 }

@@ -39,7 +39,7 @@ internal fun MattedGrowthPlantArtwork(
     modifier: Modifier,
     dead: Boolean,
 ) {
-    if (LocalInspectionMode.current || species !in MATTED_SPECIES) {
+    if (species !in MATTED_SPECIES) {
         BioPlant(species, modifier, dead)
         return
     }
@@ -48,24 +48,35 @@ internal fun MattedGrowthPlantArtwork(
             .coerceIn(1, MAX_STAGE_INDEX)
     val context = LocalContext.current
     val cacheKey = "$species:$stageIndex"
-    val bitmap: ImageBitmap? by
-        produceState<ImageBitmap?>(initialValue = plantBitmapCache.get(cacheKey), cacheKey) {
-            if (value == null) {
-                val loaded =
-                    withContext(Dispatchers.IO) {
-                        runCatching {
-                            context.assets.open("plant_growth/$species/stage_$stageIndex.png").use { stream ->
-                                BitmapFactory.decodeStream(stream)?.asImageBitmap()
-                            }
-                        }.getOrNull()
+    val decoded: ImageBitmap? =
+        if (LocalInspectionMode.current) {
+            remember(cacheKey) {
+                runCatching {
+                    context.assets.open("plant_growth/$species/stage_$stageIndex.png").use { stream ->
+                        BitmapFactory.decodeStream(stream)?.asImageBitmap()
                     }
-                if (loaded != null) {
-                    plantBitmapCache.put(cacheKey, loaded)
-                }
-                value = loaded
+                }.getOrNull()
             }
+        } else {
+            val asyncBitmap by
+                produceState<ImageBitmap?>(initialValue = plantBitmapCache.get(cacheKey), cacheKey) {
+                    if (value == null) {
+                        val loaded =
+                            withContext(Dispatchers.IO) {
+                                runCatching {
+                                    context.assets.open("plant_growth/$species/stage_$stageIndex.png").use { stream ->
+                                        BitmapFactory.decodeStream(stream)?.asImageBitmap()
+                                    }
+                                }.getOrNull()
+                            }
+                        if (loaded != null) {
+                            plantBitmapCache.put(cacheKey, loaded)
+                        }
+                        value = loaded
+                    }
+                }
+            asyncBitmap
         }
-    val decoded = bitmap
     if (decoded == null) {
         BioPlant(species, modifier, dead)
         return
