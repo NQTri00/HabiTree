@@ -4,7 +4,7 @@ The [migration checklist](android-migration-plan.md) records the active Android 
 
 ## Latest published checkpoint
 
-Revision `fb0fc2a` is the sole published Android checkpoint. It combines Home, Shop, Garden, modal spacing, and checkout visual fixes. The same source passed formatting, architecture verification, lint, and all 31 host tests. Android 15 passed all 130 SQLite cases and 47 app cases after one isolated archive recreation retry. Both APKs launched twice. The release contains 785 Compose images, 432 web image comparisons, the hierarchy of all 1,725 tracked paths across 46 owners, and SHA-256 checksums. GitHub verified all eight assets. The branch includes subsequent local visual fixes. [Latest release and APKs](https://github.com/NQTri00/HabiTree/releases/latest)
+Revision `cba218c` is the sole published Android checkpoint. Formatting, architecture verification, lint, 32 host tests, 47 Android app cases, and 130 SQLite cases passed. Both APKs launched twice. The release contains 785 Compose images, 432 browser comparisons, and a hierarchy of all 1,725 tracked paths across 46 owners. GitHub verified all eight assets. [Latest release and APKs](https://github.com/NQTri00/HabiTree/releases/latest)
 
 The independent local build of the earlier 19 source exports was verified at `755c435`. All 19 refreshed exports from `36f2e24` have had their dependency pins audited. Their new binaries require publication and consumer verification.
 
