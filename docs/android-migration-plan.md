@@ -19,8 +19,34 @@ The completed build and test entries below describe historical checkpoints. The 
 - [x] **1 · Move all Android files.** The local move inventory records 1,022 Android and shared source paths across 19 modules, including 221 relocations. All original paths resolve to one destination. Source review covered 281 changed Kotlin files and found that their bodies match the baseline after accounting for moved name references. The reviewed feature and Core Components imports resolve to current source packages. Android test callers and component preview manifest paths follow their owners. The move batch was pushed on `y-tuong/quangtri` in `178a804`.
 - [x] **2 · Build the complete Android migration.** Revision `1671192` passed the architecture gate and the full Android debug assembly, the verification APK assembly, and both instrumentation APK assemblies in one Gradle invocation. The build ran with one worker and used the E: and D: build paths. Two import corrections resolved failures found during compilation. See the APK hashes below.
 - [x] **3 · Run the complete Android verification suite.** Hosted Android CI passed at `acb35e8`, a test-only follow-up to `1671192`. The Focus test now scrolls to the inline Start action after recreation. All 19 app and 128 SQLite cases passed. CI byte-verified and cold-launched debug APK SHA-256 `cddacaa13a44d19f3a9f8b16dcb77976d6550b530fe3ad85f8eb7ced52edaf1b`. Exact production source at `1671192` published 38 Maven artifacts locally. The clean app resolved 26 pinned dependencies, passed all 17 unit tests and assembled. The clean Catalog resolved three pins and assembled its domain JAR and both AARs. [Hosted evidence](https://github.com/NQTri00/HabiTree/actions/runs/45007716402)
-- [ ] **4 · Verify all screens and popups visually.** Render the complete preview inventory, including both languages and adaptive states, after the build and test jobs are finished. Compare the images to the approved web reference and inspect overlays on the phone surface. Record every discrepancy and its resolution. If a fix changes the tested revision, return to the relevant earlier job and complete it before resuming this job.
-- [ ] **5 · Deliver and close.** Generate the complete tracked-file hierarchy and prove its path coverage against Git. Publish the verified source and matching APK, checksums and visual evidence. Check the complete plan against the final revision and close the goal only after every applicable item is verified.
+- [ ] **4 · Verify all screens and popups visually (Deferred).** Deferred by user direction while focusing on the MVI + KMP architecture migration. Prior visual parity evidence is preserved in the `cba218c` checkpoint and post-`cba218c` targeted fixes. Resume visual parity and Consolas font integration when UI polish is prioritized.
+- [ ] **5 · Deliver and close.** Verify the MVI + KMP architecture build and tests, generate the complete tracked-file hierarchy and prove its path coverage against Git, and publish the verified source and matching APK. Check the complete plan against the final revision and close the migration goal.
+
+## Future complete-app roadmap (post-migration, MVI + KMP)
+
+All post-migration production features below are planned for later implementation and must follow the established **MVI + KMP Clean Architecture** (platform-independent `:domain` models/use cases/repositories, `:data` adapters with offline-first SQLite + Ktor/platform SDKs, `:presentation` `BaseViewModel<State, Event, Action>`, Koin DI, and Navigation 3 typed keys):
+
+1. **Authentication & Account Identity (`:auth`)**
+   - Sign in with Google (Android Credential Manager behind a `:auth:data` port; shared session/token contract in `:auth:domain` and `:core-network`).
+   - Offline-first Guest mode with seamless upgrade to a signed-in account, migrating existing local SQLite garden, tasks, and journal data without data loss.
+   - Secure token persistence, automatic token refresh, sign-out, and account-deletion flows.
+2. **Cloud User Data & Offline-First Sync (`:core-data` + `:core-network`)**
+   - Remote persistence (Firebase Firestore / Supabase / Ktor REST backend) for user profile, tasks, garden plots, trees, inventory, focus history, streaks, and journal notes.
+   - Local SQLite remains the single source of truth; background sync (WorkManager) handles delta push/pull, retry, and conflict resolution.
+   - Automatic cloud backup/restore across devices alongside the existing manual local backup.
+3. **On-Demand Asset & Resource Delivery (`:core-assets` / Firebase Storage / Play Asset Delivery)**
+   - Keep the base APK/AAB lightweight by bundling only core UI and starter species assets at install time.
+   - Downloadable asset packs (tree species growth stages, animations, accessories, seasonal themes, ambient focus audio) fetched on demand from Firebase Storage, CDN, or Play Asset Delivery.
+   - Versioned remote asset manifest with checksum verification, MVI download progress/retry states, placeholder fallbacks, and cache management in Settings.
+4. **Remote Config & Dynamic Catalog (`:core-config`)**
+   - Feature flags, seasonal events, and dynamic catalog updates without requiring an app store release.
+   - Graceful soft/force update handling when backend contracts change.
+5. **Push Notifications & Deep Linking**
+   - Firebase Cloud Messaging (FCM) alongside existing local reminders for streak alerts, weekly reviews, and seasonal events, routed through Navigation 3 typed keys.
+6. **Observability & Privacy-Respecting Diagnostics**
+   - Opt-in crash reporting and performance monitoring aligned with the existing privacy/diagnostics disclosures in Settings.
+7. **Optional Growth Features (Later)**
+   - Shareable garden snapshots, friend garden visits, or optional cosmetic supporter packs via Play Billing while keeping core habit tracking offline-capable.
 
 | APK built at `1671192` | SHA-256 |
 | --- | --- |
