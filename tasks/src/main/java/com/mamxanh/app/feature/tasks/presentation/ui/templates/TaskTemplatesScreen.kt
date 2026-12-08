@@ -41,11 +41,12 @@ import com.mamxanh.shared.localization.TextKey
         Row(
             Modifier.fillMaxWidth().heightIn(min = if (onboarding)AppDimensions.Dp65 else AppDimensions.Dp60),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(AppDimensions.Dp10),
+            horizontalArrangement = Arrangement.spacedBy(if (onboarding) AppDimensions.Dp10 else AppDimensions.Dp12),
         ) {
             if (!onboarding) {
+                val tileShape = RoundedCornerShape(AppDimensions.Dp10)
                 Box(
-                    Modifier.width(AppDimensions.Dp20).height(AppDimensions.Dp28).background(bp.soft, bioShape(AppRadii.VALUE_8)),
+                    Modifier.width(AppDimensions.Dp20).height(AppDimensions.Dp28).background(bp.soft, tileShape),
                     contentAlignment = Alignment.Center,
                 ) {
                     Bi(if (t.timer)"clock"else "leaf", size = AppIcons.SIZE_20)
@@ -71,13 +72,15 @@ import com.mamxanh.shared.localization.TextKey
                                     t.effort
                             }
                         ) + if (onboarding) reward else "",
-                    size = if (onboarding) AppTypography.SIZE_11 else AppTypography.SIZE_12,
+                    size = if (onboarding) AppTypography.SIZE_11 else AppTypography.SIZE_10,
+                    line = if (onboarding) AppTypography.SIZE_11 * AppThemeEffects.BODY_LINE_HEIGHT else AppTypography.LINE_HEIGHT_18_6,
                     tint = bp.muted,
                 )
                 val cadenceDetails = if (t.timeWindow.isBlank()) cadence else "$cadence \u00b7 ${t.timeWindow}"
                 Bt(
                     if (onboarding) cadenceDetails else cadenceDetails + reward,
-                    size = if (onboarding) AppTypography.SIZE_11 else AppTypography.SIZE_12,
+                    size = if (onboarding) AppTypography.SIZE_11 else AppTypography.SIZE_10,
+                    line = if (onboarding) AppTypography.SIZE_11 * AppThemeEffects.BODY_LINE_HEIGHT else AppTypography.LINE_HEIGHT_18_6,
                     tint = bp.muted,
                 )
             }
