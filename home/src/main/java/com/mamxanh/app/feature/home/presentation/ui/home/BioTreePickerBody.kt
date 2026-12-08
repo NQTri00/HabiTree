@@ -31,6 +31,8 @@ fun BioTreePickerBody(
                 tree.species,
                 selectedId == tree.id,
                 { onSelect(tree.id) },
+                stage = tree.stage,
+                stages = tree.stages,
             )
         }
     }
@@ -44,13 +46,17 @@ data class HomeTreeChoice(
     val name: String,
     val species: String,
     val palette: String,
+    val stage: Int = 0,
+    val stages: Int = 0,
 )
 
 fun homeTreeChoice(
     id: String,
     name: String,
     species: String,
-) = HomeTreeChoice(id, name, species, bioPaletteNameForSpecies(species))
+    stage: Int = 0,
+    stages: Int = 0,
+) = HomeTreeChoice(id, name, species, bioPaletteNameForSpecies(species), stage, stages)
 
 @Preview(name = "Home tree picker", widthDp = 335, showBackground = true, locale = "en")
 @Preview(name = "Home tree picker", widthDp = 335, showBackground = true, locale = "vi")

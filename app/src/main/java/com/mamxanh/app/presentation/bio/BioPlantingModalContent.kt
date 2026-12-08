@@ -16,7 +16,16 @@ import com.mamxanh.app.feature.home.presentation.ui.home.HomeAction
 import com.mamxanh.app.feature.home.presentation.ui.home.homeTreeChoice
 import com.mamxanh.shared.localization.AppText
 
-internal fun BioWorld.previewHomeTreeChoices() = trees.map { homeTreeChoice(it.s("id"), it.s("name"), it.s("species")) }
+internal fun BioWorld.previewHomeTreeChoices() =
+    trees.map {
+        homeTreeChoice(
+            it.s("id"),
+            it.s("name"),
+            it.s("species"),
+            stage = it.i("stage"),
+            stages = species(it.s("species")).i("stages"),
+        )
+    }
 
 @Composable
 internal fun BioLiveSeedPicker(
@@ -46,7 +55,13 @@ internal fun BioLiveTreePicker(
     val state = home.state
     val choices =
         state.dashboard.trees.map {
-            homeTreeChoice(it.id.toString(), AppText.plantName(it.speciesId, it.name), it.speciesId)
+            homeTreeChoice(
+                it.id.toString(),
+                AppText.plantName(it.speciesId, it.name),
+                it.speciesId,
+                stage = it.status.stageIndex + 1,
+                stages = it.status.stageCount,
+            )
         }
     BioTreePickerBody(choices, state.selectedTreeId, loading = state.isLoading || state.selectingTree, onPlant = onPlant) {
         home.dispatch(HomeAction.SelectTree(it, fromPicker = true))

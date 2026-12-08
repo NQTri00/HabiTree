@@ -2,6 +2,17 @@
 
 The [migration checklist](android-migration-plan.md) records the active Android implementation and verification requirements in the [.agent guide](../.agent/README.md).
 
+## Track 3 web-first visual parity & plant growth closure (2026-12-09)
+
+Completed Track 2 (63 tier-exact matted plant growth PNG stages across Common 6 / Rare 9 / Legendary 12 + anatomy-matched `0/4/5` multi-component coherent motion engine in `:core-ui`, web demos, and `mamxanh-redesign`) and Track 3 (web-first UI sync & side-by-side visual parity):
+
+- **Web prototype (`E:/Workspace/mamxanh-redesign`):** Upgraded `plant-motion.js`, `bio.js`, `app.js`, and `package-html.py` to embed all 63 matted growth stages (`15,928,161` bytes, 76 embedded images) and render live per-stage artwork across Home, Tree, Garden, Species, Encyclopedia, Shop, and Tree Picker. Captured 10 fresh Playwright phone screenshots (`0` overflow/JS errors).
+- **Android Compose previews (`Job 4` / `V02`):** Rendered 12 fresh real Bio `@Preview` PNGs via `android preview render` into `E:/Workspace/habitree-architecture-evidence/track3-compose-previews/`, inspected side-by-side against web screenshots, fixed Garden plot cards (`GardenDisplayTree`/`GardenState`/`BioGardenScreen`/`BioGardenTreeRoutes`) and Home tree picker rows (`BioChoice`/`BioTreePickerBody`/`BioPlantingModalContent`) to render each living tree's actual `stage`, and re-rendered/visually verified both updated PNGs. Bundled font fallback is retained (Consolas awaits licensed `.ttf` files per `docs/bio-parity/CONSOLAS.md`).
+- **Localization & design-token tests:** `18/18 OK` (1.10s).
+- **Consolidated Gradle verification:** `BUILD SUCCESSFUL` in `3m 2s` (1,497 tasks: `ktlintFormat`, `ktlintCheck`, `verifyArchitecture`, `:app:lintDebug`, `:core-domain:test`, `:core-data:test`, `:app:testDebugUnitTest`, `:shared:testAndroidHostTest`, and all 5 APK assemblies).
+- **Emulator instrumentation (`Small_Phone -memory 2048`, `720×1600`):** `130/130` `:core-storage` SQLite tests passed; `47/47` `:app` verification tests passed (`23` non-UI + `24/24` isolated `NavigationRestorationTest`); cold launches `Status: ok` for both `app-debug.apk` (`0039cc8900ae9e196faac5a86859c1a4bda8e7ce21694f67b593325a22f727bd`, `2037 ms`) and `app-fullAccess.apk` (`a60904c1453fecb7e5cf8438918dc22fab0fc27fdee79fab535791e18acb5bfb`, `2042 ms`).
+- **Remaining externally blocked items:** `M05` (remote split-repo/Maven publication credentials) and `M06` (production backend endpoint/auth/TLS pins).
+
 ## Track 1 architecture compliance checkpoint (2026-12-09)
 
 Colocated all 10 standalone `*Preview*.kt` / `*Previews.kt` files across `home`, `tasks`, `garden`, `tree`, `stats`, and `core-ui` into their owning Composable files per `.agent/android/coding-conventions.md` §5, replaced colocated preview literals with semantic tokens and `AppText` keys, and hardened `verifyArchitecture` in `build.gradle.kts` to enforce same-file previews, split MVI contracts, and `internal` `NavKey` declarations. Fixed two live regressions caught by emulator instrumentation: `BioRouteDisplay.kt` (`derivedStateOf` so `NavDisplay` observes `SnapshotStateList` route mutations) and `AppModule.kt` (Koin `factory` bindings for the 6 core domain use cases consumed by `CloudStorageViewModel`).

@@ -52,6 +52,8 @@ data class GardenState(
                             stageLabel = AppText.text(label),
                             dead = growth == GardenTreeGrowth.Dead,
                             watered = watered,
+                            stage = it.status.stageIndex + 1,
+                            stages = 0,
                         )
                     }
                 GardenDisplayPlot(plot.id, displayTree)

@@ -47,6 +47,8 @@ internal fun gardenRouteContent(
                             stageLabel = treeState(it),
                             dead = it.s("state") == "dead",
                             watered = it.b("watered"),
+                            stage = it.i("stage"),
+                            stages = world.species(it.s("species")).i("stages"),
                         )
                     }
                 add(GardenDisplayPlot(plot, displayTree))
