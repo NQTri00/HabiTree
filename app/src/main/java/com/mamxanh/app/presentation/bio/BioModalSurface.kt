@@ -11,6 +11,9 @@ import androidx.compose.ui.draw.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.*
 import com.mamxanh.app.core.components.design.*
@@ -83,7 +86,13 @@ internal fun BioModalSurface(
 ) {
     val useCompactHeader = compactHeader || licenseHeader || LocalDensity.current.fontScale >= ModalTokens.COMPACT_HEADER_FONT_SCALE
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        Box(Modifier.fillMaxSize().background(ModalTokens.Scrim).clickable(enabled = dismissEnabled, onClick = dismiss))
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(ModalTokens.Scrim)
+                .clickable(enabled = dismissEnabled, onClick = dismiss)
+                .clearAndSetSemantics { },
+        )
         val limit = maxHeight - ModalTokens.ViewportHeightClearance
         val shape =
             RoundedCornerShape(
@@ -115,6 +124,7 @@ internal fun BioModalSurface(
                     shape,
                 ).padding(ModalTokens.BorderWidth)
                 .clip(shape)
+                .semantics { paneTitle = title }
                 .clickable(enabled = false) {
                 },
         ) {

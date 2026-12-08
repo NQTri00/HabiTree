@@ -9,6 +9,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.*
 import com.mamxanh.app.core.components.design.*
@@ -115,7 +116,8 @@ import com.mamxanh.shared.localization.TextKey
                 actionDockVisible = actionDockVisible,
                 refreshWorld = refreshWorld,
             ) {
-                Column(Modifier.fillMaxSize()) {
+                val screenSemantics = if (ui.modal.isBlank()) Modifier else Modifier.clearAndSetSemantics { }
+                Column(Modifier.fillMaxSize().then(screenSemantics)) {
                     val title =
                         if (ui.route ==
                             "task-new"
