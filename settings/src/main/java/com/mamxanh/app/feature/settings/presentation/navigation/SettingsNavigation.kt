@@ -8,6 +8,9 @@ import com.mamxanh.app.core.presentation.navigation.HabiTreeNavKey
 import com.mamxanh.app.feature.settings.presentation.ui.backup.BackupDisplay
 import com.mamxanh.app.feature.settings.presentation.ui.backup.BackupScreen
 import com.mamxanh.app.feature.settings.presentation.ui.backup.BackupScreenAction
+import com.mamxanh.app.feature.settings.presentation.ui.cloud.CloudStorageAction
+import com.mamxanh.app.feature.settings.presentation.ui.cloud.CloudStorageScreen
+import com.mamxanh.app.feature.settings.presentation.ui.cloud.CloudStorageState
 import com.mamxanh.app.feature.settings.presentation.ui.settings.SettingsDisplay
 import com.mamxanh.app.feature.settings.presentation.ui.settings.SettingsLink
 import com.mamxanh.app.feature.settings.presentation.ui.settings.SettingsScreen
@@ -33,8 +36,15 @@ class SettingsRouteContent(
     val busy: Boolean = false,
 )
 
+class CloudRouteContent(
+    val state: CloudStorageState,
+    val localRevision: Long,
+    val onAction: (CloudStorageAction) -> Unit,
+)
+
 class BackupRouteContent(
     val state: BackupDisplay,
+    val cloud: CloudRouteContent? = null,
     val onAction: (BackupScreenAction) -> Unit,
 )
 
@@ -65,5 +75,8 @@ val settingsFeatureNavigation =
         HabiTreeFeatureDestination("data", content = {
             val content = LocalBackupRouteContent.current()
             BackupScreen(content.state, content.onAction)
+            content.cloud?.let { cloud ->
+                CloudStorageScreen(cloud.state, cloud.localRevision, cloud.onAction)
+            }
         }) { argument -> BackupKey.takeIf { argument.isEmpty() } },
     )

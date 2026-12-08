@@ -2,6 +2,7 @@ package com.mamxanh.app.presentation.bio
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -15,9 +16,12 @@ import com.mamxanh.app.feature.home.presentation.navigation.LocalOnboardingRoute
 import com.mamxanh.app.feature.home.presentation.ui.home.HomeAction
 import com.mamxanh.app.feature.inventory.presentation.navigation.LocalInventoryRouteContent
 import com.mamxanh.app.feature.settings.presentation.navigation.BackupRouteContent
+import com.mamxanh.app.feature.settings.presentation.navigation.CloudRouteContent
 import com.mamxanh.app.feature.settings.presentation.navigation.LocalBackupRouteContent
 import com.mamxanh.app.feature.settings.presentation.navigation.LocalSettingsRouteContent
 import com.mamxanh.app.feature.settings.presentation.ui.backup.BackupAction
+import com.mamxanh.app.feature.settings.presentation.ui.cloud.CloudStorageEvent
+import com.mamxanh.app.feature.settings.presentation.ui.cloud.CloudStorageViewModel
 import com.mamxanh.app.feature.shop.presentation.navigation.LocalShopRouteContent
 import com.mamxanh.app.feature.stats.presentation.navigation.LocalAchievementsRouteContent
 import com.mamxanh.app.feature.stats.presentation.navigation.LocalStatisticsRouteContent
@@ -33,6 +37,7 @@ import com.mamxanh.app.feature.tasks.presentation.navigation.LocalTaskListRouteC
 import com.mamxanh.app.feature.tasks.presentation.navigation.LocalTemplatesRouteContent
 import com.mamxanh.app.feature.tree.domain.repository.AccessorySnapshot
 import com.mamxanh.app.feature.tree.presentation.navigation.LocalTreeRouteContent
+import org.koin.androidx.compose.koinViewModel
 
 @Composable
 internal fun BioRouteBindings(
@@ -104,7 +109,26 @@ internal fun BioRouteBindings(
             if (world.native) {
                 val model = backupViewModel()
                 val backup by model.state.collectAsStateWithLifecycle()
-                BackupRouteContent(backup.display) {
+                val cloudModel: CloudStorageViewModel = koinViewModel()
+                val cloudState by cloudModel.state.collectAsStateWithLifecycle()
+                LaunchedEffect(cloudModel) {
+                    cloudModel.events.collect { event ->
+                        when (event) {
+                            is CloudStorageEvent.Feedback -> ui.show(event.message)
+                        }
+                    }
+                }
+                BackupRouteContent(
+                    state = backup.display,
+                    cloud =
+                        CloudRouteContent(
+                            state = cloudState,
+                            localRevision = liveDataVersion.revision,
+                            onAction = {
+                                if (ui.route == "data" && ui.modal.isBlank()) cloudModel.dispatch(it)
+                            },
+                        ),
+                ) {
                     if (ui.route == "data" && ui.modal.isBlank()) model.dispatch(BackupAction.Screen(it))
                 }
             } else {
