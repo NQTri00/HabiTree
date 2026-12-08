@@ -26,26 +26,30 @@ The completed build and test entries below describe historical checkpoints. The 
 
 All post-migration production features below are planned for later implementation and must follow the established **MVI + KMP Clean Architecture** (platform-independent `:domain` models/use cases/repositories, `:data` adapters with offline-first SQLite + Ktor/platform SDKs, `:presentation` `BaseViewModel<State, Event, Action>`, Koin DI, and Navigation 3 typed keys):
 
-1. **Authentication & Account Identity (`:auth`)**
+1. **Web-Exact UI Parity, Smooth Transitions & Compose Performance**
+   - Treat the approved website (`E:/Workspace/mamxanh-redesign`) as the single source of truth for UI layout, spacing, typography, states, and visual polish (including Consolas font integration when available).
+   - Polish Navigation 3 screen-to-screen transitions, modal enter/exit animations, and predictive back gestures.
+   - Optimize Compose runtime smoothness: strong skipping / `@Immutable` state stability, minimizing unnecessary recompositions, smooth list/grid scrolling, image/asset decoding off the main thread, and Baseline Profiles for fast cold start and jank-free frame times.
+2. **Authentication & Account Identity (`:auth`)**
    - Sign in with Google (Android Credential Manager behind a `:auth:data` port; shared session/token contract in `:auth:domain` and `:core-network`).
    - Offline-first Guest mode with seamless upgrade to a signed-in account, migrating existing local SQLite garden, tasks, and journal data without data loss.
    - Secure token persistence, automatic token refresh, sign-out, and account-deletion flows.
-2. **Cloud User Data & Offline-First Sync (`:core-data` + `:core-network`)**
+3. **Cloud User Data & Offline-First Sync (`:core-data` + `:core-network`)**
    - Remote persistence (Firebase Firestore / Supabase / Ktor REST backend) for user profile, tasks, garden plots, trees, inventory, focus history, streaks, and journal notes.
    - Local SQLite remains the single source of truth; background sync (WorkManager) handles delta push/pull, retry, and conflict resolution.
    - Automatic cloud backup/restore across devices alongside the existing manual local backup.
-3. **On-Demand Asset & Resource Delivery (`:core-assets` / Firebase Storage / Play Asset Delivery)**
+4. **On-Demand Asset & Resource Delivery (`:core-assets` / Firebase Storage / Play Asset Delivery)**
    - Keep the base APK/AAB lightweight by bundling only core UI and starter species assets at install time.
    - Downloadable asset packs (tree species growth stages, animations, accessories, seasonal themes, ambient focus audio) fetched on demand from Firebase Storage, CDN, or Play Asset Delivery.
    - Versioned remote asset manifest with checksum verification, MVI download progress/retry states, placeholder fallbacks, and cache management in Settings.
-4. **Remote Config & Dynamic Catalog (`:core-config`)**
+5. **Remote Config & Dynamic Catalog (`:core-config`)**
    - Feature flags, seasonal events, and dynamic catalog updates without requiring an app store release.
    - Graceful soft/force update handling when backend contracts change.
-5. **Push Notifications & Deep Linking**
+6. **Push Notifications & Deep Linking**
    - Firebase Cloud Messaging (FCM) alongside existing local reminders for streak alerts, weekly reviews, and seasonal events, routed through Navigation 3 typed keys.
-6. **Observability & Privacy-Respecting Diagnostics**
+7. **Observability & Privacy-Respecting Diagnostics**
    - Opt-in crash reporting and performance monitoring aligned with the existing privacy/diagnostics disclosures in Settings.
-7. **Optional Growth Features (Later)**
+8. **Optional Growth Features (Later)**
    - Shareable garden snapshots, friend garden visits, or optional cosmetic supporter packs via Play Billing while keeping core habit tracking offline-capable.
 
 | APK built at `1671192` | SHA-256 |
