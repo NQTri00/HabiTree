@@ -12,6 +12,7 @@ object AppTypography {
     const val LINE_HEIGHT_18_6 = 18.6f
     const val LINE_HEIGHT_18_85 = 18.85f
     const val PRODUCT_PRICE_LINE_HEIGHT = 20f
+    const val COMPACT_METRIC_VALUE_LINE_HEIGHT = 28.5f
     const val LINE_HEIGHT_21 = 21f
     const val LINE_HEIGHT_21_45 = 21.45f
     const val LINE_HEIGHT_21_7 = 21.7f

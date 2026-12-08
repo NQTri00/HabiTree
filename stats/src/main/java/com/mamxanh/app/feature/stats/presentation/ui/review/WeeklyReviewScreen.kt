@@ -61,6 +61,7 @@ fun WeeklyReviewScreen(
                 },
             stringResource(R.string.copy_tap_trung_964002) to "${review.focusMinutes}′",
         ),
+        compact = true,
     )
     BioCard(Modifier.fillMaxWidth()) {
         StatisticsBars(review.dailyCompletions, review.dayLabels)

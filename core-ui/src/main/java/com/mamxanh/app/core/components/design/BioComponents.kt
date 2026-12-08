@@ -97,6 +97,7 @@ import com.mamxanh.core.ui.R
 @Composable fun BioMetrics(
     metrics: List<Pair<String, String>>,
     soft: Boolean = false,
+    compact: Boolean = false,
 ) {
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(AppDimensions.Dp8)) {
         metrics.forEach { (label, value) ->
@@ -109,9 +110,14 @@ import com.mamxanh.core.ui.R
                 Column(
                     Modifier.fillMaxWidth().padding(vertical = AppDimensions.Dp5),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp5),
+                    verticalArrangement = Arrangement.spacedBy(if (compact) AppDimensions.Dp4 else AppDimensions.Dp5),
                 ) {
-                    Bt(value, size = AppTypography.SIZE_19, line = AppTypography.LINE_HEIGHT_29_45, mono = true)
+                    Bt(
+                        value,
+                        size = AppTypography.SIZE_19,
+                        line = if (compact) AppTypography.COMPACT_METRIC_VALUE_LINE_HEIGHT else AppTypography.LINE_HEIGHT_29_45,
+                        mono = true,
+                    )
                     Bt(label, size = AppTypography.SIZE_12, tint = bp.muted, align = TextAlign.Center)
                 }
             }

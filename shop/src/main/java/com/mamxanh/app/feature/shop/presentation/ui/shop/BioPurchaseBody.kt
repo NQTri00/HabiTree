@@ -101,6 +101,7 @@ fun BioPurchaseBody(
             ) to
                 kotlin.math.abs(coins - total).toString(),
         ),
+        compact = true,
     )
     if (coins <
         total
