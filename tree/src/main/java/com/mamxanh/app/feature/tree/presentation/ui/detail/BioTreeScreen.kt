@@ -192,7 +192,8 @@ fun BioTreeScreen(
                         stringResource(R.string.copy_ngay_trong_2eb870) to t.planted,
                     ),
                 )
-                ;Bt(t.description, size = AppTypography.SIZE_12, tint = bp.muted)
+                Spacer(Modifier.height(AppDimensions.Dp12))
+                Bt(t.description, size = AppTypography.SIZE_12, tint = bp.muted)
             }
             BioLink(stringResource(R.string.copy_ho_so_loai_cfff22), "book", { onAction(TreeScreenAction.Species) })
         }
