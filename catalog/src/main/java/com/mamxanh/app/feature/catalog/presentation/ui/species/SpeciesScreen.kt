@@ -76,7 +76,7 @@ fun SpeciesScreen(
                 stringResource(R.string.copy_cay_cao_nhat_dang_song_7d778f) to
                     (state.highestTree?.let { "$it/${state.stages}" } ?: stringResource(R.string.copy_chua_co_bc2b97)),
             ),
-            valueWeight = if (largeText) LARGE_TEXT_FACT_VALUE_WEIGHT else 1f,
+            maxValueWeight = if (largeText) LARGE_TEXT_FACT_VALUE_WEIGHT else 1f,
         )
     }
     BioDetails(stringResource(R.string.copy_cham_soc_loai_f520bc)) {

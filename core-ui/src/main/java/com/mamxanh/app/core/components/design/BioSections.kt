@@ -251,21 +251,28 @@ import com.mamxanh.core.ui.R
 
 @Composable fun BioFacts(
     values: List<Pair<String, String>>,
-    valueWeight: Float = 1f,
+    maxValueWeight: Float = 1f,
 ) {
-    Column {
-        values.forEachIndexed { i, (label, value) ->
-            if (i >
-                0
-            ) {
-                HorizontalDivider(color = bp.line, thickness = AppDimensions.Dp1)
-            }
-            ;Row(
-                Modifier.fillMaxWidth().heightIn(min = AppDimensions.Dp39).padding(vertical = AppDimensions.Dp10),
-                horizontalArrangement = Arrangement.spacedBy(AppDimensions.Dp12),
-            ) {
-                Bt(label, Modifier.weight(1f), size = AppTypography.SIZE_12, tint = bp.muted)
-                Bt(bioDisplayDate(value), Modifier.weight(valueWeight), size = AppTypography.SIZE_12, align = TextAlign.End)
+    BoxWithConstraints {
+        val columnSpace = (maxWidth - AppDimensions.Dp12).coerceAtLeast(AppDimensions.Dp0)
+        Column {
+            values.forEachIndexed { index, (label, value) ->
+                if (index > 0) {
+                    HorizontalDivider(color = bp.line, thickness = AppDimensions.Dp1)
+                }
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = AppDimensions.Dp39).padding(vertical = AppDimensions.Dp10),
+                    horizontalArrangement = Arrangement.spacedBy(AppDimensions.Dp12),
+                ) {
+                    val valueModifier =
+                        if (maxValueWeight > 1f) {
+                            Modifier.widthIn(min = columnSpace / 2, max = columnSpace * (maxValueWeight / (1f + maxValueWeight)))
+                        } else {
+                            Modifier.weight(1f)
+                        }
+                    Bt(label, Modifier.weight(1f), size = AppTypography.SIZE_12, tint = bp.muted)
+                    Bt(bioDisplayDate(value), valueModifier, size = AppTypography.SIZE_12, align = TextAlign.End)
+                }
             }
         }
     }
