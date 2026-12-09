@@ -43,7 +43,7 @@ fun BioAccessoryDialog(
             ).border(AppDimensions.Dp1, AppColors.White.copy(alpha = AppOpacity.VALUE_6), bioShape(AppRadii.VALUE_20)),
         contentAlignment = Alignment.Center,
     ) {
-        Bi(accessoryIcon(id), size = AppIcons.SIZE_56)
+        BioShopItemArtwork(id, Modifier.size(AppDimensions.Dp76))
         BioTag(
             if (owned) {
                 stringResource(

@@ -121,7 +121,7 @@ fun BioTreeScreen(
                                     Modifier.size(AppDimensions.Dp32).background(bp.soft, bioShape(AppRadii.VALUE_10)),
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    Bi("fertilizer", size = AppIcons.SIZE_19)
+                                    BioShopItemArtwork(p.id, Modifier.size(AppDimensions.Dp24))
                                 }
                                 Column(Modifier.weight(1f)) {
                                     Bt(p.name, size = AppTypography.SIZE_12, semi = true)

@@ -43,8 +43,11 @@ fun BioPurchaseBody(
                 Modifier.size(AppDimensions.Dp90),
             )
         } else {
-            Box(Modifier.width(AppDimensions.Dp20), contentAlignment = Alignment.Center) {
-                Bi(if (permanent) "water" else "fertilizer", size = AppIcons.SIZE_20)
+            Box(
+                Modifier.size(AppDimensions.Dp64).background(bp.soft, bioShape(AppRadii.VALUE_15)),
+                contentAlignment = Alignment.Center,
+            ) {
+                BioShopItemArtwork(id, Modifier.size(AppDimensions.Dp56))
             }
         }
         Column(Modifier.weight(1f)) {

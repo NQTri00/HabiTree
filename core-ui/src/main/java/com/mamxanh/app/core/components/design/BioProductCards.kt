@@ -70,6 +70,8 @@ fun BioProductCard(
                 (!encyclopedia || known)
             ) {
                 BioPlant(id, Modifier.fillMaxSize().padding(AppDimensions.Dp6))
+            } else if (!seed && hasCustomShopItemArtwork(id)) {
+                BioShopItemArtwork(id, Modifier.size(AppDimensions.Dp64))
             } else {
                 Bi(
                     if (seed) {
@@ -162,7 +164,7 @@ fun BioAccessoryCard(
                 ).background(Brush.linearGradient(listOf(bp.soft, bp.soft)), bioShape(AppRadii.VALUE_15)),
             contentAlignment = Alignment.Center,
         ) {
-            Bi(accessoryIcon(id), size = AppIcons.SIZE_32)
+            BioShopItemArtwork(id, Modifier.size(AppDimensions.Dp64))
         }
         Spacer(Modifier.height(AppDimensions.Dp10))
         Bt(
