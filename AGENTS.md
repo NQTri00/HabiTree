@@ -1,5 +1,7 @@
 # Mandatory Superpowers skill workflow
 
+At the start of **every turn and before every action or response**, read and check this `AGENTS.md` file in full and enforce every constraint in it without exception. Do not rely on memory of previous turns.
+
 Before any action, file exploration, or response, check applicable skills and read their `SKILL.md` first (starting with `using-superpowers`). Run process skills first (`brainstorming` / `systematic-debugging` / `writing-plans`), then domain/implementation skills (`plant-growth-layers`, `ui-ux-pro-max`, `ui-styling`, `compose-preview`), and always finish with `verification-before-completion` (fresh evidence before any claim). Announce `"Using [skill] to [purpose]"` and track every checklist step explicitly.
 
 Whenever a task is split into multiple steps, apply the Superpowers workflow (`using-superpowers` → `brainstorming`/`systematic-debugging` → `writing-plans` → `executing-plans` → applicable domain skills → `verification-before-completion`) for **every step** — not just at the top level. Write the plan document (`docs/superpowers/plans/YYYY-MM-DD-<name>.md`) with explicit `- [ ]` checkboxes **before** editing files or running changes, follow the plan strictly in order without skipping steps, and update each checkbox (`- [ ]` → `- [x]`) immediately after verifying that step.
