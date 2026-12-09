@@ -79,7 +79,7 @@ fun ShopScreen(
                         verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp14),
                     ) {
                         if (state.filter == ShopFilter.ITEMS) {
-                            items(careProducts, key = { it.id }) { product ->
+                            items(careProducts.filterNot { it.id == "can_basic" }, key = { it.id }) { product ->
                                 val owned = (state.wallet.inventory[product.id] ?: 0) > 0
                                 ShopProductCard(
                                     product.name,

@@ -17,7 +17,7 @@ fun liveShopContent(
     onShop: () -> Unit,
     onProduct: (id: String, accessory: Boolean) -> Unit,
 ): ShopRouteContent {
-    val items = commerceProducts(state.tab)
+    val items = commerceProducts(state.tab).filterNot { state.tab == "care" && it.id == "can_basic" }
     return ShopRouteContent(
         tab = state.tab,
         shoppingTree = shoppingTree,

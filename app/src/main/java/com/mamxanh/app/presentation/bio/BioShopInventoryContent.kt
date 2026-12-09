@@ -64,7 +64,7 @@ internal fun previewShopRouteContent(
     argument: String,
 ): ShopRouteContent {
     val tab = ui.preview.shopSelection.shopTab
-    val items = catalogProducts(world, tab)
+    val items = catalogProducts(world, tab).filterNot { tab == "care" && it.s("id") == "can_basic" }
     val target =
         ui.preview.shopSelection.targetTree
             .ifBlank { ui.selectedHomeTreeId }
