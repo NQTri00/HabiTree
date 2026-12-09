@@ -38,7 +38,7 @@ data class SpeciesMotionProfile(
 
 internal fun speciesMotionProfileFor(species: String): SpeciesMotionProfile? =
     when (species) {
-        "cactus" -> null
+        "cactus" -> CACTUS_MOTION
         "cherry" -> CHERRY_MOTION
         "pine" -> PINE_MOTION
         "mandarin" -> MANDARIN_MOTION
@@ -57,54 +57,99 @@ internal fun phaseMotionFor(
     return profile.phases.firstOrNull { stageIndex <= it.maxStageInclusive } ?: profile.phases.lastOrNull()
 }
 
+// 0. Cactus (Xương rồng hoa — Common, 6 stages)
+// Stages 1-4: rigid green cactus body + soil stay 100% static.
+// Stage 5: green body stays 100% static; top pink bud sways gently.
+// Stage 6: green body stays 100% static; all 3 open pink flowers sway gently.
+private val CACTUS_MOTION =
+    SpeciesMotionProfile(
+        breezePeriodSec = 3.2f,
+        gustPeriodSec = 8.4f,
+        gustAmpFactor = 0.45f,
+        pokeImpulseDeg = 2.8f,
+        phases =
+            listOf(
+                PlantPhaseMotion(
+                    maxStageInclusive = 4,
+                    soilY = 0.75f,
+                    wholeBodyPivotX = 0.50f,
+                    wholeBodyPivotY = 0.75f,
+                    wholeBodyAmpDeg = 0.0f,
+                    components = emptyList(),
+                ),
+                PlantPhaseMotion(
+                    maxStageInclusive = 5,
+                    soilY = 0.75f,
+                    wholeBodyPivotX = 0.50f,
+                    wholeBodyPivotY = 0.75f,
+                    wholeBodyAmpDeg = 0.0f,
+                    components =
+                        listOf(
+                            PlantMotionComponent("s5_top_bud", 0.54f, 0.48f, 0.54f, 0.43f, 0.075f, 0.070f, 1.55f, 0.06f),
+                        ),
+                ),
+                PlantPhaseMotion(
+                    maxStageInclusive = 6,
+                    soilY = 0.75f,
+                    wholeBodyPivotX = 0.50f,
+                    wholeBodyPivotY = 0.75f,
+                    wholeBodyAmpDeg = 0.0f,
+                    components =
+                        listOf(
+                            PlantMotionComponent("s6_left_flower", 0.30f, 0.63f, 0.28f, 0.58f, 0.10f, 0.08f, 1.50f, 0.04f),
+                            PlantMotionComponent("s6_crown_flower", 0.54f, 0.48f, 0.54f, 0.41f, 0.17f, 0.10f, 1.35f, 0.10f),
+                            PlantMotionComponent("s6_right_flower", 0.74f, 0.61f, 0.75f, 0.57f, 0.09f, 0.07f, 1.55f, 0.16f),
+                        ),
+                ),
+            ),
+    )
+
 // 1. Cherry (Đào hồng xuân — Rare, 9 stages, Woody)
-// Early (1-3): whole stem sways from soil pivot + upper leaves flex slightly more.
-// Middle (4-6): anchored trunk + 3 budding branch clusters with coherent small lags.
-// Mature (7-9): anchored trunk + left pad, upper crown, right pad with coherent lags.
+// Trunk-safe masks + INNER_CUTOUT_SCALE prevent trunk splits even at 2.5x wind.
 private val CHERRY_MOTION =
     SpeciesMotionProfile(
         breezePeriodSec = 3.4f,
         gustPeriodSec = 8.8f,
         gustAmpFactor = 0.65f,
-        pokeImpulseDeg = 4.5f,
+        pokeImpulseDeg = 4.0f,
         phases =
             listOf(
                 PlantPhaseMotion(
                     maxStageInclusive = 3,
-                    soilY = 0.83f,
+                    soilY = 0.77f,
                     wholeBodyPivotX = 0.50f,
-                    wholeBodyPivotY = 0.83f,
-                    wholeBodyAmpDeg = 1.8f,
+                    wholeBodyPivotY = 0.77f,
+                    wholeBodyAmpDeg = 1.5f,
                     components =
                         listOf(
-                            PlantMotionComponent("early_crown", 0.50f, 0.72f, 0.50f, 0.54f, 0.38f, 0.26f, 0.55f, 0.08f),
+                            PlantMotionComponent("early_crown", 0.50f, 0.66f, 0.50f, 0.53f, 0.24f, 0.16f, 0.50f, 0.08f),
                         ),
                 ),
                 PlantPhaseMotion(
                     maxStageInclusive = 6,
-                    soilY = 0.83f,
+                    soilY = 0.77f,
                     wholeBodyPivotX = 0.50f,
-                    wholeBodyPivotY = 0.83f,
-                    wholeBodyAmpDeg = 0.45f,
+                    wholeBodyPivotY = 0.77f,
+                    wholeBodyAmpDeg = 0.0f,
                     components =
                         listOf(
-                            PlantMotionComponent("mid_left", 0.45f, 0.54f, 0.25f, 0.43f, 0.29f, 0.28f, 1.55f, 0.06f),
-                            PlantMotionComponent("mid_crown", 0.50f, 0.46f, 0.50f, 0.28f, 0.34f, 0.26f, 1.30f, 0.13f),
-                            PlantMotionComponent("mid_right", 0.56f, 0.54f, 0.75f, 0.45f, 0.29f, 0.28f, 1.65f, 0.20f),
+                            PlantMotionComponent("mid_left", 0.44f, 0.55f, 0.31f, 0.47f, 0.16f, 0.15f, 1.35f, 0.06f),
+                            PlantMotionComponent("mid_crown", 0.48f, 0.44f, 0.48f, 0.32f, 0.17f, 0.14f, 1.20f, 0.13f),
+                            PlantMotionComponent("mid_right", 0.61f, 0.53f, 0.71f, 0.48f, 0.14f, 0.13f, 1.45f, 0.20f),
                         ),
                 ),
                 PlantPhaseMotion(
                     maxStageInclusive = 9,
-                    soilY = 0.85f,
+                    soilY = 0.77f,
                     wholeBodyPivotX = 0.50f,
-                    wholeBodyPivotY = 0.85f,
+                    wholeBodyPivotY = 0.77f,
                     wholeBodyAmpDeg = 0.0f,
                     components =
                         listOf(
-                            PlantMotionComponent("mat_lower_left", 0.42f, 0.54f, 0.20f, 0.54f, 0.28f, 0.26f, 1.75f, 0.04f),
-                            PlantMotionComponent("mat_upper_left", 0.46f, 0.42f, 0.32f, 0.26f, 0.30f, 0.25f, 1.45f, 0.10f),
-                            PlantMotionComponent("mat_upper_right", 0.55f, 0.42f, 0.68f, 0.27f, 0.30f, 0.25f, 1.40f, 0.16f),
-                            PlantMotionComponent("mat_lower_right", 0.60f, 0.56f, 0.80f, 0.58f, 0.26f, 0.24f, 1.85f, 0.22f),
+                            PlantMotionComponent("mat_lower_left", 0.45f, 0.56f, 0.24f, 0.55f, 0.20f, 0.14f, 1.55f, 0.04f),
+                            PlantMotionComponent("mat_upper_left", 0.47f, 0.43f, 0.33f, 0.33f, 0.22f, 0.16f, 1.30f, 0.10f),
+                            PlantMotionComponent("mat_upper_right", 0.58f, 0.42f, 0.68f, 0.32f, 0.22f, 0.16f, 1.25f, 0.16f),
+                            PlantMotionComponent("mat_lower_right", 0.71f, 0.61f, 0.81f, 0.61f, 0.13f, 0.11f, 1.60f, 0.22f),
                         ),
                 ),
             ),
@@ -116,45 +161,45 @@ private val PINE_MOTION =
         breezePeriodSec = 3.8f,
         gustPeriodSec = 9.4f,
         gustAmpFactor = 0.55f,
-        pokeImpulseDeg = 3.8f,
+        pokeImpulseDeg = 3.4f,
         phases =
             listOf(
                 PlantPhaseMotion(
                     maxStageInclusive = 4,
-                    soilY = 0.81f,
+                    soilY = 0.75f,
                     wholeBodyPivotX = 0.50f,
-                    wholeBodyPivotY = 0.81f,
-                    wholeBodyAmpDeg = 1.6f,
+                    wholeBodyPivotY = 0.75f,
+                    wholeBodyAmpDeg = 1.35f,
                     components =
                         listOf(
-                            PlantMotionComponent("early_needles", 0.50f, 0.72f, 0.50f, 0.56f, 0.34f, 0.22f, 0.45f, 0.08f),
+                            PlantMotionComponent("early_needles", 0.50f, 0.66f, 0.50f, 0.54f, 0.22f, 0.15f, 0.45f, 0.08f),
                         ),
                 ),
                 PlantPhaseMotion(
                     maxStageInclusive = 8,
-                    soilY = 0.82f,
+                    soilY = 0.75f,
                     wholeBodyPivotX = 0.50f,
-                    wholeBodyPivotY = 0.82f,
-                    wholeBodyAmpDeg = 0.35f,
+                    wholeBodyPivotY = 0.75f,
+                    wholeBodyAmpDeg = 0.0f,
                     components =
                         listOf(
-                            PlantMotionComponent("mid_lower_left", 0.46f, 0.56f, 0.28f, 0.52f, 0.26f, 0.21f, 1.35f, 0.05f),
-                            PlantMotionComponent("mid_top", 0.50f, 0.42f, 0.48f, 0.28f, 0.34f, 0.23f, 1.15f, 0.12f),
-                            PlantMotionComponent("mid_right", 0.56f, 0.50f, 0.74f, 0.44f, 0.28f, 0.23f, 1.45f, 0.18f),
+                            PlantMotionComponent("mid_lower_left", 0.43f, 0.56f, 0.28f, 0.55f, 0.16f, 0.10f, 1.20f, 0.05f),
+                            PlantMotionComponent("mid_top", 0.50f, 0.38f, 0.49f, 0.29f, 0.22f, 0.12f, 1.05f, 0.12f),
+                            PlantMotionComponent("mid_right", 0.62f, 0.48f, 0.74f, 0.46f, 0.15f, 0.11f, 1.30f, 0.18f),
                         ),
                 ),
                 PlantPhaseMotion(
                     maxStageInclusive = 12,
-                    soilY = 0.85f,
+                    soilY = 0.75f,
                     wholeBodyPivotX = 0.50f,
-                    wholeBodyPivotY = 0.85f,
+                    wholeBodyPivotY = 0.75f,
                     wholeBodyAmpDeg = 0.0f,
                     components =
                         listOf(
-                            PlantMotionComponent("mat_lower_left", 0.45f, 0.58f, 0.21f, 0.56f, 0.27f, 0.20f, 1.35f, 0.05f),
-                            PlantMotionComponent("mat_upper_left", 0.46f, 0.42f, 0.27f, 0.34f, 0.28f, 0.21f, 1.25f, 0.10f),
-                            PlantMotionComponent("mat_crown", 0.52f, 0.36f, 0.54f, 0.22f, 0.36f, 0.23f, 1.10f, 0.16f),
-                            PlantMotionComponent("mat_right", 0.58f, 0.48f, 0.80f, 0.46f, 0.28f, 0.23f, 1.45f, 0.22f),
+                            PlantMotionComponent("mat_lower_left", 0.43f, 0.58f, 0.25f, 0.58f, 0.18f, 0.10f, 1.20f, 0.05f),
+                            PlantMotionComponent("mat_upper_left", 0.45f, 0.40f, 0.30f, 0.38f, 0.16f, 0.10f, 1.15f, 0.10f),
+                            PlantMotionComponent("mat_crown", 0.51f, 0.34f, 0.52f, 0.26f, 0.24f, 0.12f, 1.00f, 0.16f),
+                            PlantMotionComponent("mat_right", 0.64f, 0.47f, 0.77f, 0.47f, 0.16f, 0.10f, 1.30f, 0.22f),
                         ),
                 ),
             ),
@@ -166,45 +211,45 @@ private val MANDARIN_MOTION =
         breezePeriodSec = 3.5f,
         gustPeriodSec = 8.6f,
         gustAmpFactor = 0.60f,
-        pokeImpulseDeg = 4.4f,
+        pokeImpulseDeg = 3.8f,
         phases =
             listOf(
                 PlantPhaseMotion(
                     maxStageInclusive = 3,
-                    soilY = 0.82f,
+                    soilY = 0.76f,
                     wholeBodyPivotX = 0.50f,
-                    wholeBodyPivotY = 0.82f,
-                    wholeBodyAmpDeg = 1.8f,
+                    wholeBodyPivotY = 0.76f,
+                    wholeBodyAmpDeg = 1.45f,
                     components =
                         listOf(
-                            PlantMotionComponent("early_leaves", 0.50f, 0.72f, 0.50f, 0.54f, 0.36f, 0.25f, 0.50f, 0.08f),
+                            PlantMotionComponent("early_leaves", 0.50f, 0.65f, 0.50f, 0.53f, 0.22f, 0.16f, 0.45f, 0.08f),
                         ),
                 ),
                 PlantPhaseMotion(
                     maxStageInclusive = 6,
-                    soilY = 0.83f,
+                    soilY = 0.76f,
                     wholeBodyPivotX = 0.50f,
-                    wholeBodyPivotY = 0.83f,
-                    wholeBodyAmpDeg = 0.40f,
+                    wholeBodyPivotY = 0.76f,
+                    wholeBodyAmpDeg = 0.0f,
                     components =
                         listOf(
-                            PlantMotionComponent("mid_left", 0.45f, 0.52f, 0.25f, 0.44f, 0.29f, 0.27f, 1.50f, 0.06f),
-                            PlantMotionComponent("mid_crown", 0.50f, 0.42f, 0.50f, 0.27f, 0.34f, 0.25f, 1.25f, 0.12f),
-                            PlantMotionComponent("mid_right", 0.56f, 0.52f, 0.75f, 0.44f, 0.29f, 0.27f, 1.60f, 0.19f),
+                            PlantMotionComponent("mid_left", 0.44f, 0.52f, 0.28f, 0.48f, 0.17f, 0.15f, 1.35f, 0.06f),
+                            PlantMotionComponent("mid_crown", 0.50f, 0.38f, 0.49f, 0.27f, 0.22f, 0.14f, 1.15f, 0.12f),
+                            PlantMotionComponent("mid_right", 0.63f, 0.50f, 0.74f, 0.47f, 0.16f, 0.14f, 1.40f, 0.19f),
                         ),
                 ),
                 PlantPhaseMotion(
                     maxStageInclusive = 9,
-                    soilY = 0.85f,
+                    soilY = 0.76f,
                     wholeBodyPivotX = 0.50f,
-                    wholeBodyPivotY = 0.85f,
+                    wholeBodyPivotY = 0.76f,
                     wholeBodyAmpDeg = 0.0f,
                     components =
                         listOf(
-                            PlantMotionComponent("mat_lower_left", 0.44f, 0.54f, 0.20f, 0.51f, 0.29f, 0.30f, 1.65f, 0.04f),
-                            PlantMotionComponent("mat_crown", 0.50f, 0.40f, 0.48f, 0.22f, 0.38f, 0.25f, 1.30f, 0.10f),
-                            PlantMotionComponent("mat_upper_right", 0.57f, 0.44f, 0.76f, 0.36f, 0.27f, 0.24f, 1.55f, 0.16f),
-                            PlantMotionComponent("mat_lower_right", 0.60f, 0.58f, 0.81f, 0.60f, 0.25f, 0.23f, 1.75f, 0.22f),
+                            PlantMotionComponent("mat_lower_left", 0.43f, 0.54f, 0.26f, 0.54f, 0.19f, 0.15f, 1.45f, 0.04f),
+                            PlantMotionComponent("mat_crown", 0.50f, 0.36f, 0.49f, 0.24f, 0.26f, 0.16f, 1.20f, 0.10f),
+                            PlantMotionComponent("mat_upper_right", 0.65f, 0.44f, 0.75f, 0.38f, 0.16f, 0.14f, 1.35f, 0.16f),
+                            PlantMotionComponent("mat_lower_right", 0.68f, 0.57f, 0.80f, 0.58f, 0.14f, 0.12f, 1.50f, 0.22f),
                         ),
                 ),
             ),
@@ -216,95 +261,95 @@ private val PILEA_MOTION =
         breezePeriodSec = 3.0f,
         gustPeriodSec = 8.0f,
         gustAmpFactor = 0.65f,
-        pokeImpulseDeg = 5.0f,
+        pokeImpulseDeg = 4.2f,
         phases =
             listOf(
                 PlantPhaseMotion(
                     maxStageInclusive = 3,
-                    soilY = 0.76f,
+                    soilY = 0.75f,
                     wholeBodyPivotX = 0.50f,
-                    wholeBodyPivotY = 0.76f,
-                    wholeBodyAmpDeg = 1.9f,
+                    wholeBodyPivotY = 0.75f,
+                    wholeBodyAmpDeg = 1.55f,
                     components =
                         listOf(
-                            PlantMotionComponent("early_coins", 0.50f, 0.62f, 0.50f, 0.48f, 0.36f, 0.30f, 0.65f, 0.08f),
+                            PlantMotionComponent("early_coins", 0.50f, 0.62f, 0.50f, 0.48f, 0.26f, 0.22f, 0.55f, 0.08f),
                         ),
                 ),
                 PlantPhaseMotion(
                     maxStageInclusive = 6,
-                    soilY = 0.78f,
+                    soilY = 0.75f,
                     wholeBodyPivotX = 0.50f,
-                    wholeBodyPivotY = 0.78f,
-                    wholeBodyAmpDeg = 0.45f,
+                    wholeBodyPivotY = 0.75f,
+                    wholeBodyAmpDeg = 0.0f,
                     components =
                         listOf(
-                            PlantMotionComponent("mid_left", 0.46f, 0.64f, 0.26f, 0.50f, 0.27f, 0.28f, 1.70f, 0.06f),
-                            PlantMotionComponent("mid_center", 0.50f, 0.56f, 0.50f, 0.34f, 0.30f, 0.26f, 1.45f, 0.13f),
-                            PlantMotionComponent("mid_right", 0.54f, 0.64f, 0.74f, 0.50f, 0.27f, 0.28f, 1.80f, 0.20f),
+                            PlantMotionComponent("mid_left", 0.46f, 0.66f, 0.27f, 0.48f, 0.22f, 0.22f, 1.50f, 0.06f),
+                            PlantMotionComponent("mid_center", 0.50f, 0.58f, 0.50f, 0.34f, 0.24f, 0.22f, 1.30f, 0.13f),
+                            PlantMotionComponent("mid_right", 0.54f, 0.66f, 0.73f, 0.48f, 0.22f, 0.22f, 1.55f, 0.20f),
                         ),
                 ),
                 PlantPhaseMotion(
                     maxStageInclusive = 9,
-                    soilY = 0.82f,
+                    soilY = 0.75f,
                     wholeBodyPivotX = 0.50f,
-                    wholeBodyPivotY = 0.82f,
-                    wholeBodyAmpDeg = 0.20f,
+                    wholeBodyPivotY = 0.75f,
+                    wholeBodyAmpDeg = 0.0f,
                     components =
                         listOf(
-                            PlantMotionComponent("mat_lower_left", 0.45f, 0.70f, 0.20f, 0.62f, 0.24f, 0.24f, 1.85f, 0.04f),
-                            PlantMotionComponent("mat_upper_left", 0.46f, 0.60f, 0.28f, 0.38f, 0.25f, 0.25f, 1.70f, 0.09f),
-                            PlantMotionComponent("mat_crown", 0.50f, 0.54f, 0.52f, 0.24f, 0.27f, 0.24f, 1.50f, 0.14f),
-                            PlantMotionComponent("mat_upper_right", 0.55f, 0.60f, 0.74f, 0.40f, 0.25f, 0.25f, 1.75f, 0.19f),
-                            PlantMotionComponent("mat_lower_right", 0.56f, 0.70f, 0.80f, 0.62f, 0.24f, 0.24f, 1.90f, 0.24f),
+                            PlantMotionComponent("mat_lower_left", 0.46f, 0.68f, 0.23f, 0.56f, 0.19f, 0.17f, 1.60f, 0.04f),
+                            PlantMotionComponent("mat_upper_left", 0.46f, 0.58f, 0.29f, 0.36f, 0.20f, 0.18f, 1.45f, 0.09f),
+                            PlantMotionComponent("mat_crown", 0.51f, 0.50f, 0.53f, 0.25f, 0.22f, 0.18f, 1.30f, 0.14f),
+                            PlantMotionComponent("mat_upper_right", 0.55f, 0.58f, 0.73f, 0.38f, 0.20f, 0.18f, 1.50f, 0.19f),
+                            PlantMotionComponent("mat_lower_right", 0.55f, 0.68f, 0.76f, 0.56f, 0.18f, 0.17f, 1.65f, 0.24f),
                         ),
                 ),
             ),
     )
 
-// 5. Aloe (Nha đam mọng — Common, 6 stages, Succulent breathing + slight outer blade flex)
+// 5. Aloe (Nha đam mọng — Common, 6 stages, Succulent breathing + outer blade flex)
 private val ALOE_MOTION =
     SpeciesMotionProfile(
         breezePeriodSec = 4.2f,
         gustPeriodSec = 10.0f,
         gustAmpFactor = 0.30f,
-        pokeImpulseDeg = 2.4f,
+        pokeImpulseDeg = 2.2f,
         phases =
             listOf(
                 PlantPhaseMotion(
                     maxStageInclusive = 2,
-                    soilY = 0.76f,
+                    soilY = 0.71f,
                     wholeBodyPivotX = 0.50f,
-                    wholeBodyPivotY = 0.76f,
-                    wholeBodyAmpDeg = 0.7f,
-                    wholeBodyBreathe = 1.015f,
+                    wholeBodyPivotY = 0.71f,
+                    wholeBodyAmpDeg = 0.65f,
+                    wholeBodyBreathe = 1.014f,
                     components = emptyList(),
                 ),
                 PlantPhaseMotion(
                     maxStageInclusive = 4,
-                    soilY = 0.78f,
+                    soilY = 0.71f,
                     wholeBodyPivotX = 0.50f,
-                    wholeBodyPivotY = 0.78f,
-                    wholeBodyAmpDeg = 0.35f,
-                    wholeBodyBreathe = 1.015f,
+                    wholeBodyPivotY = 0.71f,
+                    wholeBodyAmpDeg = 0.0f,
+                    wholeBodyBreathe = 1.014f,
                     components =
                         listOf(
-                            PlantMotionComponent("mid_left", 0.46f, 0.72f, 0.26f, 0.52f, 0.28f, 0.28f, 0.65f, 0.06f, 1.014f),
-                            PlantMotionComponent("mid_right", 0.54f, 0.72f, 0.74f, 0.52f, 0.28f, 0.28f, 0.70f, 0.14f, 1.014f),
+                            PlantMotionComponent("mid_left", 0.46f, 0.68f, 0.28f, 0.48f, 0.22f, 0.21f, 0.65f, 0.06f, 1.014f),
+                            PlantMotionComponent("mid_right", 0.54f, 0.68f, 0.72f, 0.48f, 0.22f, 0.21f, 0.70f, 0.14f, 1.014f),
                         ),
                 ),
                 PlantPhaseMotion(
                     maxStageInclusive = 6,
-                    soilY = 0.80f,
+                    soilY = 0.71f,
                     wholeBodyPivotX = 0.50f,
-                    wholeBodyPivotY = 0.80f,
-                    wholeBodyAmpDeg = 0.20f,
-                    wholeBodyBreathe = 1.015f,
+                    wholeBodyPivotY = 0.71f,
+                    wholeBodyAmpDeg = 0.0f,
+                    wholeBodyBreathe = 1.014f,
                     components =
                         listOf(
-                            PlantMotionComponent("mat_outer_left", 0.44f, 0.74f, 0.19f, 0.60f, 0.25f, 0.24f, 0.80f, 0.04f, 1.015f),
-                            PlantMotionComponent("mat_inner_left", 0.47f, 0.68f, 0.36f, 0.38f, 0.24f, 0.32f, 0.65f, 0.10f, 1.016f),
-                            PlantMotionComponent("mat_inner_right", 0.53f, 0.68f, 0.64f, 0.38f, 0.24f, 0.32f, 0.65f, 0.16f, 1.016f),
-                            PlantMotionComponent("mat_outer_right", 0.56f, 0.74f, 0.81f, 0.60f, 0.25f, 0.24f, 0.85f, 0.22f, 1.015f),
+                            PlantMotionComponent("mat_outer_left", 0.44f, 0.68f, 0.22f, 0.55f, 0.19f, 0.15f, 0.80f, 0.04f, 1.014f),
+                            PlantMotionComponent("mat_inner_left", 0.47f, 0.65f, 0.36f, 0.37f, 0.18f, 0.26f, 0.65f, 0.10f, 1.015f),
+                            PlantMotionComponent("mat_inner_right", 0.53f, 0.65f, 0.64f, 0.37f, 0.18f, 0.26f, 0.65f, 0.16f, 1.015f),
+                            PlantMotionComponent("mat_outer_right", 0.56f, 0.68f, 0.78f, 0.55f, 0.19f, 0.15f, 0.85f, 0.22f, 1.014f),
                         ),
                 ),
             ),
@@ -316,46 +361,46 @@ private val LAVENDER_MOTION =
         breezePeriodSec = 2.6f,
         gustPeriodSec = 7.4f,
         gustAmpFactor = 0.75f,
-        pokeImpulseDeg = 5.8f,
+        pokeImpulseDeg = 4.6f,
         phases =
             listOf(
                 PlantPhaseMotion(
                     maxStageInclusive = 2,
-                    soilY = 0.81f,
+                    soilY = 0.76f,
                     wholeBodyPivotX = 0.50f,
-                    wholeBodyPivotY = 0.81f,
-                    wholeBodyAmpDeg = 2.2f,
+                    wholeBodyPivotY = 0.76f,
+                    wholeBodyAmpDeg = 1.75f,
                     components =
                         listOf(
-                            PlantMotionComponent("early_tuft", 0.50f, 0.74f, 0.50f, 0.56f, 0.36f, 0.23f, 0.60f, 0.07f),
+                            PlantMotionComponent("early_tuft", 0.50f, 0.68f, 0.50f, 0.52f, 0.26f, 0.19f, 0.55f, 0.07f),
                         ),
                 ),
                 PlantPhaseMotion(
                     maxStageInclusive = 4,
-                    soilY = 0.82f,
+                    soilY = 0.76f,
                     wholeBodyPivotX = 0.50f,
-                    wholeBodyPivotY = 0.82f,
-                    wholeBodyAmpDeg = 0.60f,
+                    wholeBodyPivotY = 0.76f,
+                    wholeBodyAmpDeg = 0.0f,
                     components =
                         listOf(
-                            PlantMotionComponent("mid_left", 0.46f, 0.74f, 0.26f, 0.44f, 0.28f, 0.38f, 2.00f, 0.05f),
-                            PlantMotionComponent("mid_center", 0.50f, 0.72f, 0.50f, 0.36f, 0.30f, 0.40f, 1.85f, 0.11f),
-                            PlantMotionComponent("mid_right", 0.54f, 0.74f, 0.74f, 0.44f, 0.28f, 0.38f, 2.10f, 0.17f),
+                            PlantMotionComponent("mid_left", 0.46f, 0.72f, 0.26f, 0.42f, 0.22f, 0.31f, 1.75f, 0.05f),
+                            PlantMotionComponent("mid_center", 0.50f, 0.70f, 0.50f, 0.35f, 0.23f, 0.33f, 1.60f, 0.11f),
+                            PlantMotionComponent("mid_right", 0.54f, 0.72f, 0.74f, 0.42f, 0.22f, 0.31f, 1.80f, 0.17f),
                         ),
                 ),
                 PlantPhaseMotion(
                     maxStageInclusive = 6,
-                    soilY = 0.83f,
+                    soilY = 0.76f,
                     wholeBodyPivotX = 0.50f,
-                    wholeBodyPivotY = 0.83f,
-                    wholeBodyAmpDeg = 0.30f,
+                    wholeBodyPivotY = 0.76f,
+                    wholeBodyAmpDeg = 0.0f,
                     components =
                         listOf(
-                            PlantMotionComponent("mat_far_left", 0.44f, 0.76f, 0.17f, 0.54f, 0.23f, 0.32f, 2.25f, 0.04f),
-                            PlantMotionComponent("mat_mid_left", 0.47f, 0.75f, 0.34f, 0.36f, 0.22f, 0.38f, 2.05f, 0.09f),
-                            PlantMotionComponent("mat_center", 0.50f, 0.74f, 0.50f, 0.32f, 0.23f, 0.42f, 1.90f, 0.14f),
-                            PlantMotionComponent("mat_mid_right", 0.53f, 0.75f, 0.66f, 0.36f, 0.22f, 0.38f, 2.10f, 0.19f),
-                            PlantMotionComponent("mat_far_right", 0.56f, 0.76f, 0.83f, 0.54f, 0.23f, 0.32f, 2.30f, 0.24f),
+                            PlantMotionComponent("mat_far_left", 0.44f, 0.72f, 0.20f, 0.48f, 0.17f, 0.24f, 1.95f, 0.04f),
+                            PlantMotionComponent("mat_mid_left", 0.47f, 0.71f, 0.35f, 0.35f, 0.17f, 0.31f, 1.75f, 0.09f),
+                            PlantMotionComponent("mat_center", 0.50f, 0.70f, 0.50f, 0.31f, 0.18f, 0.34f, 1.65f, 0.14f),
+                            PlantMotionComponent("mat_mid_right", 0.53f, 0.71f, 0.65f, 0.35f, 0.17f, 0.31f, 1.80f, 0.19f),
+                            PlantMotionComponent("mat_far_right", 0.56f, 0.72f, 0.80f, 0.48f, 0.17f, 0.24f, 2.00f, 0.24f),
                         ),
                 ),
             ),
@@ -367,45 +412,45 @@ private val SNAKE_MOTION =
         breezePeriodSec = 4.0f,
         gustPeriodSec = 9.6f,
         gustAmpFactor = 0.35f,
-        pokeImpulseDeg = 2.6f,
+        pokeImpulseDeg = 2.4f,
         phases =
             listOf(
                 PlantPhaseMotion(
                     maxStageInclusive = 2,
-                    soilY = 0.80f,
+                    soilY = 0.77f,
                     wholeBodyPivotX = 0.50f,
-                    wholeBodyPivotY = 0.80f,
-                    wholeBodyAmpDeg = 0.85f,
-                    wholeBodyBreathe = 1.015f,
+                    wholeBodyPivotY = 0.77f,
+                    wholeBodyAmpDeg = 0.75f,
+                    wholeBodyBreathe = 1.014f,
                     components = emptyList(),
                 ),
                 PlantPhaseMotion(
                     maxStageInclusive = 4,
-                    soilY = 0.82f,
+                    soilY = 0.77f,
                     wholeBodyPivotX = 0.50f,
-                    wholeBodyPivotY = 0.82f,
-                    wholeBodyAmpDeg = 0.35f,
-                    wholeBodyBreathe = 1.015f,
+                    wholeBodyPivotY = 0.77f,
+                    wholeBodyAmpDeg = 0.0f,
+                    wholeBodyBreathe = 1.014f,
                     components =
                         listOf(
-                            PlantMotionComponent("mid_left", 0.46f, 0.74f, 0.29f, 0.46f, 0.26f, 0.36f, 0.75f, 0.05f, 1.014f),
-                            PlantMotionComponent("mid_center", 0.50f, 0.72f, 0.50f, 0.38f, 0.25f, 0.39f, 0.65f, 0.10f, 1.015f),
-                            PlantMotionComponent("mid_right", 0.54f, 0.74f, 0.71f, 0.46f, 0.26f, 0.36f, 0.80f, 0.15f, 1.014f),
+                            PlantMotionComponent("mid_left", 0.46f, 0.72f, 0.31f, 0.44f, 0.19f, 0.28f, 0.70f, 0.05f, 1.014f),
+                            PlantMotionComponent("mid_center", 0.50f, 0.70f, 0.50f, 0.36f, 0.19f, 0.32f, 0.60f, 0.10f, 1.015f),
+                            PlantMotionComponent("mid_right", 0.54f, 0.72f, 0.69f, 0.44f, 0.19f, 0.28f, 0.75f, 0.15f, 1.014f),
                         ),
                 ),
                 PlantPhaseMotion(
                     maxStageInclusive = 6,
-                    soilY = 0.83f,
+                    soilY = 0.77f,
                     wholeBodyPivotX = 0.50f,
-                    wholeBodyPivotY = 0.83f,
-                    wholeBodyAmpDeg = 0.20f,
-                    wholeBodyBreathe = 1.015f,
+                    wholeBodyPivotY = 0.77f,
+                    wholeBodyAmpDeg = 0.0f,
+                    wholeBodyBreathe = 1.014f,
                     components =
                         listOf(
-                            PlantMotionComponent("mat_far_left", 0.44f, 0.76f, 0.22f, 0.54f, 0.22f, 0.32f, 0.85f, 0.04f, 1.015f),
-                            PlantMotionComponent("mat_inner_left", 0.48f, 0.74f, 0.40f, 0.38f, 0.22f, 0.40f, 0.70f, 0.10f, 1.016f),
-                            PlantMotionComponent("mat_inner_right", 0.52f, 0.74f, 0.60f, 0.38f, 0.22f, 0.40f, 0.72f, 0.16f, 1.016f),
-                            PlantMotionComponent("mat_far_right", 0.56f, 0.76f, 0.78f, 0.54f, 0.22f, 0.32f, 0.90f, 0.22f, 1.015f),
+                            PlantMotionComponent("mat_far_left", 0.45f, 0.73f, 0.26f, 0.50f, 0.16f, 0.24f, 0.80f, 0.04f, 1.014f),
+                            PlantMotionComponent("mat_inner_left", 0.48f, 0.71f, 0.41f, 0.36f, 0.16f, 0.32f, 0.65f, 0.10f, 1.015f),
+                            PlantMotionComponent("mat_inner_right", 0.52f, 0.71f, 0.59f, 0.36f, 0.16f, 0.32f, 0.68f, 0.16f, 1.015f),
+                            PlantMotionComponent("mat_far_right", 0.55f, 0.73f, 0.74f, 0.50f, 0.16f, 0.24f, 0.85f, 0.22f, 1.014f),
                         ),
                 ),
             ),

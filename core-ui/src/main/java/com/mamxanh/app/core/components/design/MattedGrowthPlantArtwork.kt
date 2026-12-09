@@ -83,8 +83,11 @@ private const val WILTING_SATURATION = 0.78f
 private const val NANOS_PER_SECOND = 1_000_000_000f
 private const val GUST_SHARPNESS = 4.0
 private const val WIND_BIAS = 0.25f
-private const val MASK_INNER_STOP = 0.72f
-private const val SOIL_FEATHER_FRACTION = 0.035f
+private const val MASK_INNER_STOP = 0.70f
+private const val INNER_CUTOUT_SCALE = 0.78f
+private const val SOIL_FEATHER_FRACTION = 0.018f
+private const val EARLY_BODY_POKE_WEIGHT = 0.45f
+private const val COMPONENT_POKE_WEIGHT = 0.75f
 
 private data class PreparedComponentLayer(
     val component: PlantMotionComponent,
@@ -242,7 +245,7 @@ private fun MattedStageBitmapImage(
     }
     val profile = if (animated) speciesMotionProfileFor(species) else null
     val phase = if (animated) phaseMotionFor(species, stageIndex) else null
-    if (profile == null || phase == null) {
+    if (profile == null || phase == null || (phase.wholeBodyAmpDeg == 0f && phase.components.isEmpty())) {
         val imageBitmap = remember(decoded) { decoded.asImageBitmap() }
         Image(
             bitmap = imageBitmap,
@@ -344,7 +347,7 @@ private fun MultiComponentAnimatedPlant(
 
         // 2. Early/mid moving stem above soilY (rigid rotation from soil-line pivot)
         val baseWind = coherentWindSignal(timeSec, profile) * windScale
-        val bodyAngle = if (phase.wholeBodyAmpDeg > 0f) phase.wholeBodyAmpDeg * baseWind + poke * 0.65f else 0f
+        val bodyAngle = if (phase.wholeBodyAmpDeg > 0f) phase.wholeBodyAmpDeg * baseWind + poke * EARLY_BODY_POKE_WEIGHT else 0f
         val movingStem = layers.movingStem
         if (movingStem != null) {
             val bodyScaleY = 1f + (phase.wholeBodyBreathe - 1f) * (0.5f + 0.5f * sin(timeSec * 1.5f))
@@ -357,8 +360,8 @@ private fun MultiComponentAnimatedPlant(
             }
         }
 
-        // 3. Pre-masked independent branch/leaf components (strictly above soilY, zero soil bleed!)
-        val pokeWeight = if (phase.wholeBodyAmpDeg > 0f) 0.35f else 1f
+        // 3. Pre-masked independent branch/leaf/flower components (strictly above soilY, zero soil bleed!)
+        val pokeWeight = if (phase.wholeBodyAmpDeg > 0f) 0.35f else COMPONENT_POKE_WEIGHT
         layers.components.forEach { layer ->
             val comp = layer.component
             val compWind = coherentWindSignal((timeSec - comp.lagSeconds).coerceAtLeast(0f), profile) * windScale
@@ -425,11 +428,12 @@ private fun slicePlantLayers(
     fun ellipsePaint(
         comp: PlantMotionComponent,
         mode: PorterDuffXfermode?,
+        scale: Float = 1.0f,
     ): AndroidPaint {
         val cx = w * comp.centerX
         val cy = h * comp.centerY
-        val rx = (w * comp.radiusX).coerceAtLeast(1f)
-        val ry = (h * comp.radiusY).coerceAtLeast(1f)
+        val rx = (w * comp.radiusX * scale).coerceAtLeast(1f)
+        val ry = (h * comp.radiusY * scale).coerceAtLeast(1f)
         val grad =
             RadialGradient(
                 0f,
@@ -451,7 +455,7 @@ private fun slicePlantLayers(
         }
     }
 
-    // 1. Static base (soil + anchored trunk)
+    // 1. Static base (soil + anchored trunk + cactus green body; INNER_CUTOUT_SCALE=0.78 prevents splits at 2.5x wind!)
     val baseBmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
     val baseCanvas = AndroidCanvas(baseBmp)
     baseCanvas.drawBitmap(source, 0f, 0f, null)
@@ -459,11 +463,11 @@ private fun slicePlantLayers(
         eraseAboveSoil(baseCanvas)
     } else {
         phase.components.forEach { comp ->
-            baseCanvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), ellipsePaint(comp, dstOut))
+            baseCanvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), ellipsePaint(comp, dstOut, INNER_CUTOUT_SCALE))
         }
     }
 
-    // 2. Early/mid moving stem above soilY (optional)
+    // 2. Early moving stem above soilY (optional)
     val stemBmp =
         if (phase.wholeBodyAmpDeg > 0f) {
             Bitmap
@@ -473,7 +477,7 @@ private fun slicePlantLayers(
                     c.drawBitmap(source, 0f, 0f, null)
                     eraseBelowSoil(c)
                     phase.components.forEach { comp ->
-                        c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), ellipsePaint(comp, dstOut))
+                        c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), ellipsePaint(comp, dstOut, INNER_CUTOUT_SCALE))
                     }
                 }.asImageBitmap()
         } else {
