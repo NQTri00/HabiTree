@@ -45,6 +45,8 @@ private class AndroidHomeDashboardRepository(
                             waterLabel = status.waterLabel,
                             fertilizerLabel = status.fertilizerLabel,
                             mature = status.state == TreeGrowthState.MATURE,
+                            wateredUntil = status.wateredUntil,
+                            fertilizerEndsAt = status.fertilizerEndsAt,
                         ),
                     )
                 },

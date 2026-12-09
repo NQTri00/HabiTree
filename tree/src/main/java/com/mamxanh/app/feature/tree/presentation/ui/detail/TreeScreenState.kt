@@ -23,6 +23,9 @@ data class TreeScreenState(
     val planted: String,
     val description: String,
     val fertilizers: List<TreeScreenFertilizer>,
+    val wateredUntil: Long = 0L,
+    val fertilizerEndsAt: Long = 0L,
+    val activeFertilizerLabel: String = "",
 ) {
     val canWater: Boolean get() = !watered && growth != "dead"
 

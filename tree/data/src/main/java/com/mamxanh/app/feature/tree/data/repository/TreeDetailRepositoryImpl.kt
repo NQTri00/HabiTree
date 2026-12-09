@@ -39,6 +39,9 @@ internal class TreeDetailRepositoryImpl(
                     accessoryOwned = (collection.owned[decoration] ?: 0) > 0,
                     quantities = garden.inventory,
                     treeIds = treeIds,
+                    wateredUntil = tree.status.wateredUntil,
+                    fertilizerEndsAt = tree.status.fertilizerEndsAt,
+                    activeFertilizerLabel = tree.status.fertilizerLabel,
                 )
         }
     }

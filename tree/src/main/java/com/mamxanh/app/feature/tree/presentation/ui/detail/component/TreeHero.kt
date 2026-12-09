@@ -241,16 +241,27 @@ fun TreeHero(
                     line = AppTypography.LINE_HEIGHT_21_7,
                 )
             }
-            BioTag(
-                if (dead) {
-                    stringResource(R.string.copy_kho_heo_bf546a)
-                } else if (state.watered) {
-                    stringResource(R.string.copy_du_nuoc_c17aa8)
-                } else {
-                    stringResource(R.string.copy_can_tuoi_a0957f)
-                },
-                "water",
-            )
+            val waterCountdown = if (!dead && state.watered) rememberEffectCountdownText(state.wateredUntil) else null
+            val fertilizerCountdown = if (!dead) rememberEffectCountdownText(state.fertilizerEndsAt) else null
+            Column(
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp4),
+            ) {
+                BioTag(
+                    if (dead) {
+                        stringResource(R.string.copy_kho_heo_bf546a)
+                    } else if (state.watered) {
+                        val wet = stringResource(R.string.copy_du_nuoc_c17aa8)
+                        if (waterCountdown != null) "$wet · $waterCountdown" else wet
+                    } else {
+                        stringResource(R.string.copy_can_tuoi_a0957f)
+                    },
+                    "water",
+                )
+                if (fertilizerCountdown != null) {
+                    BioTag(fertilizerCountdown, "fertilizer")
+                }
+            }
         }
         Spacer(Modifier.height(AppDimensions.Dp12))
         BioProgress(state.progress / 100f, white = true)

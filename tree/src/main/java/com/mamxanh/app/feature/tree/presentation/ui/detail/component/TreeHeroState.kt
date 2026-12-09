@@ -16,4 +16,7 @@ data class TreeHeroState(
     val selectedOnHome: Boolean,
     val canBrowseTrees: Boolean,
     val accessoryIcon: String?,
+    val wateredUntil: Long = 0L,
+    val fertilizerEndsAt: Long = 0L,
+    val activeFertilizerLabel: String = "",
 )

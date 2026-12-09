@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.mamxanh.app.core.components.design.*
+import com.mamxanh.app.feature.tree.presentation.ui.detail.component.rememberEffectCountdownText
 import com.mamxanh.core.ui.R
 
 @Composable
@@ -67,8 +68,15 @@ fun BioTreeScreen(
                         size = AppTypography.SIZE_17,
                         bold = true,
                     )
-                    ;Bt(
-                        if (t.watered)stringResource(R.string.copy_da_tuoi_de2042)else stringResource(R.string.copy_can_tuoi_a0957f),
+                    val waterCountdown =
+                        if (t.growth != "dead" && t.watered) rememberEffectCountdownText(t.wateredUntil) else null
+                    val wateredLabel = stringResource(R.string.copy_da_tuoi_de2042)
+                    Bt(
+                        if (t.watered) {
+                            if (waterCountdown != null) "$wateredLabel · $waterCountdown" else wateredLabel
+                        } else {
+                            stringResource(R.string.copy_can_tuoi_a0957f)
+                        },
                         size = AppTypography.SIZE_12,
                         tint = bp.muted,
                     )
@@ -110,6 +118,17 @@ fun BioTreeScreen(
                     size = AppTypography.SIZE_12,
                     tint = bp.muted,
                 )
+                val fertilizerCountdown = rememberEffectCountdownText(t.fertilizerEndsAt)
+                if (fertilizerCountdown != null) {
+                    BioTag(
+                        if (t.activeFertilizerLabel.isNotBlank()) {
+                            "${t.activeFertilizerLabel} · $fertilizerCountdown"
+                        } else {
+                            fertilizerCountdown
+                        },
+                        "fertilizer",
+                    )
+                }
                 Column(verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp12)) {
                     t.fertilizers.forEach { p ->
                         BioCard(Modifier.fillMaxWidth(), padding = AppSpacing.VALUE_12, radius = AppRadii.VALUE_18) {

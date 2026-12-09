@@ -63,6 +63,9 @@ internal fun liveTreeContent(
                             it.quantities[tier.itemId] ?: 0,
                         )
                     },
+                wateredUntil = it.wateredUntil,
+                fertilizerEndsAt = it.fertilizerEndsAt,
+                activeFertilizerLabel = it.activeFertilizerLabel,
             )
         }
     return TreeRouteContent(
@@ -113,6 +116,9 @@ internal fun liveTreeContent(
                         selectedOnHome = ui.selectedHomeTreeId == id,
                         canBrowseTrees = tree.treeIds.size > 1,
                         accessoryIcon = tree.decoration.takeIf { tree.accessoryOwned }?.let(::accessoryIcon),
+                        wateredUntil = tree.wateredUntil,
+                        fertilizerEndsAt = tree.fertilizerEndsAt,
+                        activeFertilizerLabel = tree.activeFertilizerLabel,
                     ),
                 ) { action ->
                     when (action) {

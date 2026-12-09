@@ -194,6 +194,9 @@ internal fun liveHomeRouteContent(
                             selectedOnHome = true,
                             canBrowseTrees = dashboard.trees.size > 1,
                             accessoryIcon = decoration?.takeIf { accessories?.owns(it) == true }?.let(::accessoryIcon),
+                            wateredUntil = care.wateredUntil,
+                            fertilizerEndsAt = care.fertilizerEndsAt,
+                            activeFertilizerLabel = care.fertilizerLabel,
                         ),
                     ) { action ->
                         when (action) {

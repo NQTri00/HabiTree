@@ -24,6 +24,8 @@ data class HomeTreeCare(
     val waterLabel: String = "",
     val fertilizerLabel: String = "",
     val mature: Boolean = false,
+    val wateredUntil: Long = 0L,
+    val fertilizerEndsAt: Long = 0L,
 )
 
 data class HomeTaskSummary(
