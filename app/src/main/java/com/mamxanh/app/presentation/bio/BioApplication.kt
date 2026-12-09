@@ -58,12 +58,27 @@ import com.mamxanh.shared.localization.TextKey
         }
     }
     val liveHome = if (world.native) requireNotNull(home) else null
-    val themeSpecies =
+    val homeSpecies =
         if (world.native) {
             liveHome?.state?.selectedTreeSpecies.orEmpty()
         } else {
             world.treeSpecies(ui.selectedHomeTreeId).orEmpty()
         }
+    val viewedTreeSpecies =
+        if (ui.route == "tree") {
+            if (world.native) {
+                val id = ui.param.toLongOrNull()
+                val detail =
+                    id?.let { liveTree?.state?.detailsById?.get(it) }
+                        ?: liveTree?.state?.detail?.takeIf { it.id.toString() == ui.param }
+                detail?.speciesId.orEmpty()
+            } else {
+                world.treeSpecies(ui.param).orEmpty()
+            }
+        } else {
+            ""
+        }
+    val themeSpecies = viewedTreeSpecies.ifBlank { homeSpecies }
     val hasFocusSession =
         if (world.native) {
             liveFocus?.hasSession == true

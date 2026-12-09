@@ -143,8 +143,9 @@ class TreeLifecycleEngine(
                 event(id, "WITHERED", 0, 0)
             }
         }
-        val high = maxOf(meta("tree_clock_high", "0").toLong(), result.value.at)
-        put("tree_clock_high", high)
+        val storedHigh = meta("tree_clock_high", "0").toLong()
+        val high = maxOf(storedHigh, result.value.at)
+        if (high > storedHigh) put("tree_clock_high", high)
         return Record(id, row.string(1), row.string(2), row.string(4), row.string(23), row.int(22) == 1, result.value)
     }
 
@@ -310,13 +311,8 @@ class TreeLifecycleEngine(
             ) {
                 return@transaction ActionResult(false, AppText.text(TextKey.CopyChiBanCayTruongThanhConSong9b1510))
             }
-            val nominal = if (r.free)0 else lifecycleProfile(r.species).salePrice
-            val earned =
-                number(
-                    "SELECT COALESCE(SUM(amount),0) FROM wallet WHERE date=? AND amount>0 AND type<>'MIGRATION'",
-                    clock.date(),
-                ).toInt()
-            val granted = minOf(nominal, (Balance.DAILY_CAP - earned).coerceAtLeast(0))
+            val nominal = if (r.free) 0 else lifecycleProfile(r.species).salePrice
+            val granted = nominal
             ActionResult(true, AppText.text(TextKey.CopyGia0XuThucNhan1XuHomNay197b09, nominal, granted), nominal, granted)
         }
 
@@ -339,9 +335,9 @@ class TreeLifecycleEngine(
                 ) {
                     return@transaction ActionResult(false, AppText.text(TextKey.CopyChiBanCayTruongThanhConSong9b1510))
                 }
-                nominal = if (r.free)0 else lifecycleProfile(r.species).salePrice
-                val receipt = PhaseOneEngine(db, clock).income("sale:$id", "TREE_SALE", id.toString(), nominal)
-                if (!receipt.success)return@transaction receipt
+                nominal = if (r.free) 0 else lifecycleProfile(r.species).salePrice
+                val receipt = PhaseOneEngine(db, clock).creditUncapped("sale:$id", "TREE_SALE", id.toString(), nominal)
+                if (!receipt.success) return@transaction receipt
                 granted = receipt.granted
             }
             val kind = if (sell)"SOLD" else "REMOVED"
@@ -352,7 +348,7 @@ class TreeLifecycleEngine(
                 true,
                 if (sell) {
                     AppText.text(
-                        TextKey.CopyDaBanCayNhan01XuPhanVuotGioiHanKhongDuoc5316e3,
+                        TextKey.CopyNhan01Xu67503c,
                         granted,
                         nominal,
                     )

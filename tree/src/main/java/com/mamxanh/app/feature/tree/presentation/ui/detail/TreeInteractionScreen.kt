@@ -154,14 +154,6 @@ fun TreeInteractionScreen(
                             AppText.text(TextKey.CopyNhanHomNay78a91a) to AppText.text(TextKey.Copy0Xu251e68, quote?.granted ?: 0),
                         ),
                     )
-                    if ((quote?.granted ?: 0) < (quote?.nominal ?: 0)) {
-                        Text(
-                            AppText.text(TextKey.CopyPhanVuotGioiHan0XuNgaySeMatKhongDeDanhCdcca8, Balance.DAILY_CAP),
-                            color = MaterialTheme.colorScheme.error,
-                            fontSize = AppTypography.Sp12,
-                            lineHeight = AppTypography.Sp17,
-                        )
-                    }
                 } else {
                     MintStatusPill(AppText.text(TextKey.CopyKhongNhanXuHoacHatA3884a))
                 }

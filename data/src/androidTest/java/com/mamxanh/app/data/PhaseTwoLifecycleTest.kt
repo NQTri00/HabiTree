@@ -397,16 +397,16 @@ class PhaseTwoLifecycleTest {
         assertEquals(11, tree.status.stageIndex)
     }
 
-    @Test fun matureSaleIsCappedIdempotentAndFreesOnlyItsPlot() {
+    @Test fun matureSaleIsUncappedIdempotentAndFreesOnlyItsPlot() {
         val id = plant("pine")
         db.execSQL("UPDATE trees SET life_state='MATURE',matured_at=? WHERE id=?", arrayOf(clock.now(), id))
         db.execSQL("INSERT INTO wallet VALUES('earlier',?,'TASK','x',0,46,46,46)", arrayOf(clock.date()))
         val quote = game.treeSaleQuote(id)
         assertEquals(900, quote.nominal)
-        assertEquals(4, quote.granted)
+        assertEquals(900, quote.granted)
         val result = game.disposeTree(id, true, "sale")
         assertTrue(result.success)
-        assertEquals(4, result.granted)
+        assertEquals(900, result.granted)
         assertFalse(game.disposeTree(id, true, "retry").success)
         assertNull(
             game
@@ -416,7 +416,7 @@ class PhaseTwoLifecycleTest {
                 .treeId,
         )
         assertEquals(1, game.treeDispositions().size)
-        assertEquals(4L, value("SELECT v FROM meta WHERE k='coins'"))
+        assertEquals(900L, value("SELECT v FROM meta WHERE k='coins'"))
         assertEquals(1L, value("SELECT COUNT(*) FROM trees WHERE disposition='SOLD'"))
     }
 

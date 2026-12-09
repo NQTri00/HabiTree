@@ -63,7 +63,7 @@ internal fun BioModalMessages(
                 } else {
                     null
                 }
-            val granted = saleQuote?.granted ?: sale?.let { minOf(it, (50 - world.state.i("earned")).coerceAtLeast(0)) } ?: 0
+            val granted = saleQuote?.granted ?: sale ?: 0
             BioDispositionBody(name, sale, granted)
         }
         "archive", "discard", "ticket", "adjust", "focus-end" ->

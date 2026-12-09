@@ -33,11 +33,6 @@ fun BioDispositionBody(
                     ),
             ),
         )
-        Bt(
-            stringResource(R.string.copy_phan_vuot_50_xu_ngay_se_mat_khong_de_danh_f04e9d),
-            size = AppTypography.SIZE_12,
-            tint = AppColors.Danger,
-        )
     } else {
         BioTag(
             stringResource(R.string.copy_khong_nhan_xu_hoac_hat_a3884a),

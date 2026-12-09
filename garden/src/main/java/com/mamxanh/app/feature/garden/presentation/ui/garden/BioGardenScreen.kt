@@ -137,7 +137,7 @@ fun BioGardenScreen(
                                 dead = t.dead,
                                 stage = t.stage,
                                 stages = t.stages,
-                                animated = true,
+                                animated = false,
                             )
                         } else {
                             Bi("plus", size = GardenTokens.EMPTY_PLOT_ICON_SIZE)

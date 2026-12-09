@@ -3,6 +3,9 @@
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -26,8 +29,18 @@ internal fun bindLiveCatalog(
         ui.param.takeIf { ui.route == "species" }?.let { argument ->
             lifecycleProfiles.firstOrNull { it.id == argument }?.id ?: lifecycleProfiles.first().id
         }
-    LaunchedEffect(model, refresh, speciesId) {
-        if (!refresh.loading) model.dispatch(CatalogAction.Refresh(speciesId))
+    var lastSyncedRevision by remember(model) { mutableStateOf<Long?>(null) }
+    var lastSyncedSpecies by remember(model) { mutableStateOf<String?>(null) }
+    val active = ui.route == "encyclopedia" || ui.route == "species"
+    LaunchedEffect(model, refresh, speciesId, active) {
+        if (
+            !refresh.loading &&
+            (lastSyncedRevision == null || (active && (lastSyncedRevision != refresh.revision || lastSyncedSpecies != speciesId)))
+        ) {
+            lastSyncedRevision = refresh.revision
+            lastSyncedSpecies = speciesId
+            model.dispatch(CatalogAction.Refresh(speciesId))
+        }
     }
     LaunchedEffect(model, lifecycle, ui) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {

@@ -4,6 +4,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -23,7 +26,14 @@ internal fun bindLiveShop(
     val model = koinViewModel<ShopViewModel>()
     val state by model.state.collectAsStateWithLifecycle()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(model, refresh) { if (!refresh.loading) model.dispatch(ShopAction.Refresh) }
+    var lastSyncedRevision by remember(model) { mutableStateOf<Long?>(null) }
+    val active = ui.route == "shop" || ui.modal == "purchase"
+    LaunchedEffect(model, refresh, active) {
+        if (!refresh.loading && (lastSyncedRevision == null || (active && lastSyncedRevision != refresh.revision))) {
+            lastSyncedRevision = refresh.revision
+            model.dispatch(ShopAction.Refresh)
+        }
+    }
     val tab = ui.pendingShopTab
     val purchaseId = ui.modalId.takeIf { ui.modal == "purchase" }.orEmpty()
     LaunchedEffect(model, purchaseId) { model.dispatch(ShopAction.OpenPurchase(purchaseId)) }

@@ -66,6 +66,12 @@ interface NewGardenInitializer {
 private class GardenSqliteHelper(
     private val context: Context,
 ) : SQLiteOpenHelper(context, "mam_xanh.db", null, GameSchema.VERSION) {
+    override fun onConfigure(db: SQLiteDatabase) {
+        super.onConfigure(db)
+        db.enableWriteAheadLogging()
+        db.rawQuery("PRAGMA synchronous = NORMAL", null).use { }
+    }
+
     override fun onCreate(db: SQLiteDatabase) {
         val connection = AndroidGameSqlConnection { db }
         GameSchema.create(connection)
@@ -116,7 +122,7 @@ internal class AndroidGameSqlConnection(
 
     override fun <T> transaction(block: () -> T): T {
         val db = database()
-        db.beginTransaction()
+        db.beginTransactionNonExclusive()
         try {
             val result = block()
             db.setTransactionSuccessful()

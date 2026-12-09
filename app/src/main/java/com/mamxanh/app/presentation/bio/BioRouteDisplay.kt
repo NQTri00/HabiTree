@@ -7,8 +7,6 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -24,9 +22,9 @@ import androidx.navigation3.ui.NavDisplay
 import com.mamxanh.app.core.components.design.*
 import com.mamxanh.app.core.presentation.navigation.HabiTreeRouteRegistry
 
-private const val ROUTE_ENTER_DURATION_MS = 220
-private const val ROUTE_EXIT_DURATION_MS = 160
-private const val ROUTE_POP_DURATION_MS = 200
+private const val ROUTE_ENTER_DURATION_MS = 110
+private const val ROUTE_EXIT_DURATION_MS = 80
+private const val ROUTE_POP_DURATION_MS = 100
 
 @Composable
 internal fun BioRouteDisplay(
@@ -54,36 +52,24 @@ internal fun BioRouteDisplay(
         onBack = ui::back,
         transitionSpec = {
             if (animateTransitions) {
-                (
-                    fadeIn(tween(ROUTE_ENTER_DURATION_MS, easing = FastOutSlowInEasing)) +
-                        slideInHorizontally(tween(ROUTE_ENTER_DURATION_MS, easing = FastOutSlowInEasing)) { it / 12 }
-                ) togetherWith fadeOut(tween(ROUTE_EXIT_DURATION_MS, easing = FastOutSlowInEasing))
+                fadeIn(tween(ROUTE_ENTER_DURATION_MS, easing = FastOutSlowInEasing)) togetherWith
+                    fadeOut(tween(ROUTE_EXIT_DURATION_MS, easing = FastOutSlowInEasing))
             } else {
                 EnterTransition.None togetherWith ExitTransition.None
             }
         },
         popTransitionSpec = {
             if (animateTransitions) {
-                (
-                    fadeIn(tween(ROUTE_POP_DURATION_MS, easing = FastOutSlowInEasing)) +
-                        slideInHorizontally(tween(ROUTE_POP_DURATION_MS, easing = FastOutSlowInEasing)) { -it / 14 }
-                ) togetherWith (
-                    fadeOut(tween(ROUTE_EXIT_DURATION_MS, easing = FastOutSlowInEasing)) +
-                        slideOutHorizontally(tween(ROUTE_EXIT_DURATION_MS, easing = FastOutSlowInEasing)) { it / 10 }
-                )
+                fadeIn(tween(ROUTE_POP_DURATION_MS, easing = FastOutSlowInEasing)) togetherWith
+                    fadeOut(tween(ROUTE_EXIT_DURATION_MS, easing = FastOutSlowInEasing))
             } else {
                 EnterTransition.None togetherWith ExitTransition.None
             }
         },
         predictivePopTransitionSpec = {
             if (animateTransitions) {
-                (
-                    fadeIn(tween(ROUTE_POP_DURATION_MS, easing = FastOutSlowInEasing)) +
-                        slideInHorizontally(tween(ROUTE_POP_DURATION_MS, easing = FastOutSlowInEasing)) { -it / 14 }
-                ) togetherWith (
-                    fadeOut(tween(ROUTE_EXIT_DURATION_MS, easing = FastOutSlowInEasing)) +
-                        slideOutHorizontally(tween(ROUTE_EXIT_DURATION_MS, easing = FastOutSlowInEasing)) { it / 10 }
-                )
+                fadeIn(tween(ROUTE_POP_DURATION_MS, easing = FastOutSlowInEasing)) togetherWith
+                    fadeOut(tween(ROUTE_EXIT_DURATION_MS, easing = FastOutSlowInEasing))
             } else {
                 EnterTransition.None togetherWith ExitTransition.None
             }

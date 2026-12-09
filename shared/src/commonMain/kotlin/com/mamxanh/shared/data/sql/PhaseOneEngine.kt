@@ -347,7 +347,10 @@ class PhaseOneEngine(
         }
 
     private fun earned(date: String) =
-        number("SELECT COALESCE(SUM(amount),0) FROM wallet WHERE date=? AND amount>0 AND type<>'MIGRATION'", date).toInt()
+        number(
+            "SELECT COALESCE(SUM(amount),0) FROM wallet WHERE date=? AND amount>0 AND type NOT IN ('MIGRATION','TREE_SALE','IAP','AD_REWARD')",
+            date,
+        ).toInt()
 
     private fun award(
         key: String,
@@ -377,6 +380,24 @@ class PhaseOneEngine(
             return ActionResult(false, AppText.text(TextKey.CopyGiaoDichDaDuocXuLy1e67a0))
         }
         val amount = award(key, type, entity, nominal, clock.date())
+        return ActionResult(true, AppText.text(TextKey.CopyNhan01Xu67503c, amount, nominal), nominal, amount)
+    }
+
+    /** Credits non-task income (e.g. mature tree sales, IAP, ad rewards) without daily task cap clamping. */
+    fun creditUncapped(
+        key: String,
+        type: String,
+        entity: String,
+        nominal: Int,
+    ): ActionResult {
+        if (!clockSafe()) return ActionResult(false, AppText.text(TextKey.CopyDongHoDaLuiChuaTheNhanXu65d491))
+        if (number("SELECT COUNT(*) FROM wallet WHERE id=?", key) > 0) {
+            return ActionResult(false, AppText.text(TextKey.CopyGiaoDichDaDuocXuLy1e67a0))
+        }
+        val amount = nominal.coerceAtLeast(0)
+        val balance = meta("coins", "0").toInt() + amount
+        put("coins", balance)
+        exec("INSERT INTO wallet VALUES(?,?,?,?,?,?,?,?)", key, clock.date(), type, entity, clock.now(), nominal, amount, balance)
         return ActionResult(true, AppText.text(TextKey.CopyNhan01Xu67503c, amount, nominal), nominal, amount)
     }
 

@@ -28,7 +28,7 @@
 
 Rewards are **not repeatable by restarting a task**, pausing/resuming timers or changing the system clock. Existing streak milestones in older docs must be reconciled to the above table; never grant both old and new milestone rewards.
 
-**Hard cap: 50 positive coin income per local day across tasks, Daily Clear, streak bonuses, mature tree sales, achievements, adjustments that represent earnings, and any future positive gameplay rewards.** Purchases do not restore earning capacity. A reward can be partially granted; the ledger records nominal and granted amounts. Genuine restore/migration corrections are audited separately and never used as gameplay earnings.
+**Hard cap: 50 positive coin income per local day for daily tasks** (task completions, Daily Clear, streak bonuses, and task-linked achievements). Purchases do not restore daily task earning capacity. **Non-task sources — mature tree sales, real-money purchases (IAP), and future ad rewards — are NOT subject to the 50/day cap** and always grant their full coin value without consuming daily task earning capacity. A task reward can be partially granted; the ledger records nominal and granted amounts. Genuine restore/migration corrections are audited separately and never used as gameplay earnings.
 
 ### 2.2 Daily examples
 
@@ -38,7 +38,7 @@ Rewards are **not repeatable by restarting a task**, pausing/resuming timers or 
 | 2 CLICK (16) + 1 TIMER 45m (20) + Daily Clear (8) | 44 | 44 |
 | 3 CLICK (24) + 1 TIMER 20m (15) + Daily Clear (8) | 47 | 47 |
 | 3 CLICK (24) + 2 TIMER 20m (30) + Daily Clear (8) | 62 | 50 |
-| Day already earned 46; sale nominal 100 | 100 | 4 |
+| Day already earned 46 from tasks; mature tree sale nominal 180 | 180 | 180 (uncapped; task meter remains 46/50) |
 
 **Time-window tasks:** a morning task (e.g. 06:00–09:00) cannot be completed outside its local daily window. A timer task must have sufficient time to meet its minimum before the window closes; revalidate at completion. A missed time window cannot be recovered by rapidly clicking later.
 
@@ -125,11 +125,11 @@ Because a 90-day tree represents substantial effort, the UI should warn qualitat
 
 ## 8. Mature-tree sale and anti-inflation
 
-Mature **living** trees may be sold once; dead trees cannot. A sale removes the active tree from its plot, records a historical disposition and grants coins **subject to the same 50/day positive-income cap**. Suggested resale prices (nominal before cap): free starter = 0; Common = 40; Rare = 180; Legendary = 900; Exclusive = 0 (non-sellable while paid entitlement is unimplemented). This is **20% of seed price**, except the free starter, and is intentionally not a profitable loop. Selling before maturity is not allowed. Any tree may be removed for zero coins at any stage.
+Mature **living** trees may be sold once; dead trees cannot. A sale removes the active tree from its plot, records a historical disposition and grants the **full configured resale price (uncapped by the 50/day daily task coin limit)**. Suggested resale prices: free starter = 0; Common = 40; Rare = 180; Legendary = 900; Exclusive = 0 (non-sellable while paid entitlement is unimplemented). This is **20% of seed price**, except the free starter, and is intentionally not a profitable loop. Selling before maturity is not allowed. Any tree may be removed for zero coins at any stage.
 
-**Cap behavior:** show both nominal sale value and actual coins receivable today before confirmation. If the daily cap leaves only 10 coins available, selling a 900-coin Legendary tree yields **10 coins** and forfeits the remainder; no deferred claim. Provide a clear warning and let the user cancel. This rule prevents mature sales from breaking the Legendary 90-day earning floor, but makes sales economically weak. If playtesting shows this feels unfair, redesign with a separately capped, non-transferable cosmetic reward—not an uncapped coin loophole.
+**Cap behavior:** the 50/day cap applies **only to daily tasks**. Mature tree sales, real-money purchases (IAP), and future ad rewards always credit their full amount and do not consume the player's daily task coin allowance. Show the exact sale price before confirmation and let the user cancel.
 
-Purchases, refunds and sales must be atomic and idempotent. No positive coin source, including onboarding, achievement or referral bonuses, may bypass the 50/day cap without an explicit separately approved design.
+Purchases, refunds, ad rewards, and sales must be atomic and idempotent. Only daily task rewards are bounded by the 50/day task cap.
 
 ## 9. Economy UX and player motivation
 
@@ -154,7 +154,7 @@ Purchases, refunds and sales must be atomic and idempotent. No positive coin sou
 8. One watering window overlapping midnight cannot award more than one credit per calendar day.
 9. Fertilizer changes speed within the window but never awards >1 credit per day or bypasses minimum age.
 10. Water All does not stack timers or create free extra growth.
-11. Mature sale is capped and credits once; free starter resale is zero.
+11. Mature sale is uncapped (does not consume the 50/day daily task cap) and credits once; free starter resale is zero.
 12. Clock rollback, app restart and offline catch-up cannot duplicate credits, coins or sale proceeds.
 13. Existing wallets, seeds, trees, purchases and plots migrate without loss; historical income is not retroactively clawed back.
 14. All shop prices and reward numbers come from versioned configuration, not scattered UI constants.

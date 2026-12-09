@@ -4,6 +4,9 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -23,7 +26,14 @@ internal fun liveGardenRouteContent(
     val model = koinViewModel<GardenViewModel>()
     val state by model.state.collectAsStateWithLifecycle()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(model, refresh) { if (!refresh.loading) model.dispatch(GardenIntent.Refresh) }
+    var lastSyncedRevision by remember(model) { mutableStateOf<Long?>(null) }
+    val active = ui.route == "garden"
+    LaunchedEffect(model, refresh, active) {
+        if (!refresh.loading && (lastSyncedRevision == null || (active && lastSyncedRevision != refresh.revision))) {
+            lastSyncedRevision = refresh.revision
+            model.dispatch(GardenIntent.Refresh)
+        }
+    }
     LaunchedEffect(model, ui.route, refresh.revision, refresh.loading) {
         if (ui.route == "garden" && !refresh.loading) model.dispatch(GardenIntent.SynchronizeCollection)
     }

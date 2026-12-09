@@ -64,7 +64,7 @@ import org.koin.compose.koinInject
                 storage.changes.map { Unit },
                 flow {
                     while (currentCoroutineContext().isActive) {
-                        delay(15_000)
+                        delay(60_000)
                         emit(Unit)
                     }
                 },
@@ -83,8 +83,9 @@ import org.koin.compose.koinInject
     }
     LaunchedEffect(storage, lifecycleOwner, context) {
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            storage.changes.collect {
+            storage.changes.collectLatest {
                 try {
+                    delay(500)
                     withContext(Dispatchers.IO) {
                         TaskReminders.schedule(context.applicationContext, onlyIfChanged = true)
                     }

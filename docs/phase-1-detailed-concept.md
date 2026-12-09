@@ -82,7 +82,7 @@ Values are initial balancing proposals. A completion's eligible reward is snapsh
 
 ### 3.2 Daily cap
 
-Maximum **50 positive gameplay coins per local day, including all bonuses and mature-tree sales** (per original project proposal). Spending does not reduce earned-today accounting. If 46 have been earned and the next nominal reward is 20, grant only 4; record nominal 20, granted 4, cap reduction 16. Task completion and streak progress still count after reaching the cap.
+Maximum **50 positive coins per local day from daily tasks** (task completions, Daily Clear, and streak bonuses). **Mature-tree sales, real-money purchases (IAP), and future ad rewards are NOT subject to the daily cap** and do not reduce daily task earning capacity. Spending does not reduce earned-today accounting. If 46 task coins have been earned and the next nominal task reward is 20, grant only 4; record nominal 20, granted 4, cap reduction 16. Task completion and streak progress still count after reaching the cap.
 
 UI: coin balance, `earnedToday/50` meter, remaining earning capacity, and reward receipt with cap explanation.
 
