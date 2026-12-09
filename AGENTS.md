@@ -1,6 +1,8 @@
 # Mandatory Superpowers skill workflow
 
-Before any action, file exploration, or response, check applicable skills and read their `SKILL.md` first (starting with `using-superpowers`). Run process skills first (`brainstorming` / `systematic-debugging` / `writing-plans`), then domain/implementation skills (`plant-growth-layers`, `ui-ux-pro-max`, `compose-preview`), and always finish with `verification-before-completion` (fresh evidence before any claim). Announce `"Using [skill] to [purpose]"` and track every checklist step explicitly.
+Before any action, file exploration, or response, check applicable skills and read their `SKILL.md` first (starting with `using-superpowers`). Run process skills first (`brainstorming` / `systematic-debugging` / `writing-plans`), then domain/implementation skills (`plant-growth-layers`, `ui-ux-pro-max`, `ui-styling`, `compose-preview`), and always finish with `verification-before-completion` (fresh evidence before any claim). Announce `"Using [skill] to [purpose]"` and track every checklist step explicitly.
+
+Whenever a task is split into multiple steps, apply the Superpowers workflow (`using-superpowers` → `brainstorming`/`systematic-debugging` → `writing-plans` → `executing-plans` → applicable domain skills → `verification-before-completion`) for **every step** — not just at the top level. Write the plan document (`docs/superpowers/plans/YYYY-MM-DD-<name>.md`) with explicit `- [ ]` checkboxes **before** editing files or running changes, follow the plan strictly in order without skipping steps, and update each checkbox (`- [ ]` → `- [x]`) immediately after verifying that step.
 
 # Autonomous execution
 
@@ -72,7 +74,7 @@ If RAM is healthy but the computer or tools remain slow, inspect disk activity a
 
 # GitHub checkpoints
 
-Periodically commit and push coherent, validated code checkpoints during ongoing work. Upload the matching verified APK as a GitHub release asset and provide the code and APK links. Use the authorized working branch, preserve unrelated work, and describe any verification limits. Keep APK binaries out of Git history.
+Periodically commit and push coherent, validated code checkpoints during ongoing work. Upload the matching verified APK as a GitHub release asset and provide the code and APK links. When publishing a new APK release to GitHub, delete the superseded old release and its tag once the new release assets are verified uploaded. Use the authorized working branch, preserve unrelated work, and describe any verification limits. Keep APK binaries out of Git history.
 
 Treat publishing as part of ongoing work. Apply the migration stop condition
 above after each checkpoint.
