@@ -66,11 +66,14 @@ internal fun BioRouteBindings(
     refreshWorld: suspend () -> Unit,
     content: @Composable () -> Unit,
 ) {
-    val liveTasks = if (world.native && ui.route == "tasks") bindLiveTaskList(ui) else null
+    val liveTasks = if (world.native) bindLiveTaskList(ui) else null
+    val liveGarden = if (world.native) liveGardenRouteContent(liveDataVersion, ui) else null
+    val liveStats = if (world.native) liveStatisticsRouteContent(liveDataVersion, ui) else null
+    val liveInventory = if (world.native) liveInventoryRouteContent(liveDataVersion, ui, accessoryCatalog) else null
     CompositionLocalProvider(
         LocalBioExpanded provides (!world.native && ui.preview.expanded),
         LocalStatisticsRouteContent provides {
-            if (world.native) liveStatisticsRouteContent(liveDataVersion, ui) else statisticsRouteContent(world, ui)
+            if (world.native) requireNotNull(liveStats) else statisticsRouteContent(world, ui)
         },
         LocalWeeklyReviewRouteContent provides {
             if (world.native) {
@@ -90,7 +93,7 @@ internal fun BioRouteBindings(
             }
         },
         LocalGardenRouteContent provides {
-            if (world.native) liveGardenRouteContent(liveDataVersion, ui) else gardenRouteContent(world, ui)
+            if (world.native) requireNotNull(liveGarden) else gardenRouteContent(world, ui)
         },
         LocalEncyclopediaRouteContent provides {
             if (world.native) {
@@ -248,11 +251,7 @@ internal fun BioRouteBindings(
             }
         },
         LocalInventoryRouteContent provides {
-            if (world.native) {
-                liveInventoryRouteContent(liveDataVersion, ui, accessoryCatalog)
-            } else {
-                previewInventoryRouteContent(world, ui)
-            }
+            if (world.native) requireNotNull(liveInventory) else previewInventoryRouteContent(world, ui)
         },
         LocalShopRouteContent provides { argument ->
             if (world.native) {

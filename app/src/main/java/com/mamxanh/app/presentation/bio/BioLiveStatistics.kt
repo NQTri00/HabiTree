@@ -38,7 +38,7 @@ internal fun liveStatisticsRouteContent(
         }
     }
     val statistics = state.statistics
-    if (state.isLoading) LinearProgressIndicator()
+    if (state.isLoading && ui.route == "stats") LinearProgressIndicator()
     return StatisticsRouteContent(
         state =
             StatisticsScreenState(

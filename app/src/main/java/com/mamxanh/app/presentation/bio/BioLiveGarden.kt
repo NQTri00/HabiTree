@@ -56,7 +56,7 @@ internal fun liveGardenRouteContent(
             }
         }
     }
-    if (state.isLoading) LinearProgressIndicator()
+    if (state.isLoading && ui.route == "garden") LinearProgressIndicator()
     return GardenRouteContent(
         state.display(),
     ) gardenAction@{ action ->

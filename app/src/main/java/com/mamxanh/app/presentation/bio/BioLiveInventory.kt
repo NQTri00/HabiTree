@@ -50,7 +50,7 @@ internal fun liveInventoryRouteContent(
             }
         }
     }
-    if (state.loading || state.busy) LinearProgressIndicator()
+    if ((state.loading || state.busy) && ui.route == "inventory") LinearProgressIndicator()
     return inventoryRouteContent(
         ui,
         LiveInventory(state) { action ->

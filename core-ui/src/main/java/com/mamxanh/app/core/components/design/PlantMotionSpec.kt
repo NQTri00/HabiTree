@@ -116,14 +116,11 @@ private val CHERRY_MOTION =
             listOf(
                 PlantPhaseMotion(
                     maxStageInclusive = 3,
-                    soilY = 0.77f,
+                    soilY = 0.78f,
                     wholeBodyPivotX = 0.50f,
-                    wholeBodyPivotY = 0.77f,
-                    wholeBodyAmpDeg = 1.5f,
-                    components =
-                        listOf(
-                            PlantMotionComponent("early_crown", 0.50f, 0.66f, 0.50f, 0.50f, 0.30f, 0.22f, 0.50f, 0.08f),
-                        ),
+                    wholeBodyPivotY = 0.78f,
+                    wholeBodyAmpDeg = 1.45f,
+                    components = emptyList(),
                 ),
                 PlantPhaseMotion(
                     maxStageInclusive = 6,
@@ -134,7 +131,7 @@ private val CHERRY_MOTION =
                     components =
                         listOf(
                             PlantMotionComponent("mid_left", 0.44f, 0.55f, 0.26f, 0.46f, 0.24f, 0.20f, 1.35f, 0.06f),
-                            PlantMotionComponent("mid_crown", 0.48f, 0.44f, 0.49f, 0.26f, 0.26f, 0.20f, 1.20f, 0.13f),
+                            PlantMotionComponent("mid_crown", 0.49f, 0.44f, 0.49f, 0.24f, 0.26f, 0.18f, 1.20f, 0.13f),
                             PlantMotionComponent("mid_right", 0.61f, 0.53f, 0.74f, 0.45f, 0.22f, 0.19f, 1.45f, 0.20f),
                         ),
                 ),
@@ -146,10 +143,10 @@ private val CHERRY_MOTION =
                     wholeBodyAmpDeg = 0.0f,
                     components =
                         listOf(
-                            PlantMotionComponent("mat_lower_left", 0.45f, 0.55f, 0.22f, 0.55f, 0.25f, 0.17f, 1.55f, 0.04f),
-                            PlantMotionComponent("mat_upper_left", 0.47f, 0.42f, 0.28f, 0.31f, 0.26f, 0.19f, 1.30f, 0.09f),
-                            PlantMotionComponent("mat_crown", 0.52f, 0.39f, 0.50f, 0.21f, 0.26f, 0.17f, 1.15f, 0.14f),
-                            PlantMotionComponent("mat_upper_right", 0.58f, 0.43f, 0.73f, 0.32f, 0.24f, 0.19f, 1.25f, 0.19f),
+                            PlantMotionComponent("mat_lower_left", 0.45f, 0.55f, 0.21f, 0.55f, 0.24f, 0.17f, 1.55f, 0.04f),
+                            PlantMotionComponent("mat_upper_left", 0.47f, 0.42f, 0.25f, 0.31f, 0.24f, 0.19f, 1.30f, 0.09f),
+                            PlantMotionComponent("mat_crown", 0.52f, 0.38f, 0.50f, 0.19f, 0.27f, 0.16f, 1.15f, 0.14f),
+                            PlantMotionComponent("mat_upper_right", 0.58f, 0.43f, 0.74f, 0.32f, 0.24f, 0.19f, 1.25f, 0.19f),
                             PlantMotionComponent("mat_lower_right", 0.69f, 0.60f, 0.83f, 0.60f, 0.17f, 0.14f, 1.60f, 0.24f),
                         ),
                 ),
@@ -167,13 +164,22 @@ private val PINE_MOTION =
             listOf(
                 PlantPhaseMotion(
                     maxStageInclusive = 4,
+                    soilY = 0.76f,
+                    wholeBodyPivotX = 0.50f,
+                    wholeBodyPivotY = 0.76f,
+                    wholeBodyAmpDeg = 1.30f,
+                    components = emptyList(),
+                ),
+                PlantPhaseMotion(
+                    maxStageInclusive = 6,
                     soilY = 0.75f,
                     wholeBodyPivotX = 0.50f,
                     wholeBodyPivotY = 0.75f,
-                    wholeBodyAmpDeg = 1.35f,
+                    wholeBodyAmpDeg = 0.0f,
                     components =
                         listOf(
-                            PlantMotionComponent("early_needles", 0.50f, 0.66f, 0.50f, 0.52f, 0.28f, 0.20f, 0.45f, 0.08f),
+                            PlantMotionComponent("early_mid_top", 0.49f, 0.48f, 0.44f, 0.41f, 0.19f, 0.13f, 1.15f, 0.06f),
+                            PlantMotionComponent("early_mid_right", 0.54f, 0.56f, 0.64f, 0.54f, 0.17f, 0.11f, 1.25f, 0.14f),
                         ),
                 ),
                 PlantPhaseMotion(
@@ -217,14 +223,11 @@ private val MANDARIN_MOTION =
             listOf(
                 PlantPhaseMotion(
                     maxStageInclusive = 3,
-                    soilY = 0.76f,
+                    soilY = 0.77f,
                     wholeBodyPivotX = 0.50f,
-                    wholeBodyPivotY = 0.76f,
-                    wholeBodyAmpDeg = 1.45f,
-                    components =
-                        listOf(
-                            PlantMotionComponent("early_leaves", 0.50f, 0.65f, 0.50f, 0.50f, 0.28f, 0.22f, 0.45f, 0.08f),
-                        ),
+                    wholeBodyPivotY = 0.77f,
+                    wholeBodyAmpDeg = 1.40f,
+                    components = emptyList(),
                 ),
                 PlantPhaseMotion(
                     maxStageInclusive = 6,
@@ -270,11 +273,8 @@ private val PILEA_MOTION =
                     soilY = 0.75f,
                     wholeBodyPivotX = 0.50f,
                     wholeBodyPivotY = 0.75f,
-                    wholeBodyAmpDeg = 1.55f,
-                    components =
-                        listOf(
-                            PlantMotionComponent("early_coins", 0.50f, 0.62f, 0.50f, 0.46f, 0.34f, 0.28f, 0.55f, 0.08f),
-                        ),
+                    wholeBodyAmpDeg = 1.45f,
+                    components = emptyList(),
                 ),
                 PlantPhaseMotion(
                     maxStageInclusive = 6,
@@ -370,11 +370,8 @@ private val LAVENDER_MOTION =
                     soilY = 0.76f,
                     wholeBodyPivotX = 0.50f,
                     wholeBodyPivotY = 0.76f,
-                    wholeBodyAmpDeg = 1.75f,
-                    components =
-                        listOf(
-                            PlantMotionComponent("early_tuft", 0.50f, 0.68f, 0.50f, 0.48f, 0.32f, 0.26f, 0.55f, 0.07f),
-                        ),
+                    wholeBodyAmpDeg = 1.65f,
+                    components = emptyList(),
                 ),
                 PlantPhaseMotion(
                     maxStageInclusive = 4,

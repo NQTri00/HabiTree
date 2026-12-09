@@ -6,4 +6,5 @@ data class HomeScreenState(
     val required: Int,
     val earned: Int,
     val streak: Int,
+    val isLoading: Boolean = false,
 )

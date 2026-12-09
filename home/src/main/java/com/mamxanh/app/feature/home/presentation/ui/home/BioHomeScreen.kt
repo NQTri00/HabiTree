@@ -30,6 +30,8 @@ fun BioHomeScreen(
             null
         ) {
             tree()
+        } else if (state.isLoading) {
+            BioCard(Modifier.fillMaxWidth().height(AppDimensions.HomeHeroArtworkHeight), bp.soft, radius = AppRadii.VALUE_26) {}
         } else {
             BioEmpty(
                 stringResource(

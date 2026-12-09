@@ -178,12 +178,12 @@ fun MattedGrowthPlantArtwork(
         )
     } else {
         Crossfade(
-            targetState = stageIndex,
+            targetState = species to stageIndex,
             animationSpec = tween(durationMillis = STAGE_CROSSFADE_MS),
             label = "plant-stage-crossfade",
-        ) { targetStage ->
+        ) { (targetSpecies, targetStage) ->
             MattedStageBitmapImage(
-                species = species,
+                species = targetSpecies,
                 stageIndex = targetStage,
                 modifier = modifier.alpha(targetAlpha),
                 dead = dead,
@@ -223,7 +223,10 @@ private fun MattedStageBitmapImage(
         } else {
             val asyncBitmap by
                 produceState<Bitmap?>(initialValue = plantBitmapCache.get(cacheKey), cacheKey) {
-                    if (value == null) {
+                    val cached = plantBitmapCache.get(cacheKey)
+                    if (cached != null) {
+                        value = cached
+                    } else {
                         val loaded =
                             withContext(Dispatchers.IO) {
                                 runCatching {
@@ -259,7 +262,10 @@ private fun MattedStageBitmapImage(
     }
     val layers by
         produceState<PreparedPlantLayers?>(initialValue = plantLayerCache.get(cacheKey), cacheKey, decoded, phase) {
-            if (value == null) {
+            val cached = plantLayerCache.get(cacheKey)
+            if (cached != null) {
+                value = cached
+            } else {
                 val sliced =
                     withContext(Dispatchers.Default) {
                         slicePlantLayers(decoded, phase)

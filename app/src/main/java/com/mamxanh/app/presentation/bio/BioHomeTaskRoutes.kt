@@ -156,6 +156,7 @@ internal fun liveHomeRouteContent(
                 required = dashboard.totalTasks,
                 earned = dashboard.earnedToday,
                 streak = dashboard.streak,
+                isLoading = state.isLoading,
             ),
         onAction = { dispatch(HomeAction.Shortcut(it)) },
         tree =

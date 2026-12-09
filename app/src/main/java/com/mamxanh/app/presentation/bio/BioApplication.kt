@@ -135,7 +135,23 @@ import com.mamxanh.shared.localization.TextKey
                                 bioRoutes[ui.route]
                                     ?: AppText.text(TextKey.CopyMamXanh7d3324)
                             }
-                        BioHeader(title, world.coins, primary, { ui.back() }, { ui.go("more") }, showWallet = ui.route != "onboard")
+                        val headerCoins =
+                            if (!world.native || !world.loading) {
+                                world.coins
+                            } else {
+                                liveHome
+                                    ?.state
+                                    ?.takeUnless { it.isLoading }
+                                    ?.dashboard
+                                    ?.coins
+                                    ?: liveShop
+                                        ?.state
+                                        ?.takeUnless { it.isLoading }
+                                        ?.wallet
+                                        ?.coins
+                                    ?: world.coins
+                            }
+                        BioHeader(title, headerCoins, primary, { ui.back() }, { ui.go("more") }, showWallet = ui.route != "onboard")
                         if (ui.busy)LinearProgressIndicator(Modifier.fillMaxWidth(), color = bp.deep, trackColor = bp.soft)
                         BioRouteDisplay(
                             world,
