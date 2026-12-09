@@ -30,6 +30,7 @@ android {
                     .replace("\n", "\\n")
                     .replace("\r", "\\r") + "\""
         buildConfigField("String", "API_BASE_URL", encodedUrl)
+        buildConfigField("boolean", "FULL_ACCESS_REVIEW_CONTROLS", "false")
     }
     val signingValues =
         listOf("MAMXANH_KEYSTORE", "MAMXANH_STORE_PASSWORD", "MAMXANH_KEY_ALIAS", "MAMXANH_KEY_PASSWORD")
@@ -50,6 +51,7 @@ android {
             initWith(getByName("debug"))
             applicationIdSuffix = ".fullaccess"
             versionNameSuffix = "-full-access"
+            buildConfigField("boolean", "FULL_ACCESS_REVIEW_CONTROLS", "true")
             matchingFallbacks += listOf("debug")
         }
         create("verification") {

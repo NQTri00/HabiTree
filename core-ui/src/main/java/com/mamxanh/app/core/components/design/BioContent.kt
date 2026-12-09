@@ -109,6 +109,7 @@ import com.mamxanh.core.ui.R
     careCue: String = "HEALTHY",
     animated: Boolean = false,
     interactive: Boolean = false,
+    windScale: Float = 1f,
 ) {
     if (mattedStageCountFor(species) > 0) {
         MattedGrowthPlantArtwork(
@@ -121,6 +122,7 @@ import com.mamxanh.core.ui.R
             careCue = careCue,
             animated = animated,
             interactive = interactive,
+            windScale = windScale,
         )
     } else {
         val motionModifier =

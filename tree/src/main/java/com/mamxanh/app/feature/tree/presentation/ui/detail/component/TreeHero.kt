@@ -5,8 +5,17 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -21,8 +30,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import com.mamxanh.app.core.components.design.*
 import com.mamxanh.core.ui.R
+import kotlinx.coroutines.delay
+import java.util.Locale
+import kotlin.math.roundToInt
 
 private const val GRID_STROKE_PIXELS = 1f
+private const val REVIEW_MAX_WIND = 2.5f
+private const val REVIEW_PLAY_STEP_MS = 700L
 
 @Composable
 fun TreeHero(
@@ -32,6 +46,23 @@ fun TreeHero(
     val home = state.home
     val dead = state.dead
     val p = bp
+    val reviewEnabled = LocalPlantReviewEnabled.current && mattedStageCountFor(state.species) > 0 && !dead
+    val maxReviewStage = state.stages.coerceAtLeast(mattedStageCountFor(state.species).coerceAtLeast(1))
+    var reviewStage by remember(state.species, state.stage, maxReviewStage) {
+        mutableIntStateOf(state.stage.coerceIn(1, maxReviewStage))
+    }
+    var reviewWind by remember(state.species) { mutableFloatStateOf(1f) }
+    var reviewPlaying by remember(state.species) { mutableStateOf(false) }
+    LaunchedEffect(reviewEnabled, reviewPlaying, state.species, maxReviewStage) {
+        if (!reviewEnabled || !reviewPlaying) return@LaunchedEffect
+        if (reviewStage >= maxReviewStage) reviewStage = 1
+        while (reviewPlaying) {
+            delay(REVIEW_PLAY_STEP_MS)
+            reviewStage = if (reviewStage >= maxReviewStage) 1 else reviewStage + 1
+        }
+    }
+    val displayedStage = if (reviewEnabled) reviewStage else state.stage
+    val displayedWind = if (reviewEnabled) reviewWind else 1f
     val configuration = LocalConfiguration.current
     val narrow = configuration.screenWidthDp < AppThemeEffects.COMPACT_WIDTH
     val landscape = configuration.screenHeightDp < AppThemeEffects.COMPACT_HEIGHT
@@ -120,15 +151,16 @@ fun TreeHero(
                 Modifier
                     .height(plantHeight)
                     .fillMaxWidth()
-            TreeHeroPlantShadow(state.species, artwork, dead, p.hue, state.stage, state.stages)
+            TreeHeroPlantShadow(state.species, artwork, dead, p.hue, displayedStage, state.stages)
             MattedGrowthPlantArtwork(
                 species = state.species,
-                stage = state.stage,
+                stage = displayedStage,
                 stages = state.stages,
                 modifier = artwork,
                 dead = dead,
                 animated = true,
                 interactive = !home,
+                windScale = displayedWind,
             )
             val accessory = state.accessoryIcon
             if (accessory != null &&
@@ -204,7 +236,7 @@ fun TreeHero(
                     spacing = AppTypography.TRACKING_MINUS_7,
                 )
                 Bt(
-                    stringResource(R.string.copy_0_1_giai_doan_869247, state.stage, state.stages),
+                    stringResource(R.string.copy_0_1_giai_doan_869247, displayedStage, state.stages),
                     size = AppTypography.SIZE_12,
                     tint = p.muted,
                     line = AppTypography.LINE_HEIGHT_21_7,
@@ -227,6 +259,26 @@ fun TreeHero(
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Bt(state.growthCaption, size = AppTypography.SIZE_10, tint = p.muted, line = AppTypography.LINE_HEIGHT_18_6)
             Bt("${state.progress}%", size = AppTypography.SIZE_11, tint = p.deep, mono = true, line = AppTypography.LINE_HEIGHT_18_6)
+        }
+        if (reviewEnabled) {
+            Spacer(Modifier.height(AppDimensions.Dp12))
+            FullAccessPlantReviewPanel(
+                stage = reviewStage,
+                maxStage = maxReviewStage,
+                windScale = reviewWind,
+                playing = reviewPlaying,
+                onStageChange = {
+                    reviewPlaying = false
+                    reviewStage = it
+                },
+                onWindChange = { reviewWind = it },
+                onTogglePlay = { reviewPlaying = !reviewPlaying },
+                onReset = {
+                    reviewPlaying = false
+                    reviewStage = state.stage.coerceIn(1, maxReviewStage)
+                    reviewWind = 1f
+                },
+            )
         }
         if (home) {
             Spacer(Modifier.height(AppDimensions.Dp13))
@@ -285,6 +337,98 @@ fun TreeHero(
     }
 }
 
+@Composable
+private fun FullAccessPlantReviewPanel(
+    stage: Int,
+    maxStage: Int,
+    windScale: Float,
+    playing: Boolean,
+    onStageChange: (Int) -> Unit,
+    onWindChange: (Float) -> Unit,
+    onTogglePlay: () -> Unit,
+    onReset: () -> Unit,
+) {
+    val p = bp
+    val panelShape = bioShape(AppRadii.VALUE_16)
+    val chipShape = RoundedCornerShape(AppDimensions.Dp9)
+    val sliderColors =
+        SliderDefaults.colors(
+            thumbColor = p.deep,
+            activeTrackColor = p.deep,
+            inactiveTrackColor = p.line,
+        )
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .background(AppColors.White.copy(alpha = AppOpacity.VALUE_65), panelShape)
+            .border(AppDimensions.Dp1, AppColors.White.copy(alpha = AppOpacity.VALUE_8), panelShape)
+            .padding(horizontal = AppDimensions.Dp12, vertical = AppDimensions.Dp10),
+    ) {
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(AppDimensions.Dp6), verticalAlignment = Alignment.CenterVertically) {
+                Bt("Growth", size = AppTypography.SIZE_11, tint = p.muted)
+                Bt("$stage/$maxStage", size = AppTypography.SIZE_11, tint = p.deep, mono = true, semi = true)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(AppDimensions.Dp6)) {
+                Box(
+                    Modifier
+                        .clip(chipShape)
+                        .background(AppColors.White, chipShape)
+                        .border(AppDimensions.Dp1, p.line, chipShape)
+                        .clickable(onClick = onTogglePlay)
+                        .padding(horizontal = AppDimensions.Dp9, vertical = AppDimensions.Dp4),
+                ) {
+                    Bt(if (playing) "Pause" else "Play", size = AppTypography.SIZE_11, tint = p.deep, semi = true)
+                }
+                Box(
+                    Modifier
+                        .clip(chipShape)
+                        .background(AppColors.White, chipShape)
+                        .border(AppDimensions.Dp1, p.line, chipShape)
+                        .clickable(onClick = onReset)
+                        .padding(horizontal = AppDimensions.Dp9, vertical = AppDimensions.Dp4),
+                ) {
+                    Bt("Reset", size = AppTypography.SIZE_11, tint = p.deep, semi = true)
+                }
+            }
+        }
+        Slider(
+            value = stage.toFloat(),
+            onValueChange = { onStageChange(it.roundToInt().coerceIn(1, maxStage)) },
+            valueRange = 1f..maxStage.toFloat(),
+            steps = (maxStage - 2).coerceAtLeast(0),
+            colors = sliderColors,
+            modifier = Modifier.fillMaxWidth().height(AppDimensions.Dp28),
+        )
+        Spacer(Modifier.height(AppDimensions.Dp4))
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(AppDimensions.Dp6),
+        ) {
+            Bt("Wind", size = AppTypography.SIZE_11, tint = p.muted)
+            Bt(
+                String.format(Locale.US, "%.1fx", windScale),
+                size = AppTypography.SIZE_11,
+                tint = p.deep,
+                mono = true,
+                semi = true,
+            )
+        }
+        Slider(
+            value = windScale,
+            onValueChange = { onWindChange(((it * 10f).roundToInt() / 10f).coerceIn(0f, REVIEW_MAX_WIND)) },
+            valueRange = 0f..REVIEW_MAX_WIND,
+            colors = sliderColors,
+            modifier = Modifier.fillMaxWidth().height(AppDimensions.Dp28),
+        )
+    }
+}
+
 @Preview(name = "Home tree hero", widthDp = 335, showBackground = true)
 @Preview(name = "Home tree hero at large text", widthDp = 280, fontScale = 1.5f, showBackground = true)
 @Composable
@@ -308,4 +452,30 @@ private fun TreeHeroPreview() {
             accessoryIcon = null,
         ),
     ) {}
+}
+
+@Preview(name = "Full Access tree hero review controls", widthDp = 335, showBackground = true)
+@Composable
+fun TreeHeroFullAccessReviewPreview() {
+    CompositionLocalProvider(LocalPlantReviewEnabled provides true) {
+        TreeHero(
+            TreeHeroState(
+                species = "cherry",
+                name = "Spring cherry",
+                stageLabel = "Mature",
+                growthCaption = "Fully grown",
+                stage = 9,
+                stages = 9,
+                progress = 100,
+                home = true,
+                compact = false,
+                dead = false,
+                watered = false,
+                busy = false,
+                selectedOnHome = true,
+                canBrowseTrees = false,
+                accessoryIcon = null,
+            ),
+        ) {}
+    }
 }

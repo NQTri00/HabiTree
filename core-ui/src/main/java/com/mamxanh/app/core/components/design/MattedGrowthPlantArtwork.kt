@@ -23,6 +23,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -98,6 +99,8 @@ internal fun resolveMattedStageIndex(
         .coerceIn(1, maxStage)
 }
 
+val LocalPlantReviewEnabled = staticCompositionLocalOf { false }
+
 @Composable
 fun MattedGrowthPlantArtwork(
     species: String,
@@ -109,6 +112,7 @@ fun MattedGrowthPlantArtwork(
     careCue: String = "HEALTHY",
     animated: Boolean = false,
     interactive: Boolean = false,
+    windScale: Float = 1f,
 ) {
     val stageIndex = resolveMattedStageIndex(species, stage, stages)
     if (stageIndex <= 0) {
@@ -165,6 +169,7 @@ fun MattedGrowthPlantArtwork(
                 colorFilter = colorFilter,
                 animated = shouldAnimate,
                 interactive = interactive && shouldAnimate,
+                windScale = windScale,
             )
         }
     }
@@ -180,6 +185,7 @@ private fun MattedStageBitmapImage(
     colorFilter: ColorFilter?,
     animated: Boolean,
     interactive: Boolean,
+    windScale: Float = 1f,
 ) {
     val context = LocalContext.current
     val cacheKey = "$species:$stageIndex"
@@ -235,6 +241,7 @@ private fun MattedStageBitmapImage(
         modifier = modifier,
         colorFilter = colorFilter,
         interactive = interactive,
+        windScale = windScale,
     )
 }
 
@@ -246,6 +253,7 @@ private fun MultiComponentAnimatedPlant(
     modifier: Modifier,
     colorFilter: ColorFilter?,
     interactive: Boolean,
+    windScale: Float = 1f,
 ) {
     var timeSec by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(profile, phase) {
@@ -313,7 +321,7 @@ private fun MultiComponentAnimatedPlant(
                 canvas.restore()
             }
             // Whole stem + leaves above soilY rotate rigidly around soil-line base pivot (ZERO horizontal stretch!)
-            val baseWind = coherentWindSignal(timeSec, profile)
+            val baseWind = coherentWindSignal(timeSec, profile) * windScale
             val bodyAngle = phase.wholeBodyAmpDeg * baseWind + poke * 0.65f
             val bodyScaleY = 1f + (phase.wholeBodyBreathe - 1f) * (0.5f + 0.5f * sin(timeSec * 1.5f))
             val bodyPivot = Offset(offsetX + drawW * phase.wholeBodyPivotX, offsetY + drawH * phase.wholeBodyPivotY)
@@ -346,7 +354,7 @@ private fun MultiComponentAnimatedPlant(
             }
             // Sub-components inherit base bodyAngle + add their own small lagged flex (same wind direction!)
             phase.components.forEach { comp ->
-                val compWind = coherentWindSignal((timeSec - comp.lagSeconds).coerceAtLeast(0f), profile)
+                val compWind = coherentWindSignal((timeSec - comp.lagSeconds).coerceAtLeast(0f), profile) * windScale
                 val compAngle = bodyAngle + comp.ampDeg * compWind + poke * 0.35f
                 val compScaleY = 1f + (comp.breatheScale - 1f) * (0.5f + 0.5f * sin((timeSec - comp.lagSeconds) * 1.5f))
                 val compPivot = Offset(offsetX + drawW * comp.pivotX, offsetY + drawH * comp.pivotY)
@@ -378,7 +386,7 @@ private fun MultiComponentAnimatedPlant(
             }
             // Draw each independent branch/leaf cluster with small coherent lag (same wind direction, never opposite!)
             phase.components.forEach { comp ->
-                val compWind = coherentWindSignal((timeSec - comp.lagSeconds).coerceAtLeast(0f), profile)
+                val compWind = coherentWindSignal((timeSec - comp.lagSeconds).coerceAtLeast(0f), profile) * windScale
                 val compAngle = comp.ampDeg * compWind + poke
                 val compScaleY = 1f + (comp.breatheScale - 1f) * (0.5f + 0.5f * sin((timeSec - comp.lagSeconds) * 1.5f))
                 val compPivot = Offset(offsetX + drawW * comp.pivotX, offsetY + drawH * comp.pivotY)

@@ -1,8 +1,10 @@
 package com.mamxanh.app.presentation.bio
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.tooling.preview.Preview
+import com.mamxanh.app.core.components.design.LocalPlantReviewEnabled
 import com.mamxanh.app.core.components.design.accessoryIcon
 import com.mamxanh.app.feature.tree.presentation.ui.detail.component.TreeHero
 import com.mamxanh.app.feature.tree.presentation.ui.detail.component.TreeHeroAction
@@ -63,5 +65,17 @@ private fun BioHeroPreview() {
     val tree = world.trees.first()
     BioTheme(world, tree.s("id")) {
         BioHero(world, remember { BioController() }, tree, home = true)
+    }
+}
+
+@Preview(name = "Full Access home tree review controls", widthDp = 335, showBackground = true)
+@Composable
+fun BioHeroFullAccessReviewPreview() {
+    val world = rememberBioPreviewWorld()
+    val tree = world.trees.first()
+    CompositionLocalProvider(LocalPlantReviewEnabled provides true) {
+        BioTheme(world, tree.s("id")) {
+            BioHero(world, remember { BioController() }, tree, home = true)
+        }
     }
 }
