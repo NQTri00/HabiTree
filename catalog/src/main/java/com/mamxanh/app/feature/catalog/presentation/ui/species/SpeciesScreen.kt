@@ -6,6 +6,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.BlurredEdgeTreatment
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -43,10 +45,14 @@ fun SpeciesScreen(
                 Spacer(Modifier.height(AppDimensions.Dp2))
                 BioPlant(
                     species = state.id,
-                    modifier = Modifier.fillMaxWidth().height(AppDimensions.TreeHeroArtworkHeight),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .height(AppDimensions.TreeHeroArtworkHeight)
+                            .blur(AppDimensions.Dp6, BlurredEdgeTreatment.Unbounded),
                     stage = 0,
                     stages = 0,
-                    tint = bp.deep.copy(alpha = AppOpacity.VALUE_25),
+                    tint = bp.deep.copy(alpha = AppOpacity.VALUE_14),
                 )
             }
             Bt(state.name, size = AppTypography.SIZE_27, bold = true, spacing = AppTypography.TRACKING_MINUS_1, align = TextAlign.Center)
@@ -71,10 +77,14 @@ fun SpeciesScreen(
                 } else {
                     BioPlant(
                         species = state.id,
-                        modifier = Modifier.fillMaxSize().padding(AppDimensions.Dp4),
+                        modifier =
+                            Modifier
+                                .fillMaxSize()
+                                .padding(AppDimensions.Dp4)
+                                .blur(AppDimensions.Dp4, BlurredEdgeTreatment.Unbounded),
                         stage = index + 1,
                         stages = state.stages,
-                        tint = bp.deep.copy(alpha = AppOpacity.VALUE_25),
+                        tint = bp.deep.copy(alpha = AppOpacity.VALUE_12),
                     )
                     Box(
                         Modifier

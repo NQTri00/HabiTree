@@ -7,6 +7,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.BlurredEdgeTreatment
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
@@ -28,10 +30,14 @@ fun BioSeedPreviewArtwork(
     Box(modifier, contentAlignment = Alignment.Center) {
         BioPlant(
             species = species,
-            modifier = Modifier.fillMaxSize().padding(AppDimensions.Dp4),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(AppDimensions.Dp4)
+                    .blur(AppDimensions.Dp5, BlurredEdgeTreatment.Unbounded),
             stage = 0,
             stages = 0,
-            tint = bp.deep.copy(alpha = AppOpacity.VALUE_20),
+            tint = bp.deep.copy(alpha = AppOpacity.VALUE_12),
         )
         BioPlant(
             species = species,
@@ -95,10 +101,14 @@ fun BioProductCard(
             } else if (seed) {
                 BioPlant(
                     species = id,
-                    modifier = Modifier.fillMaxSize().padding(AppDimensions.Dp6),
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .padding(AppDimensions.Dp6)
+                            .blur(AppDimensions.Dp5, BlurredEdgeTreatment.Unbounded),
                     stage = 0,
                     stages = 0,
-                    tint = bp.deep.copy(alpha = AppOpacity.VALUE_25),
+                    tint = bp.deep.copy(alpha = AppOpacity.VALUE_14),
                 )
             } else if (hasCustomShopItemArtwork(id)) {
                 BioShopItemArtwork(id, Modifier.fillMaxSize().padding(AppDimensions.Dp6))
