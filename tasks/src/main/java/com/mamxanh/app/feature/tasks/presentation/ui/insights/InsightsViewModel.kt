@@ -68,14 +68,27 @@ class InsightsViewModel(
 
     private fun load(id: String) {
         loadJob?.cancel()
+        val cached = state.value.snapshotsById[id]
+        if (cached != null) {
+            mutableState.value = state.value.copy(snapshot = cached, loading = false)
+        } else {
+            mutableState.value = state.value.copy(loading = true)
+        }
         loadJob =
             viewModelScope.launch {
                 try {
                     val snapshot = withContext(Dispatchers.IO) { insights.load(id) }
-                    mutableState.value = state.value.copy(snapshot = snapshot)
+                    mutableState.value =
+                        state.value.copy(
+                            snapshot = snapshot,
+                            snapshotsById = state.value.snapshotsById + (id to snapshot),
+                            loadedIds = state.value.loadedIds + id,
+                            loading = false,
+                        )
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (_: Exception) {
+                    mutableState.value = state.value.copy(loading = false)
                     emitEvent(InsightsEvent.LoadFailed(id, AppText.text(TextKey.CopyChuaTheCapNhatVuiLongThuLai42c8ac)))
                 }
             }

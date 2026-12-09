@@ -23,13 +23,10 @@ internal fun bindLiveJournal(
     val model = koinViewModel<JournalViewModel>()
     val state by model.state.collectAsStateWithLifecycle()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val route = ui.route
-    LaunchedEffect(model, refresh, route) {
+    LaunchedEffect(model, refresh) {
         if (!refresh.loading) {
-            when (route) {
-                "timeline" -> model.dispatch(JournalAction.LoadTimeline)
-                "review" -> model.dispatch(JournalAction.LoadWeeklyReview)
-            }
+            model.dispatch(JournalAction.LoadTimeline)
+            model.dispatch(JournalAction.LoadWeeklyReview)
         }
     }
     LaunchedEffect(model, lifecycle, ui) {

@@ -20,6 +20,7 @@ fun TimelineScreen(
     noteFor: ((TimelineMemory) -> String)? = null,
     onEdit: ((String, String) -> Unit)? = null,
     busy: Boolean = false,
+    loading: Boolean = false,
 ) {
     Bt(
         stringResource(R.string.copy_dieu_minh_muon_nho_665bc8),
@@ -30,11 +31,13 @@ fun TimelineScreen(
     val timelineLine = bp.line
     val timelineDot = bp.deep
     if (memories.isEmpty()) {
-        BioEmpty(
-            stringResource(R.string.copy_chua_co_ky_niem_da130b),
-            stringResource(R.string.copy_nhung_viec_ban_lam_se_xuat_hien_o_day_735541),
-            "book",
-        )
+        if (!loading) {
+            BioEmpty(
+                stringResource(R.string.copy_chua_co_ky_niem_da130b),
+                stringResource(R.string.copy_nhung_viec_ban_lam_se_xuat_hien_o_day_735541),
+                "book",
+            )
+        }
     } else {
         Column(
             Modifier

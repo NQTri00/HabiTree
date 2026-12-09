@@ -26,7 +26,9 @@ internal fun liveTreeContent(
     accessoryCatalog: AccessorySnapshot?,
     selectHomeTree: (String) -> Unit,
 ): TreeRouteContent {
-    val tree = live.state.detail?.takeIf { it.id.toString() == id }
+    val treeId = id.toLongOrNull()
+    val tree = (treeId?.let { live.state.detailsById[it] } ?: live.state.detail?.takeIf { it.id.toString() == id })
+    val isLoading = tree == null && treeId != null && (treeId !in live.state.loadedDetailIds || live.state.loadingDetailId == treeId)
     val cosmetics = gardenCosmetics
     val speciesCatalog = catalog
     val species = speciesCatalog.firstOrNull { it.id == tree?.speciesId } ?: speciesCatalog.first()
@@ -139,5 +141,6 @@ internal fun liveTreeContent(
                 ) { live.dispatch(TreeAction.OpenAccessory(item.id)) }
             }
         },
+        isLoading = isLoading,
     )
 }

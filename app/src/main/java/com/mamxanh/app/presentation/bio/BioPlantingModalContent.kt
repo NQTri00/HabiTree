@@ -34,7 +34,7 @@ internal fun BioLiveSeedPicker(
     onShop: () -> Unit,
 ) {
     val seeds = plantingSeeds(planting.state)
-    BioSeedPickerBody(seeds, onSeed, onShop)
+    BioSeedPickerBody(seeds, onSeed, onShop, loading = planting.state.loading)
 }
 
 @Composable
@@ -104,6 +104,7 @@ internal fun BioLivePlantDialog(
         onPlot = { planting.selectPlot(id, it) },
         onPlant = { planting.plant(id) },
         canPlant = draft != null && stock > 0 && !busy && planting.canPlant,
+        loading = planting.state.loading,
     )
 }
 

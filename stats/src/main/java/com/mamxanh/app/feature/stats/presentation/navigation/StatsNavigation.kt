@@ -64,6 +64,7 @@ class WeeklyReviewRouteContent(
     val draft: String? = null,
     val onEdit: ((String) -> Unit)? = null,
     val busy: Boolean = false,
+    val loading: Boolean = false,
 )
 
 class TimelineRouteContent(
@@ -73,6 +74,7 @@ class TimelineRouteContent(
     val noteFor: ((TimelineMemory) -> String)? = null,
     val onEdit: ((String, String) -> Unit)? = null,
     val busy: Boolean = false,
+    val loading: Boolean = false,
 )
 
 val LocalWeeklyReviewRouteContent =
@@ -93,13 +95,30 @@ val LocalTimelineRouteContent =
 @Composable
 private fun WeeklyReviewEntry() {
     val content = LocalWeeklyReviewRouteContent.current()
-    WeeklyReviewScreen(content.review, content.onTasks, content.onSaveNote, content.onRest, content.draft, content.onEdit, content.busy)
+    WeeklyReviewScreen(
+        content.review,
+        content.onTasks,
+        content.onSaveNote,
+        content.onRest,
+        content.draft,
+        content.onEdit,
+        content.busy,
+        content.loading,
+    )
 }
 
 @Composable
 private fun TimelineEntry() {
     val content = LocalTimelineRouteContent.current()
-    TimelineScreen(content.memories, content.onRelated, content.onSaveNote, content.noteFor, content.onEdit, content.busy)
+    TimelineScreen(
+        content.memories,
+        content.onRelated,
+        content.onSaveNote,
+        content.noteFor,
+        content.onEdit,
+        content.busy,
+        content.loading,
+    )
 }
 
 val statsFeatureNavigation =

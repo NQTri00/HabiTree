@@ -35,7 +35,13 @@ class PlantingViewModel(
                     if (current.seed == action.seed) {
                         current.copy(plotId = current.plotId ?: action.preferredPlot, loading = true)
                     } else {
-                        PlantingState(seed = action.seed, plotId = action.preferredPlot)
+                        current.copy(
+                            seed = action.seed,
+                            plotId = action.preferredPlot ?: current.eligible.firstOrNull(),
+                            name = "",
+                            loading = true,
+                            error = "",
+                        )
                     }
                 update(draft)
                 load?.cancel()
@@ -64,7 +70,16 @@ class PlantingViewModel(
             }
             PlantingAction.Close -> {
                 load?.cancel()
-                update(PlantingState())
+                update(
+                    current.copy(
+                        seed = "",
+                        plotId = null,
+                        name = "",
+                        loading = false,
+                        busy = false,
+                        error = "",
+                    ),
+                )
             }
         }
     }

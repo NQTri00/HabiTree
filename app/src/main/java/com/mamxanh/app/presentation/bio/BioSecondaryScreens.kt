@@ -200,9 +200,11 @@ internal fun liveInsightsRouteContent(
     id: String,
     live: LiveInsights,
 ): InsightsRouteContent {
+    val snapshot = live.state.snapshotsById[id] ?: live.state.snapshot
     val detail =
-        live.state.snapshot.detail
+        snapshot.detail
             ?.takeIf { it.task.id == id }
+    val loading = id !in live.state.loadedIds && detail == null
     val display =
         detail?.let {
             TaskInsightsDisplay(
@@ -222,7 +224,7 @@ internal fun liveInsightsRouteContent(
     return InsightsRouteContent(
         task = display,
         tasks =
-            live.state.snapshot.tasks
+            snapshot.tasks
                 .map { InsightTaskLink(it.id, it.title) },
         period = live.period,
         onPeriod = live::setPeriod,
@@ -235,6 +237,7 @@ internal fun liveInsightsRouteContent(
         reminderDraft = display?.let { live.state.reminders[id] ?: InsightsReminderDraft(it.minute, it.mode, it.followUp) },
         editReminder = { live.editReminder(id, it) },
         busy = live.state.busy,
+        loading = loading,
     )
 }
 

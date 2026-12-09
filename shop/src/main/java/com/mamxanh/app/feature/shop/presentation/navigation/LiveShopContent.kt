@@ -38,5 +38,6 @@ fun liveShopContent(
                 }
             }
         },
+        loading = state.isLoading,
     )
 }

@@ -36,7 +36,7 @@ fun StatsScreen(
 ) {
     val s = state.statistics
     val listState = rememberLazyListState()
-    val firstUse = s.total == 0 && s.treeCount == 0
+    val firstUse = !state.isLoading && s.total == 0 && s.treeCount == 0
     val recent = s.recentDailyCompletions.takeLast(7).let { if (it.size == 7) it else List(7 - it.size) { 0 } + it }
     val days =
         (6 downTo 0).map { offset ->

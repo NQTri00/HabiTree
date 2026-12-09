@@ -32,8 +32,16 @@ class JournalViewModel(
     ) {
     override fun handleAction(action: JournalAction) {
         when (action) {
-            JournalAction.LoadTimeline -> load(timeline::load) { state.value.copy(memories = it) }
-            JournalAction.LoadWeeklyReview -> load(weeklyReview::load) { state.value.copy(weeklyReview = it) }
+            JournalAction.LoadTimeline ->
+                load(
+                    query = timeline::load,
+                    onError = { state.value.copy(loadingTimeline = false) },
+                ) { state.value.copy(memories = it, loadingTimeline = false) }
+            JournalAction.LoadWeeklyReview ->
+                load(
+                    query = weeklyReview::load,
+                    onError = { state.value.copy(loadingWeeklyReview = false) },
+                ) { state.value.copy(weeklyReview = it, loadingWeeklyReview = false) }
             is JournalAction.Edit -> {
                 val note = action.note
                 val maxLength = if (note is JournalNote.WeeklyReflection) 2000 else 1000
@@ -48,6 +56,7 @@ class JournalViewModel(
 
     private fun <T> load(
         query: () -> T,
+        onError: () -> JournalState,
         update: (T) -> JournalState,
     ) {
         viewModelScope.launch {
@@ -57,6 +66,7 @@ class JournalViewModel(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
+                mutableState.value = onError()
                 emitEvent(JournalEvent.Feedback(AppText.text(TextKey.CopyChuaTheCapNhatVuiLongThuLai42c8ac)))
             }
         }

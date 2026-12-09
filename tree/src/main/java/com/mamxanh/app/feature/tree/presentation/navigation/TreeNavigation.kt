@@ -24,6 +24,7 @@ class TreeRouteContent(
     val onAction: (TreeScreenAction) -> Unit,
     val hero: @Composable () -> Unit,
     val accessories: @Composable () -> Unit,
+    val isLoading: Boolean = false,
 )
 
 val LocalTreeRouteContent =
@@ -35,6 +36,14 @@ val treeFeatureNavigation =
     HabiTreeFeatureModule(
         HabiTreeFeatureDestination("tree", content = {
             val content = LocalTreeRouteContent.current(it.argument)
-            BioTreeScreen(content.state, content.tab, content.onTab, content.onAction, content.hero, content.accessories)
+            BioTreeScreen(
+                content.state,
+                content.tab,
+                content.onTab,
+                content.onAction,
+                content.hero,
+                content.accessories,
+                isLoading = content.isLoading,
+            )
         }) { TreeKey(it) },
     )

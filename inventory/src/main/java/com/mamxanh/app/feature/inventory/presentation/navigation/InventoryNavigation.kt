@@ -23,6 +23,7 @@ class InventoryRouteContent(
     val onShop: () -> Unit,
     val onBuy: () -> Unit,
     val item: @Composable (Int, Modifier) -> Unit,
+    val loading: Boolean = false,
 )
 
 val LocalInventoryRouteContent =
@@ -41,6 +42,7 @@ val inventoryFeatureNavigation =
                 onShop = content.onShop,
                 onBuy = content.onBuy,
                 item = content.item,
+                loading = content.loading,
             )
         }) { InventoryKey(it) },
     )

@@ -23,6 +23,7 @@ fun TaskInsightsScreen(
     reminderDraft: InsightsReminderDraft? = null,
     editReminder: (InsightsReminderDraft) -> Unit = {},
     busy: Boolean = false,
+    loading: Boolean = false,
 ) {
     if (task ==
         null
@@ -33,7 +34,7 @@ fun TaskInsightsScreen(
             bold = true,
             spacing = AppTypography.TRACKING_MINUS_1,
         )
-        if (tasks.isEmpty()) {
+        if (tasks.isEmpty() && !loading) {
             BioEmpty(
                 stringResource(R.string.copy_chua_co_nhip_thoi_quen_c06c83),
                 stringResource(R.string.copy_them_viec_de_bat_dau_e6548a),
@@ -41,7 +42,7 @@ fun TaskInsightsScreen(
                 stringResource(R.string.copy_them_viec_c371c2),
                 onAddTask,
             )
-        } else {
+        } else if (tasks.isNotEmpty()) {
             Column(verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp12)) {
                 tasks.forEach { BioLink(it.title, "chart", { onTask(it.id) }) }
             }

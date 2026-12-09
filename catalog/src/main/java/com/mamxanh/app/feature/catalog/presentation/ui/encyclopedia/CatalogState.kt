@@ -9,6 +9,7 @@ data class CatalogState(
     val loading: Boolean = true,
     val treeSpeciesId: String? = null,
     val trees: List<CollectedTree> = emptyList(),
+    val treesBySpecies: Map<String, List<CollectedTree>> = emptyMap(),
 ) : UiState {
     fun species(id: String) = collection?.species?.firstOrNull { it.id == id }
 }

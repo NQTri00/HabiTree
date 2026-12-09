@@ -97,6 +97,7 @@ class InsightsRouteContent(
     val reminderDraft: InsightsReminderDraft? = null,
     val editReminder: (InsightsReminderDraft) -> Unit = {},
     val busy: Boolean = false,
+    val loading: Boolean = false,
 )
 
 val LocalInsightsRouteContent =
@@ -240,6 +241,7 @@ val tasksFeatureNavigation =
                 reminderDraft = content.reminderDraft,
                 editReminder = content.editReminder,
                 busy = content.busy,
+                loading = content.loading,
             )
         }) { InsightsKey(it) },
     )

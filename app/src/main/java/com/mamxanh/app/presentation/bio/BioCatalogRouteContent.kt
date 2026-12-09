@@ -100,7 +100,11 @@ internal fun liveSpeciesRouteContent(
     val species = catalog.firstOrNull { it.id == argument } ?: catalog.first()
     val collected = live.state.species(species.id)
     val trees =
-        live.state.trees.takeIf { live.state.treeSpeciesId == species.id }.orEmpty().map {
+        (
+            live.state.treesBySpecies[species.id] ?: live.state.trees
+                .takeIf { live.state.treeSpeciesId == species.id }
+                .orEmpty()
+        ).map {
             SpeciesTreeDisplay(it.id.toString(), it.name, living = it.living, stage = it.stage)
         }
     val noRecord = AppText.text(TextKey.CopyChuaGhiNhanF7654d)

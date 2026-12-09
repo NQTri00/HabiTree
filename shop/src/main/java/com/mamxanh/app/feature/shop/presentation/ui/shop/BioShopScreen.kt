@@ -23,6 +23,7 @@ fun BioShopScreen(
     onTree: (String) -> Unit,
     onShop: () -> Unit,
     item: @Composable (Int, Modifier) -> Unit,
+    loading: Boolean = false,
 ) {
     BioIntro(stringResource(R.string.copy_tiem_nho_87d6e3), stringResource(R.string.copy_mot_chut_cho_mam_xanh_34d909), action = {
         BioIconButton("bag", onInventory)
@@ -73,7 +74,7 @@ fun BioShopScreen(
         0
     ) {
         BioGrid(itemCount, content = item)
-    } else {
+    } else if (!loading) {
         BioEmpty(
             stringResource(R.string.copy_tui_dang_trong_37bf7b),
             stringResource(R.string.copy_ban_co_the_mua_va_dung_ngay_trong_tiem_784a6a),

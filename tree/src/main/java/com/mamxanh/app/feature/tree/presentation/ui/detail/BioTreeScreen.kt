@@ -18,23 +18,28 @@ fun BioTreeScreen(
     onAction: (TreeScreenAction) -> Unit,
     hero: @Composable () -> Unit,
     accessories: @Composable () -> Unit,
+    isLoading: Boolean = false,
 ) {
     val t = state
     if (t ==
         null
     ) {
-        BioEmpty(
-            stringResource(
-                R.string.copy_cay_da_roi_vuon_a1f818,
-            ),
-            stringResource(
-                R.string.copy_ban_van_co_the_xem_lich_su_trong_bach_thao_92d81b,
-            ),
-            action = stringResource(R.string.copy_bach_thao_f2ed64),
-            onClick = {
-                onAction(TreeScreenAction.Encyclopedia)
-            },
-        )
+        if (isLoading) {
+            BioCard(Modifier.fillMaxWidth().height(AppDimensions.TreeHeroArtworkHeight), bp.soft, radius = AppRadii.VALUE_26) {}
+        } else {
+            BioEmpty(
+                stringResource(
+                    R.string.copy_cay_da_roi_vuon_a1f818,
+                ),
+                stringResource(
+                    R.string.copy_ban_van_co_the_xem_lich_su_trong_bach_thao_92d81b,
+                ),
+                action = stringResource(R.string.copy_bach_thao_f2ed64),
+                onClick = {
+                    onAction(TreeScreenAction.Encyclopedia)
+                },
+            )
+        }
         return
     }
     hero()

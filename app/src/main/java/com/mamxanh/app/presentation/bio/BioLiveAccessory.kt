@@ -54,7 +54,10 @@ internal fun bindLiveAccessory(
             }
         }
     }
-    return LiveAccessory(state.takeIf { it.sku == sku } ?: AccessoryState(sku = sku), model::dispatch)
+    return LiveAccessory(
+        state.takeIf { it.sku == sku } ?: state.copy(sku = sku, loading = true, error = ""),
+        model::dispatch,
+    )
 }
 
 internal class LiveAccessory(

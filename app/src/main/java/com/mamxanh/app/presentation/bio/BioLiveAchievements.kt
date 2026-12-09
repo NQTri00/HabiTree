@@ -1,6 +1,5 @@
 ﻿package com.mamxanh.app.presentation.bio
 
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -30,6 +29,5 @@ internal fun liveAchievements(
             }
         }
     }
-    if (state.loading) LinearProgressIndicator()
     return state.entries
 }

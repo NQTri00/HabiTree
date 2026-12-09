@@ -70,6 +70,7 @@ internal fun BioRouteBindings(
     val liveGarden = if (world.native) liveGardenRouteContent(liveDataVersion, ui) else null
     val liveStats = if (world.native) liveStatisticsRouteContent(liveDataVersion, ui) else null
     val liveInventory = if (world.native) liveInventoryRouteContent(liveDataVersion, ui, accessoryCatalog) else null
+    val liveAchievements = if (world.native) liveAchievements(liveDataVersion, ui) else null
     CompositionLocalProvider(
         LocalBioExpanded provides (!world.native && ui.preview.expanded),
         LocalStatisticsRouteContent provides {
@@ -83,7 +84,7 @@ internal fun BioRouteBindings(
             }
         },
         LocalAchievementsRouteContent provides {
-            if (world.native) liveAchievements(liveDataVersion, ui) else previewAchievements()
+            if (world.native) requireNotNull(liveAchievements) else previewAchievements()
         },
         LocalTimelineRouteContent provides {
             if (world.native) {

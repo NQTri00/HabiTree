@@ -65,7 +65,7 @@ fun BioAccessoryDialog(
             target?.id.orEmpty(),
             onSelect = onSelect,
         )
-    } else {
+    } else if (!state.loading) {
         Bt(
             stringResource(R.string.copy_gieo_mot_cay_truoc_khi_deo_phu_kien_a3a9b9),
             size = AppTypography.SIZE_12,
@@ -87,7 +87,8 @@ fun BioAccessoryDialog(
         size = AppTypography.SIZE_12,
         tint = bp.muted,
     )
-    if (!owned &&
+    if (!state.loading &&
+        !owned &&
         coins < price
     ) {
         BioError(

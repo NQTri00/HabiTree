@@ -30,15 +30,26 @@ class CatalogViewModel(
         refreshJob =
             viewModelScope.launch {
                 try {
-                    mutableState.value =
+                    val existingBySpecies = state.value.treesBySpecies
+                    val next =
                         withContext(Dispatchers.IO) {
+                            val loadedCollection = repository.load()
+                            val loadedTrees = speciesId?.let(repository::loadTrees)
+                            val updatedBySpecies =
+                                if (speciesId != null && loadedTrees != null) {
+                                    existingBySpecies + (speciesId to loadedTrees)
+                                } else {
+                                    existingBySpecies
+                                }
                             CatalogState(
-                                collection = repository.load(),
+                                collection = loadedCollection,
                                 loading = false,
-                                treeSpeciesId = speciesId,
-                                trees = speciesId?.let(repository::loadTrees).orEmpty(),
+                                treeSpeciesId = speciesId ?: state.value.treeSpeciesId,
+                                trees = loadedTrees ?: state.value.trees,
+                                treesBySpecies = updatedBySpecies,
                             )
                         }
+                    mutableState.value = next
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (_: Exception) {

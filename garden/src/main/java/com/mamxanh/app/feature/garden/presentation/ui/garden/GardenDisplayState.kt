@@ -7,4 +7,5 @@ data class GardenDisplayState(
     val speciesCount: Int,
     val canWater: Boolean,
     val plots: List<GardenDisplayPlot>,
+    val isLoading: Boolean = false,
 )

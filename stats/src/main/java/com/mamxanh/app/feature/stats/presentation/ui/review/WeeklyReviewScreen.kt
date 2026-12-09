@@ -20,17 +20,20 @@ fun WeeklyReviewScreen(
     draft: String? = null,
     onEdit: ((String) -> Unit)? = null,
     busy: Boolean = false,
+    loading: Boolean = false,
 ) {
     if (review ==
         null
     ) {
-        BioEmpty(
-            stringResource(R.string.copy_chua_co_tong_ket_002b13),
-            stringResource(R.string.copy_so_lieu_se_xuat_hien_khi_co_hoat_dong_43a1f5),
-            "calendar",
-            stringResource(R.string.copy_xem_viec_463e95),
-            onTasks,
-        )
+        if (!loading) {
+            BioEmpty(
+                stringResource(R.string.copy_chua_co_tong_ket_002b13),
+                stringResource(R.string.copy_so_lieu_se_xuat_hien_khi_co_hoat_dong_43a1f5),
+                "calendar",
+                stringResource(R.string.copy_xem_viec_463e95),
+                onTasks,
+            )
+        }
         return
     }
     val previewNote = if (draft == null) rememberSaveable(review.startDisplay) { mutableStateOf(review.reflection) } else null

@@ -16,6 +16,7 @@ fun BioInventoryScreen(
     onShop: () -> Unit,
     onBuy: () -> Unit,
     item: @Composable (Int, Modifier) -> Unit,
+    loading: Boolean = false,
 ) {
     BioTabs(
         listOf(
@@ -35,7 +36,7 @@ fun BioInventoryScreen(
             "shop",
             true,
         )
-    } else {
+    } else if (!loading) {
         BioEmpty(
             stringResource(R.string.copy_tui_dang_trong_37bf7b),
             stringResource(R.string.copy_ban_co_the_mua_va_dung_ngay_trong_tiem_784a6a),

@@ -13,5 +13,8 @@ data class TreeState(
     val actionKey: String = "",
     val tab: String = "care",
     val detail: TreeDetailRecord? = null,
+    val detailsById: Map<Long, TreeDetailRecord> = emptyMap(),
+    val loadedDetailIds: Set<Long> = emptySet(),
+    val loadingDetailId: Long? = null,
     val dispositionError: String = "",
 ) : UiState

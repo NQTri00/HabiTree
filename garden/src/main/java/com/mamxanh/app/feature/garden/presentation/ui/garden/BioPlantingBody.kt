@@ -25,6 +25,7 @@ fun BioSeedPickerBody(
     seeds: List<SeedPickerChoice>,
     onSeed: (String) -> Unit,
     onShop: () -> Unit,
+    loading: Boolean = false,
 ) {
     val available = seeds.filter { it.stock > 0 }
     Bt(stringResource(R.string.copy_hat_dang_co_chon_de_gieo_237689), size = AppTypography.SIZE_12, tint = bp.muted)
@@ -40,7 +41,7 @@ fun BioSeedPickerBody(
             )
         }
     }
-    if (available.isEmpty()) {
+    if (available.isEmpty() && !loading) {
         Bt(
             stringResource(R.string.copy_chua_co_hat_trong_tui_095661),
             size = AppTypography.SIZE_12,
@@ -63,8 +64,9 @@ fun BioPlantBody(
     onPlot: (String) -> Unit,
     onPlant: () -> Unit,
     canPlant: Boolean,
+    loading: Boolean = false,
 ) {
-    if (full) {
+    if (full && !loading) {
         Bt(
             stringResource(R.string.copy_hat_van_o_trong_tui_mo_them_o_de_gieo_17fb08),
             size = AppTypography.SIZE_12,

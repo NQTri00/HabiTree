@@ -53,6 +53,7 @@ internal fun liveWeeklyReviewRouteContent(
         draft = live.state.reflection(week, display?.reflection.orEmpty()),
         onEdit = { live.editReflection(week, it) },
         busy = live.state.busy,
+        loading = live.state.loadingWeeklyReview,
     )
 }
 
@@ -156,6 +157,7 @@ internal fun liveTimelineRouteContent(live: LiveJournal): TimelineRouteContent {
         noteFor = { live.state.memory(it.id, it.note) },
         onEdit = live::editMemory,
         busy = live.state.busy,
+        loading = live.state.loadingTimeline,
     )
 }
 

@@ -170,7 +170,7 @@ fun HomeScreen(
                             }
                         }
                     }
-                } else {
+                } else if (!state.isLoading) {
                     GardenBotanicalFrame(Modifier.fillMaxWidth(), skin = GardenPanelSkin.HINT) {
                         Column(verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp12)) {
                             Text(
@@ -206,7 +206,7 @@ fun HomeScreen(
                         { onIntent(HomeAction.OpenTasks) },
                     ) { Text(AppText.text(TextKey.CopyTatCa2553fa), color = Green, fontSize = AppTypography.Sp12) }
                 }
-                if (d.nextTasks.isEmpty()) {
+                if (d.nextTasks.isEmpty() && !state.isLoading) {
                     HomeLink(
                         GardenArt.CHECKLIST,
                         AppText.text(
@@ -243,9 +243,7 @@ fun HomeScreen(
                     AppText.text(TextKey.CopyMotTuanNhieuDieuNho4ca68f),
                     onWeeklyReview,
                 )
-                if (d.seedCount ==
-                    0
-                ) {
+                if (d.seedCount == 0 && !state.isLoading) {
                     HomeLink(GardenArt.SEED, AppText.text(TextKey.CopyChonHatGiongEebad6), AppText.text(TextKey.CopyGheTiemNho8395ee), {
                         onIntent(HomeAction.OpenShop)
                     })

@@ -26,6 +26,7 @@ class ShopRouteContent(
     val onTree: (String) -> Unit,
     val onShop: () -> Unit,
     val item: @Composable (Int, Modifier) -> Unit,
+    val loading: Boolean = false,
 )
 
 val LocalShopRouteContent =
@@ -46,6 +47,7 @@ val shopFeatureNavigation =
                 onTree = content.onTree,
                 onShop = content.onShop,
                 item = content.item,
+                loading = content.loading,
             )
         }) { ShopKey(it) },
     )

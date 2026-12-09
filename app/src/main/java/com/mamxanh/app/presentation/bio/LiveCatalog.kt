@@ -26,9 +26,8 @@ internal fun bindLiveCatalog(
         ui.param.takeIf { ui.route == "species" }?.let { argument ->
             lifecycleProfiles.firstOrNull { it.id == argument }?.id ?: lifecycleProfiles.first().id
         }
-    val active = ui.route == "encyclopedia" || ui.route == "species"
-    LaunchedEffect(model, refresh, speciesId, active) {
-        if (active && !refresh.loading) model.dispatch(CatalogAction.Refresh(speciesId))
+    LaunchedEffect(model, refresh, speciesId) {
+        if (!refresh.loading) model.dispatch(CatalogAction.Refresh(speciesId))
     }
     LaunchedEffect(model, lifecycle, ui) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {

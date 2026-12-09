@@ -9,6 +9,8 @@ data class JournalState(
     val busy: Boolean = false,
     val memories: List<JournalMemory> = emptyList(),
     val weeklyReview: WeeklyJournalReview? = null,
+    val loadingTimeline: Boolean = true,
+    val loadingWeeklyReview: Boolean = true,
 ) : UiState {
     fun reflection(
         week: String,

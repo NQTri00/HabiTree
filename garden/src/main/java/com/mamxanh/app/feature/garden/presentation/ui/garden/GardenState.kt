@@ -72,6 +72,7 @@ data class GardenState(
             catalog.size,
             trees.values.any { it.status.alive && !it.status.waterActive },
             visible,
+            isLoading = isLoading,
         )
     }
 }

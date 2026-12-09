@@ -73,7 +73,7 @@ fun TaskListScreen(
     ) { onAction(TaskListAction.Filter(it)) }
     val list = state.items
     Column(verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp12)) {
-        if (list.isEmpty()) {
+        if (list.isEmpty() && !state.loading) {
             BioEmpty(
                 when (filter) {
                     "paused" -> stringResource(R.string.copy_khong_co_viec_tam_dung_074795)

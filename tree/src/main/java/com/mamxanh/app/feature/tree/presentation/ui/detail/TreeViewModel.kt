@@ -33,7 +33,7 @@ class TreeViewModel(
         when (intent) {
             is TreeAction.Browse -> {
                 val current = state.value
-                val detail = current.detail?.takeIf { it.id == intent.currentId } ?: return
+                val detail = current.detailsById[intent.currentId] ?: current.detail?.takeIf { it.id == intent.currentId } ?: return
                 val ids = detail.treeIds
                 val index = ids.indexOf(intent.currentId)
                 if (!current.isLoading && ids.size > 1 && index >= 0) {
@@ -181,14 +181,44 @@ class TreeViewModel(
 
     private fun load(id: Long) {
         loadJob?.cancel()
+        val cached = state.value.detailsById[id]
+        if (cached != null) {
+            mutableState.value = state.value.copy(detail = cached, loadingDetailId = null)
+        } else {
+            mutableState.value = state.value.copy(loadingDetailId = id)
+        }
         loadJob =
             viewModelScope.launch {
                 try {
-                    val detail = withContext(Dispatchers.IO) { details.load(id) }
-                    mutableState.value = state.value.copy(detail = detail)
+                    val (all, detail) =
+                        withContext(Dispatchers.IO) {
+                            val loadedAll = details.loadAll()
+                            if (loadedAll.isNotEmpty()) {
+                                loadedAll to loadedAll[id]
+                            } else {
+                                emptyMap<Long, com.mamxanh.app.feature.tree.domain.repository.TreeDetailRecord>() to details.load(id)
+                            }
+                        }
+                    val updatedMap =
+                        when {
+                            all.isNotEmpty() -> all
+                            detail != null -> state.value.detailsById + (id to detail)
+                            else -> state.value.detailsById - id
+                        }
+                    mutableState.value =
+                        state.value.copy(
+                            detail = detail,
+                            detailsById = updatedMap,
+                            loadedDetailIds = state.value.loadedDetailIds + updatedMap.keys + id,
+                            loadingDetailId = if (state.value.loadingDetailId == id) null else state.value.loadingDetailId,
+                        )
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (_: Exception) {
+                    mutableState.value =
+                        state.value.copy(
+                            loadingDetailId = if (state.value.loadingDetailId == id) null else state.value.loadingDetailId,
+                        )
                     emitEvent(TreeEvent.Feedback(AppText.text(TextKey.CopyChuaTheCapNhatVuiLongThuLai42c8ac)))
                 }
             }

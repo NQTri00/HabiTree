@@ -213,7 +213,7 @@ fun BioGardenScreen(
             }
         }
     }
-    if (plots.isEmpty()) {
+    if (plots.isEmpty() && !state.isLoading) {
         BioEmpty(
             stringResource(R.string.copy_chua_co_cay_o_day_1f9b1f),
             stringResource(R.string.copy_chon_bo_loc_khac_de_xem_6bf49e),

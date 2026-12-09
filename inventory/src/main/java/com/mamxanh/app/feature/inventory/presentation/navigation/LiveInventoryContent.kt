@@ -28,5 +28,6 @@ fun liveInventoryContent(
                 BioProductCard(item, modifier, state.count(item.id), state.equippedCan, inventory = true, onClick = use)
             }
         },
+        loading = state.loading,
     )
 }

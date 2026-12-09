@@ -137,7 +137,9 @@ fun GardenScreen(
                 horizontalArrangement = Arrangement.spacedBy(AppDimensions.Dp14),
                 verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp14),
             ) {
-                if (visiblePlots.isEmpty()) item { Text(AppText.text(TextKey.CopyChuaCoCayPhuHop75e67d), color = Muted) }
+                if (visiblePlots.isEmpty() && !state.isLoading) {
+                    item { Text(AppText.text(TextKey.CopyChuaCoCayPhuHop75e67d), color = Muted) }
+                }
                 items(visiblePlots, key = { it.id }) { plot ->
                     val tree = garden.trees.firstOrNull { it.id == plot.treeId }
                     GardenBotanicalFrame(

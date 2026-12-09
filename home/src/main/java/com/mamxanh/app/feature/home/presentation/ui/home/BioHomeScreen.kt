@@ -51,7 +51,7 @@ fun BioHomeScreen(
         }
         if (nextTask != null) {
             nextTask()
-        } else {
+        } else if (!state.isLoading) {
             BioLink(stringResource(R.string.copy_mot_viec_nho_hom_nay_3c953f), "plus", { onAction(HomeScreenAction.AddTask) })
         }
     }

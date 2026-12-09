@@ -18,4 +18,6 @@ data class TreeDetailRecord(
 
 fun interface TreeDetailRepository {
     fun load(id: Long): TreeDetailRecord?
+
+    fun loadAll(): Map<Long, TreeDetailRecord> = emptyMap()
 }
