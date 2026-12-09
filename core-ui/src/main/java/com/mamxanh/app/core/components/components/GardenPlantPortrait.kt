@@ -31,11 +31,7 @@ fun GardenPlantPortrait(
         val artworkHeight = if (bounds != null) minOf(maxHeight, maxWidth * bounds[3].toFloat() / bounds[2]) else maxHeight
         val artworkWidth = if (bounds != null) minOf(maxWidth, maxHeight * bounds[2].toFloat() / bounds[3]) else maxWidth
         BoxWithConstraints(Modifier.align(artworkAlignment).size(artworkWidth, artworkHeight)) {
-            if (speciesId == "cherry") {
-                CherryGrowthArtwork(120, Modifier.fillMaxSize(), fitVisibleArtwork)
-            } else {
-                PaintedGardenPlant(speciesId, Modifier.fillMaxSize())
-            }
+            PaintedGardenPlant(speciesId, Modifier.fillMaxSize())
             if (decoration != "NONE" && decoration.isNotBlank()) {
                 val art =
                     when (decoration) {

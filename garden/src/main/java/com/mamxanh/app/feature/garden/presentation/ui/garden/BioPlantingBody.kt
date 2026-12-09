@@ -1,5 +1,6 @@
 package com.mamxanh.app.feature.garden.presentation.ui.garden
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -38,6 +39,7 @@ fun BioSeedPickerBody(
                 false,
                 { onSeed(id) },
                 "plus",
+                seedPreview = true,
             )
         }
     }
@@ -77,7 +79,12 @@ fun BioPlantBody(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(AppDimensions.Dp16),
         ) {
-            BioPlant(id, Modifier.size(AppDimensions.Dp85))
+            Box(
+                Modifier.size(AppDimensions.Dp85).background(bp.soft, bioShape(AppRadii.VALUE_16)),
+                contentAlignment = Alignment.Center,
+            ) {
+                BioSeedPreviewArtwork(id, Modifier.fillMaxSize())
+            }
             Column {
                 Bt(seedName, size = AppTypography.SIZE_17, bold = true)
                 Bt(

@@ -18,6 +18,8 @@ import androidx.compose.ui.unit.IntSize
 import com.mamxanh.app.core.components.design.AppColors
 import com.mamxanh.app.core.components.design.AppDimensions
 import com.mamxanh.app.core.components.design.AppTypography
+import com.mamxanh.app.core.components.design.MattedGrowthPlantArtwork
+import com.mamxanh.app.core.components.design.mattedStageCountFor
 import com.mamxanh.core.ui.R
 import kotlin.math.roundToInt
 
@@ -28,6 +30,15 @@ fun PaintedGardenPlant(
     modifier: Modifier = Modifier,
     potted: Boolean = false,
 ) {
+    if (mattedStageCountFor(speciesId) > 0) {
+        MattedGrowthPlantArtwork(
+            species = speciesId,
+            stage = 0,
+            stages = 0,
+            modifier = modifier,
+        )
+        return
+    }
     val resource =
         when (speciesId) {
             "cherry" -> R.drawable.simple_cherry

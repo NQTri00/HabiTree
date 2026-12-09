@@ -21,6 +21,7 @@ fun BioChoice(
     icon: String = "next",
     stage: Int = 0,
     stages: Int = 0,
+    seedPreview: Boolean = false,
 ) {
     Row(
         Modifier
@@ -39,7 +40,16 @@ fun BioChoice(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(AppDimensions.Dp12),
     ) {
-        BioPlant(species, Modifier.size(AppDimensions.Dp50), stage = stage, stages = stages)
+        if (seedPreview) {
+            Box(
+                Modifier.size(AppDimensions.Dp50).background(bp.soft, bioShape(AppRadii.VALUE_12)),
+                contentAlignment = Alignment.Center,
+            ) {
+                BioSeedPreviewArtwork(species, Modifier.fillMaxSize())
+            }
+        } else {
+            BioPlant(species, Modifier.size(AppDimensions.Dp50), stage = stage, stages = stages)
+        }
         Column(Modifier.weight(1f)) {
             Bt(title, size = AppTypography.SIZE_13, semi = true)
             Spacer(Modifier.height(AppDimensions.Dp3))
