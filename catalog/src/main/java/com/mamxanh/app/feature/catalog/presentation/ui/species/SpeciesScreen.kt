@@ -34,7 +34,7 @@ fun SpeciesScreen(
                 Spacer(Modifier.height(AppDimensions.Dp2))
                 BioPlant(
                     species = state.id,
-                    modifier = Modifier.fillMaxWidth().height(AppDimensions.Dp220),
+                    modifier = Modifier.fillMaxWidth().height(AppDimensions.TreeHeroArtworkHeight),
                     stage = state.highest,
                     stages = state.stages,
                     animated = true,
@@ -61,9 +61,9 @@ fun SpeciesScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp5),
         ) {
-            Box(Modifier.fillMaxWidth().height(AppDimensions.Dp40), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxWidth().height(AppDimensions.SpeciesStageArtworkHeight), contentAlignment = Alignment.Center) {
                 if (reached) {
-                    BioPlant(state.id, Modifier.fillMaxSize(), stage = index + 1, stages = state.stages)
+                    BioPlant(state.id, Modifier.fillMaxSize().padding(AppDimensions.Dp4), stage = index + 1, stages = state.stages)
                 } else {
                     Bi("lock", size = AppIcons.SIZE_18, tint = bp.muted)
                 }

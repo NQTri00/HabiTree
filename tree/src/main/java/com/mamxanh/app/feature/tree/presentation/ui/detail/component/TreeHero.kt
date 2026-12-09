@@ -101,7 +101,7 @@ fun TreeHero(
                 home -> AppDimensions.HomeHeroArtworkHeight
                 state.compact -> AppDimensions.TreeShortHeroArtworkHeight
                 narrow -> AppDimensions.TreeNarrowHeroArtworkHeight
-                else -> AppDimensions.Dp220
+                else -> AppDimensions.TreeHeroArtworkHeight
             }
         Box(
             Modifier.fillMaxWidth().height(artHeight).then(
@@ -115,7 +115,7 @@ fun TreeHero(
             ),
             contentAlignment = Alignment.Center,
         ) {
-            val plantHeight = if (home) artHeight else artHeight - AppDimensions.Dp12
+            val plantHeight = if (home) artHeight else artHeight - AppDimensions.Dp8
             val artwork =
                 Modifier
                     .height(plantHeight)

@@ -24,7 +24,7 @@ private object GardenTokens {
     val CareActionGap = AppDimensions.Dp10
     val PlotNumberInset = AppDimensions.Dp6
     val EmptyPlotArtworkHeight = AppDimensions.Dp110
-    val PlotArtworkHeight = AppDimensions.Dp105
+    val PlotArtworkHeight = AppDimensions.Dp120
     val PlotOutlineRadius = AppDimensions.Dp14
     val PlotOutlineWidth = AppDimensions.Dp1
     val PlotOutlineDash = AppDimensions.Dp3
@@ -133,7 +133,7 @@ fun BioGardenScreen(
                         if (t != null) {
                             BioPlant(
                                 species = t.species,
-                                modifier = Modifier.fillMaxSize(),
+                                modifier = Modifier.fillMaxSize().padding(AppDimensions.Dp6),
                                 dead = t.dead,
                                 stage = t.stage,
                                 stages = t.stages,

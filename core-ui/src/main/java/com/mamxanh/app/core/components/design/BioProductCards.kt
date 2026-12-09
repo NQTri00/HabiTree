@@ -61,7 +61,7 @@ fun BioProductCard(
                     ) {
                         AppDimensions.Dp95
                     } else {
-                        AppDimensions.Dp112
+                        AppDimensions.Dp120
                     },
                 ).background(backdrop, bioShape(AppRadii.VALUE_15)),
             contentAlignment = Alignment.Center,
@@ -69,7 +69,7 @@ fun BioProductCard(
             if (seed &&
                 (!encyclopedia || known)
             ) {
-                BioPlant(id, Modifier.fillMaxSize())
+                BioPlant(id, Modifier.fillMaxSize().padding(AppDimensions.Dp6))
             } else {
                 Bi(
                     if (seed) {
@@ -157,7 +157,7 @@ fun BioAccessoryCard(
                     if (LocalConfiguration.current.screenWidthDp < AppThemeEffects.COMPACT_WIDTH) {
                         AppDimensions.Dp95
                     } else {
-                        AppDimensions.Dp112
+                        AppDimensions.Dp120
                     },
                 ).background(Brush.linearGradient(listOf(bp.soft, bp.soft)), bioShape(AppRadii.VALUE_15)),
             contentAlignment = Alignment.Center,
