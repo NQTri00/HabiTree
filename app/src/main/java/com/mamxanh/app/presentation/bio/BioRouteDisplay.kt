@@ -27,11 +27,11 @@ import com.mamxanh.app.core.presentation.navigation.HabiTreeNavKey
 import com.mamxanh.app.core.presentation.navigation.HabiTreeRouteRegistry
 import kotlin.math.roundToInt
 
-private const val ROUTE_SLIDE_DURATION_MS = 190
-private const val ROUTE_ENTER_DURATION_MS = 160
-private const val ROUTE_EXIT_DURATION_MS = 130
-private const val ENTER_SLIDE_FRACTION = 0.28f
-private const val EXIT_SLIDE_FRACTION = 0.16f
+private const val ROUTE_SLIDE_DURATION_MS = 300
+private const val ROUTE_FADE_DURATION_MS = 220
+private const val ENTER_SLIDE_FRACTION = 0.90f
+private const val EXIT_SLIDE_FRACTION = 0.35f
+private const val ENTER_INITIAL_ALPHA = 0.25f
 
 private class NavTransitionTracker(
     var lastKey: HabiTreeNavKey? = null,
@@ -61,12 +61,12 @@ private fun directionalSlideTransform(direction: Int): ContentTransform {
         slideInHorizontally(
             animationSpec = tween(ROUTE_SLIDE_DURATION_MS, easing = FastOutSlowInEasing),
             initialOffsetX = enterOffset,
-        ) + fadeIn(tween(ROUTE_ENTER_DURATION_MS, easing = FastOutSlowInEasing))
+        ) + fadeIn(tween(ROUTE_FADE_DURATION_MS, easing = FastOutSlowInEasing), initialAlpha = ENTER_INITIAL_ALPHA)
     val exit =
         slideOutHorizontally(
             animationSpec = tween(ROUTE_SLIDE_DURATION_MS, easing = FastOutSlowInEasing),
             targetOffsetX = exitOffset,
-        ) + fadeOut(tween(ROUTE_EXIT_DURATION_MS, easing = FastOutSlowInEasing))
+        ) + fadeOut(tween(ROUTE_FADE_DURATION_MS, easing = FastOutSlowInEasing))
     return enter togetherWith exit
 }
 
@@ -124,7 +124,7 @@ internal fun BioRouteDisplay(
         },
         popTransitionSpec = {
             if (animateTransitions) {
-                directionalSlideTransform(direction = -1)
+                directionalSlideTransform(transitionDirection)
             } else {
                 EnterTransition.None togetherWith ExitTransition.None
             }

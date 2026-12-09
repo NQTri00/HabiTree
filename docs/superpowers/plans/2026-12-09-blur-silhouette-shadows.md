@@ -18,4 +18,4 @@
     - Undiscovered hero: `tint = bp.deep.copy(alpha = AppOpacity.VALUE_14)` + `.blur(AppDimensions.Dp6, BlurredEdgeTreatment.Unbounded)`
     - Unreached stage tiles: `tint = bp.deep.copy(alpha = AppOpacity.VALUE_12)` + `.blur(AppDimensions.Dp4, BlurredEdgeTreatment.Unbounded)`
 - [x] **1.3:** Run `tools/localization` tests (`18/18 OK`), single-worker Gradle `ktlintFormat`, `ktlintCheck`, `verifyArchitecture`, `:app:lintDebug`, unit tests (`:core-domain:test`, `:core-data:test`, `:app:testDebugUnitTest`, `:shared:testAndroidHostTest`), `:app:assembleDebug`, `:app:assembleFullAccess`, `apksigner`, and `zipalign`.
-- [ ] **1.4:** Commit & push on `y-tuong/quangtri`, stop idle Gradle daemon, publish the new GitHub release with both verified APKs via `curl.exe --http1.1`, delete superseded release `android-nav-scroll-slide-a398eb3` + tag, and confirm `REMAINING_COUNT=1`.
+- [x] **1.4:** Commit & push on `y-tuong/quangtri`, stop idle Gradle daemon, publish the new GitHub release with both verified APKs via `curl.exe --http1.1`, delete superseded release `android-nav-scroll-slide-a398eb3` + tag, and confirm `REMAINING_COUNT=1`.
