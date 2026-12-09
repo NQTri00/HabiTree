@@ -83,8 +83,9 @@ private const val WILTING_SATURATION = 0.78f
 private const val NANOS_PER_SECOND = 1_000_000_000f
 private const val GUST_SHARPNESS = 4.0
 private const val WIND_BIAS = 0.25f
-private const val MASK_INNER_STOP = 0.70f
-private const val INNER_CUTOUT_SCALE = 0.78f
+private const val MASK_INNER_STOP = 0.90f
+private const val PIVOT_OVERLAP_SHIFT = 0.10f
+private const val OUTER_CUTOUT_SCALE = 1.06f
 private const val SOIL_FEATHER_FRACTION = 0.018f
 private const val EARLY_BODY_POKE_WEIGHT = 0.45f
 private const val COMPONENT_POKE_WEIGHT = 0.75f
@@ -426,14 +427,12 @@ private fun slicePlantLayers(
     }
 
     fun ellipsePaint(
-        comp: PlantMotionComponent,
+        cx: Float,
+        cy: Float,
+        rx: Float,
+        ry: Float,
         mode: PorterDuffXfermode?,
-        scale: Float = 1.0f,
     ): AndroidPaint {
-        val cx = w * comp.centerX
-        val cy = h * comp.centerY
-        val rx = (w * comp.radiusX * scale).coerceAtLeast(1f)
-        val ry = (h * comp.radiusY * scale).coerceAtLeast(1f)
         val grad =
             RadialGradient(
                 0f,
@@ -445,7 +444,7 @@ private fun slicePlantLayers(
             )
         val matrix =
             Matrix().apply {
-                postScale(rx, ry)
+                postScale(rx.coerceAtLeast(1f), ry.coerceAtLeast(1f))
                 postTranslate(cx, cy)
             }
         grad.setLocalMatrix(matrix)
@@ -455,7 +454,20 @@ private fun slicePlantLayers(
         }
     }
 
-    // 1. Static base (soil + anchored trunk + cactus green body; INNER_CUTOUT_SCALE=0.78 prevents splits at 2.5x wind!)
+    fun pivotBiasedCutoutPaint(
+        comp: PlantMotionComponent,
+        mode: PorterDuffXfermode,
+    ): AndroidPaint {
+        // Shift cutout slightly away from pivot while expanding outer edge past tips:
+        // => ZERO detached static leaf/flower/bud ghosts in staticBase AND seamless trunk-joint overlap!
+        val cx = (comp.centerX + (comp.centerX - comp.pivotX) * PIVOT_OVERLAP_SHIFT) * w
+        val cy = (comp.centerY + (comp.centerY - comp.pivotY) * PIVOT_OVERLAP_SHIFT) * h
+        val rx = w * comp.radiusX * OUTER_CUTOUT_SCALE
+        val ry = h * comp.radiusY * OUTER_CUTOUT_SCALE
+        return ellipsePaint(cx, cy, rx, ry, mode)
+    }
+
+    // 1. Static base (soil + anchored trunk + cactus green body; pivot-biased cutout => ZERO ghosts & ZERO splits!)
     val baseBmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
     val baseCanvas = AndroidCanvas(baseBmp)
     baseCanvas.drawBitmap(source, 0f, 0f, null)
@@ -463,7 +475,7 @@ private fun slicePlantLayers(
         eraseAboveSoil(baseCanvas)
     } else {
         phase.components.forEach { comp ->
-            baseCanvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), ellipsePaint(comp, dstOut, INNER_CUTOUT_SCALE))
+            baseCanvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), pivotBiasedCutoutPaint(comp, dstOut))
         }
     }
 
@@ -477,7 +489,7 @@ private fun slicePlantLayers(
                     c.drawBitmap(source, 0f, 0f, null)
                     eraseBelowSoil(c)
                     phase.components.forEach { comp ->
-                        c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), ellipsePaint(comp, dstOut, INNER_CUTOUT_SCALE))
+                        c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), pivotBiasedCutoutPaint(comp, dstOut))
                     }
                 }.asImageBitmap()
         } else {
@@ -489,7 +501,13 @@ private fun slicePlantLayers(
         phase.components.map { comp ->
             val compBmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
             val c = AndroidCanvas(compBmp)
-            c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), ellipsePaint(comp, null))
+            c.drawRect(
+                0f,
+                0f,
+                w.toFloat(),
+                h.toFloat(),
+                ellipsePaint(w * comp.centerX, h * comp.centerY, w * comp.radiusX, h * comp.radiusY, null),
+            )
             eraseBelowSoil(c)
             val srcInPaint = AndroidPaint(AndroidPaint.ANTI_ALIAS_FLAG).apply { xfermode = srcIn }
             c.drawBitmap(source, 0f, 0f, srcInPaint)
