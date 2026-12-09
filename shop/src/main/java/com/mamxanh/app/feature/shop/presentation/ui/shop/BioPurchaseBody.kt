@@ -38,16 +38,18 @@ fun BioPurchaseBody(
         horizontalArrangement = Arrangement.spacedBy(AppDimensions.Dp16),
     ) {
         if (seed) {
-            BioPlant(
+            BioSeedPreviewArtwork(
                 id,
-                Modifier.size(AppDimensions.Dp90),
+                Modifier
+                    .size(AppDimensions.Dp90)
+                    .background(bp.soft, bioShape(AppRadii.VALUE_15)),
             )
         } else {
             Box(
-                Modifier.size(AppDimensions.Dp64).background(bp.soft, bioShape(AppRadii.VALUE_15)),
+                Modifier.size(AppDimensions.Dp90).background(bp.soft, bioShape(AppRadii.VALUE_15)),
                 contentAlignment = Alignment.Center,
             ) {
-                BioShopItemArtwork(id, Modifier.size(AppDimensions.Dp56))
+                BioShopItemArtwork(id, Modifier.fillMaxSize().padding(AppDimensions.Dp6))
             }
         }
         Column(Modifier.weight(1f)) {

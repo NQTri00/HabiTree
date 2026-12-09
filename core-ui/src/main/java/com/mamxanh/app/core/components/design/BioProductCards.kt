@@ -18,6 +18,34 @@ import com.mamxanh.shared.model.careProducts
 import com.mamxanh.shared.model.catalog
 import com.mamxanh.shared.model.gardenCosmetics
 
+private const val SEED_SAPLING_FILL = 0.76f
+
+@Composable
+fun BioSeedPreviewArtwork(
+    species: String,
+    modifier: Modifier = Modifier,
+) {
+    Box(modifier, contentAlignment = Alignment.Center) {
+        BioPlant(
+            species = species,
+            modifier = Modifier.fillMaxSize().padding(AppDimensions.Dp4),
+            stage = 0,
+            stages = 0,
+            tint = bp.deep.copy(alpha = AppOpacity.VALUE_20),
+        )
+        BioPlant(
+            species = species,
+            modifier =
+                Modifier
+                    .fillMaxSize(SEED_SAPLING_FILL)
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = AppDimensions.Dp4),
+            stage = 1,
+            stages = 0,
+        )
+    }
+}
+
 data class BioProductDisplay(
     val id: String,
     val name: String,
@@ -44,13 +72,7 @@ fun BioProductCard(
     BioCard(modifier, padding = AppSpacing.VALUE_12, onClick = onClick) {
         val backdrop =
             Brush.linearGradient(
-                if (seed &&
-                    (!encyclopedia || known)
-                ) {
-                    listOf(AppColors.SwatchFFFAFAF8, bp.soft)
-                } else {
-                    listOf(bp.soft, bp.soft)
-                },
+                listOf(AppColors.SwatchFFFAFAF8, bp.soft),
             )
         Box(
             Modifier
@@ -66,21 +88,23 @@ fun BioProductCard(
                 ).background(backdrop, bioShape(AppRadii.VALUE_15)),
             contentAlignment = Alignment.Center,
         ) {
-            if (seed &&
-                (!encyclopedia || known)
-            ) {
+            if (seed && !encyclopedia && !inventory) {
+                BioSeedPreviewArtwork(id, Modifier.fillMaxSize())
+            } else if (seed && (!encyclopedia || known)) {
                 BioPlant(id, Modifier.fillMaxSize().padding(AppDimensions.Dp6))
-            } else if (!seed && hasCustomShopItemArtwork(id)) {
-                BioShopItemArtwork(id, Modifier.size(AppDimensions.Dp64))
+            } else if (seed) {
+                BioPlant(
+                    species = id,
+                    modifier = Modifier.fillMaxSize().padding(AppDimensions.Dp6),
+                    stage = 0,
+                    stages = 0,
+                    tint = bp.deep.copy(alpha = AppOpacity.VALUE_25),
+                )
+            } else if (hasCustomShopItemArtwork(id)) {
+                BioShopItemArtwork(id, Modifier.fillMaxSize().padding(AppDimensions.Dp6))
             } else {
                 Bi(
-                    if (seed) {
-                        "leaf"
-                    } else if (item.permanent) {
-                        "water"
-                    } else {
-                        "fertilizer"
-                    },
+                    if (item.permanent) "water" else "fertilizer",
                     size = AppIcons.PRODUCT_ARTWORK_SIZE,
                 )
             }
@@ -161,10 +185,10 @@ fun BioAccessoryCard(
                     } else {
                         AppDimensions.Dp120
                     },
-                ).background(Brush.linearGradient(listOf(bp.soft, bp.soft)), bioShape(AppRadii.VALUE_15)),
+                ).background(Brush.linearGradient(listOf(AppColors.SwatchFFFAFAF8, bp.soft)), bioShape(AppRadii.VALUE_15)),
             contentAlignment = Alignment.Center,
         ) {
-            BioShopItemArtwork(id, Modifier.size(AppDimensions.Dp64))
+            BioShopItemArtwork(id, Modifier.fillMaxSize().padding(AppDimensions.Dp6))
         }
         Spacer(Modifier.height(AppDimensions.Dp10))
         Bt(

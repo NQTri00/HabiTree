@@ -40,10 +40,14 @@ fun SpeciesScreen(
                     animated = true,
                 )
             } else {
-                Box(
-                    Modifier.fillMaxWidth().height(AppDimensions.Dp140),
-                    contentAlignment = Alignment.Center,
-                ) { Bi("leaf", size = AppIcons.SIZE_36) }
+                Spacer(Modifier.height(AppDimensions.Dp2))
+                BioPlant(
+                    species = state.id,
+                    modifier = Modifier.fillMaxWidth().height(AppDimensions.TreeHeroArtworkHeight),
+                    stage = 0,
+                    stages = 0,
+                    tint = bp.deep.copy(alpha = AppOpacity.VALUE_25),
+                )
             }
             Bt(state.name, size = AppTypography.SIZE_27, bold = true, spacing = AppTypography.TRACKING_MINUS_1, align = TextAlign.Center)
             Bt(state.description, size = AppTypography.SIZE_12, tint = bp.muted, align = TextAlign.Center)
@@ -65,7 +69,23 @@ fun SpeciesScreen(
                 if (reached) {
                     BioPlant(state.id, Modifier.fillMaxSize().padding(AppDimensions.Dp4), stage = index + 1, stages = state.stages)
                 } else {
-                    Bi("lock", size = AppIcons.SIZE_18, tint = bp.muted)
+                    BioPlant(
+                        species = state.id,
+                        modifier = Modifier.fillMaxSize().padding(AppDimensions.Dp4),
+                        stage = index + 1,
+                        stages = state.stages,
+                        tint = bp.deep.copy(alpha = AppOpacity.VALUE_25),
+                    )
+                    Box(
+                        Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(AppDimensions.Dp4)
+                            .background(AppColors.White.copy(alpha = AppOpacity.VALUE_8), RoundedCornerShape(AppDimensions.Dp12))
+                            .padding(AppDimensions.Dp3),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Bi("lock", size = AppIcons.SIZE_12, tint = bp.deep)
+                    }
                 }
             }
             Bt("${index + 1}/${state.stages}", size = AppTypography.SIZE_11, mono = true, tint = if (reached) bp.deep else bp.muted)

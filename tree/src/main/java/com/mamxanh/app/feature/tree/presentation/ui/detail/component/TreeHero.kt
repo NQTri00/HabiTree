@@ -151,7 +151,6 @@ fun TreeHero(
                 Modifier
                     .height(plantHeight)
                     .fillMaxWidth()
-            TreeHeroPlantShadow(state.species, artwork, dead, p.hue, displayedStage, state.stages)
             MattedGrowthPlantArtwork(
                 species = state.species,
                 stage = displayedStage,
