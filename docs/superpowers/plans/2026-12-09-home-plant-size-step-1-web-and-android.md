@@ -12,4 +12,4 @@
   - `HomeShortHeroArtworkHeight`: `140.dp` → `210.dp`
 - [x] **1.3:** Run `tools/localization` tests (`18/18 OK`), single-worker Gradle `ktlintFormat`, `ktlintCheck`, `verifyArchitecture`, `:app:lintDebug`, unit tests, `:app:assembleDebug`, `:app:assembleFullAccess`, `apksigner`, and `zipalign`.
 - [x] **1.4:** Install `app-fullAccess.apk` on `Small_Phone`, capture and visually inspect the live Android Home screenshot (confirming the plant is noticeably larger and fits cleanly), and stop the emulator (`EMULATOR_STOPPED=True`).
-- [ ] **1.5:** Commit & push on `y-tuong/quangtri`, publish the new GitHub release with both verified APKs via `curl.exe --http1.1`, delete the superseded release `android-real-item-art-af5eeec` + tag, and confirm `REMAINING_COUNT=1`.
+- [x] **1.5:** Commit & push on `y-tuong/quangtri`, publish the new GitHub release with both verified APKs via `curl.exe --http1.1`, delete the superseded release `android-real-item-art-af5eeec` + tag, and confirm `REMAINING_COUNT=1`.

@@ -1,12 +1,15 @@
 package com.mamxanh.app.presentation.bio
 
 import android.provider.Settings
+import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -20,11 +23,52 @@ import androidx.compose.ui.unit.*
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
 import com.mamxanh.app.core.components.design.*
+import com.mamxanh.app.core.presentation.navigation.HabiTreeNavKey
 import com.mamxanh.app.core.presentation.navigation.HabiTreeRouteRegistry
+import kotlin.math.roundToInt
 
-private const val ROUTE_ENTER_DURATION_MS = 110
-private const val ROUTE_EXIT_DURATION_MS = 80
-private const val ROUTE_POP_DURATION_MS = 100
+private const val ROUTE_SLIDE_DURATION_MS = 190
+private const val ROUTE_ENTER_DURATION_MS = 160
+private const val ROUTE_EXIT_DURATION_MS = 130
+private const val ENTER_SLIDE_FRACTION = 0.28f
+private const val EXIT_SLIDE_FRACTION = 0.16f
+
+private class NavTransitionTracker(
+    var lastKey: HabiTreeNavKey? = null,
+    var lastStackSize: Int = 0,
+    var direction: Int = 1,
+    var navEpoch: Int = 0,
+)
+
+private fun primaryTabIndex(routeId: String?): Int =
+    when (routeId) {
+        BioRoute.HOME.id -> 0
+        BioRoute.TASKS.id -> 1
+        BioRoute.GARDEN.id -> 2
+        BioRoute.SHOP.id -> 3
+        BioRoute.STATS.id -> 4
+        else -> -1
+    }
+
+private fun directionalSlideTransform(direction: Int): ContentTransform {
+    val enterOffset: (Int) -> Int = { fullWidth ->
+        (fullWidth * ENTER_SLIDE_FRACTION * direction).roundToInt()
+    }
+    val exitOffset: (Int) -> Int = { fullWidth ->
+        -(fullWidth * EXIT_SLIDE_FRACTION * direction).roundToInt()
+    }
+    val enter =
+        slideInHorizontally(
+            animationSpec = tween(ROUTE_SLIDE_DURATION_MS, easing = FastOutSlowInEasing),
+            initialOffsetX = enterOffset,
+        ) + fadeIn(tween(ROUTE_ENTER_DURATION_MS, easing = FastOutSlowInEasing))
+    val exit =
+        slideOutHorizontally(
+            animationSpec = tween(ROUTE_SLIDE_DURATION_MS, easing = FastOutSlowInEasing),
+            targetOffsetX = exitOffset,
+        ) + fadeOut(tween(ROUTE_EXIT_DURATION_MS, easing = FastOutSlowInEasing))
+    return enter togetherWith exit
+}
 
 @Composable
 internal fun BioRouteDisplay(
@@ -38,6 +82,27 @@ internal fun BioRouteDisplay(
     focusSetupGap: Dp? = null,
 ) {
     val backStack by remember(ui, routes) { derivedStateOf { ui.backStack.map(routes::keyFor) } }
+    val currentKey = backStack.lastOrNull()
+    val tracker = remember { NavTransitionTracker() }
+    if (currentKey != null && currentKey != tracker.lastKey) {
+        val prevKey = tracker.lastKey
+        if (prevKey != null) {
+            val fromTab = primaryTabIndex(prevKey.routeId)
+            val toTab = primaryTabIndex(currentKey.routeId)
+            tracker.direction =
+                when {
+                    fromTab >= 0 && toTab >= 0 && fromTab != toTab -> if (toTab > fromTab) 1 else -1
+                    backStack.size < tracker.lastStackSize -> -1
+                    else -> 1
+                }
+            tracker.navEpoch += 1
+        }
+        tracker.lastKey = currentKey
+        tracker.lastStackSize = backStack.size
+    }
+    val transitionDirection = tracker.direction
+    val navEpoch = tracker.navEpoch
+
     val context = LocalContext.current
     val reducedMotion =
         remember(context) {
@@ -52,24 +117,21 @@ internal fun BioRouteDisplay(
         onBack = ui::back,
         transitionSpec = {
             if (animateTransitions) {
-                fadeIn(tween(ROUTE_ENTER_DURATION_MS, easing = FastOutSlowInEasing)) togetherWith
-                    fadeOut(tween(ROUTE_EXIT_DURATION_MS, easing = FastOutSlowInEasing))
+                directionalSlideTransform(transitionDirection)
             } else {
                 EnterTransition.None togetherWith ExitTransition.None
             }
         },
         popTransitionSpec = {
             if (animateTransitions) {
-                fadeIn(tween(ROUTE_POP_DURATION_MS, easing = FastOutSlowInEasing)) togetherWith
-                    fadeOut(tween(ROUTE_EXIT_DURATION_MS, easing = FastOutSlowInEasing))
+                directionalSlideTransform(direction = -1)
             } else {
                 EnterTransition.None togetherWith ExitTransition.None
             }
         },
         predictivePopTransitionSpec = {
             if (animateTransitions) {
-                fadeIn(tween(ROUTE_POP_DURATION_MS, easing = FastOutSlowInEasing)) togetherWith
-                    fadeOut(tween(ROUTE_EXIT_DURATION_MS, easing = FastOutSlowInEasing))
+                directionalSlideTransform(direction = -1)
             } else {
                 EnterTransition.None togetherWith ExitTransition.None
             }
@@ -82,18 +144,25 @@ internal fun BioRouteDisplay(
                         if (destination.routeId == BioRoute.ONBOARD.id) {
                             registeredContent?.invoke(this)
                         } else {
+                            val scrollState =
+                                rememberScrollState(
+                                    if (!world.native && ui.preview.scrollBottom) {
+                                        Int.MAX_VALUE
+                                    } else {
+                                        0
+                                    },
+                                )
+                            val isCurrent = currentKey == destination
+                            LaunchedEffect(isCurrent, navEpoch) {
+                                if (world.native && isCurrent) {
+                                    scrollState.scrollTo(0)
+                                }
+                            }
                             Column(
                                 Modifier
                                     .fillMaxSize()
-                                    .verticalScroll(
-                                        rememberScrollState(
-                                            if (!world.native && ui.preview.scrollBottom) {
-                                                Int.MAX_VALUE
-                                            } else {
-                                                0
-                                            },
-                                        ),
-                                    ).padding(
+                                    .verticalScroll(scrollState)
+                                    .padding(
                                         start = gutter,
                                         end = gutter,
                                         top = topInset,
