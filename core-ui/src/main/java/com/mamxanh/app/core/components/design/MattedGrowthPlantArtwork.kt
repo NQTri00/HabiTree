@@ -1,6 +1,13 @@
 package com.mamxanh.app.core.components.design
 
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.LinearGradient
+import android.graphics.Matrix
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
+import android.graphics.RadialGradient
+import android.graphics.Shader
 import android.provider.Settings
 import android.util.LruCache
 import androidx.compose.animation.Crossfade
@@ -28,18 +35,11 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -54,6 +54,9 @@ import kotlin.math.PI
 import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import android.graphics.Canvas as AndroidCanvas
+import android.graphics.Color as AndroidColor
+import android.graphics.Paint as AndroidPaint
 
 /**
  * Exact documented tier stage counts from `docs/economy-and-growth-balancing.md` §13 + `TreeLifecycle.kt`:
@@ -72,6 +75,7 @@ private val MATTED_STAGE_COUNTS: Map<String, Int> =
     )
 
 private const val BITMAP_CACHE_CAPACITY = 32
+private const val LAYER_CACHE_CAPACITY = 16
 private const val STAGE_CROSSFADE_MS = 280
 private const val DEAD_SATURATION = 0.18f
 private const val CRITICAL_SATURATION = 0.55f
@@ -79,10 +83,24 @@ private const val WILTING_SATURATION = 0.78f
 private const val NANOS_PER_SECOND = 1_000_000_000f
 private const val GUST_SHARPNESS = 4.0
 private const val WIND_BIAS = 0.25f
-private const val MASK_INNER_STOP = 0.78f
+private const val MASK_INNER_STOP = 0.72f
 private const val SOIL_FEATHER_FRACTION = 0.035f
 
-private val plantBitmapCache = LruCache<String, ImageBitmap>(BITMAP_CACHE_CAPACITY)
+private data class PreparedComponentLayer(
+    val component: PlantMotionComponent,
+    val bitmap: ImageBitmap,
+)
+
+private data class PreparedPlantLayers(
+    val width: Int,
+    val height: Int,
+    val staticBase: ImageBitmap,
+    val movingStem: ImageBitmap?,
+    val components: List<PreparedComponentLayer>,
+)
+
+private val plantBitmapCache = LruCache<String, Bitmap>(BITMAP_CACHE_CAPACITY)
+private val plantLayerCache = LruCache<String, PreparedPlantLayers>(LAYER_CACHE_CAPACITY)
 
 fun mattedStageCountFor(species: String): Int = MATTED_STAGE_COUNTS[species] ?: 0
 
@@ -189,24 +207,24 @@ private fun MattedStageBitmapImage(
 ) {
     val context = LocalContext.current
     val cacheKey = "$species:$stageIndex"
-    val decoded: ImageBitmap? =
+    val decoded: Bitmap? =
         if (LocalInspectionMode.current) {
             remember(cacheKey) {
                 runCatching {
                     context.assets.open("plant_growth/$species/stage_$stageIndex.png").use { stream ->
-                        BitmapFactory.decodeStream(stream)?.asImageBitmap()
+                        BitmapFactory.decodeStream(stream)
                     }
                 }.getOrNull()
             }
         } else {
             val asyncBitmap by
-                produceState<ImageBitmap?>(initialValue = plantBitmapCache.get(cacheKey), cacheKey) {
+                produceState<Bitmap?>(initialValue = plantBitmapCache.get(cacheKey), cacheKey) {
                     if (value == null) {
                         val loaded =
                             withContext(Dispatchers.IO) {
                                 runCatching {
                                     context.assets.open("plant_growth/$species/stage_$stageIndex.png").use { stream ->
-                                        BitmapFactory.decodeStream(stream)?.asImageBitmap()
+                                        BitmapFactory.decodeStream(stream)
                                     }
                                 }.getOrNull()
                             }
@@ -225,8 +243,32 @@ private fun MattedStageBitmapImage(
     val profile = if (animated) speciesMotionProfileFor(species) else null
     val phase = if (animated) phaseMotionFor(species, stageIndex) else null
     if (profile == null || phase == null) {
+        val imageBitmap = remember(decoded) { decoded.asImageBitmap() }
         Image(
-            bitmap = decoded,
+            bitmap = imageBitmap,
+            contentDescription = null,
+            modifier = modifier,
+            contentScale = ContentScale.Fit,
+            colorFilter = colorFilter,
+        )
+        return
+    }
+    val layers by
+        produceState<PreparedPlantLayers?>(initialValue = plantLayerCache.get(cacheKey), cacheKey, decoded, phase) {
+            if (value == null) {
+                val sliced =
+                    withContext(Dispatchers.Default) {
+                        slicePlantLayers(decoded, phase)
+                    }
+                plantLayerCache.put(cacheKey, sliced)
+                value = sliced
+            }
+        }
+    val readyLayers = layers
+    if (readyLayers == null) {
+        val imageBitmap = remember(decoded) { decoded.asImageBitmap() }
+        Image(
+            bitmap = imageBitmap,
             contentDescription = null,
             modifier = modifier,
             contentScale = ContentScale.Fit,
@@ -235,7 +277,7 @@ private fun MattedStageBitmapImage(
         return
     }
     MultiComponentAnimatedPlant(
-        bitmap = decoded,
+        layers = readyLayers,
         profile = profile,
         phase = phase,
         modifier = modifier,
@@ -247,7 +289,7 @@ private fun MattedStageBitmapImage(
 
 @Composable
 private fun MultiComponentAnimatedPlant(
-    bitmap: ImageBitmap,
+    layers: PreparedPlantLayers,
     profile: SpeciesMotionProfile,
     phase: PlantPhaseMotion,
     modifier: Modifier,
@@ -288,186 +330,175 @@ private fun MultiComponentAnimatedPlant(
         }
 
     Canvas(modifier = modifier.then(pokeModifier)) {
-        val scale = minOf(size.width / bitmap.width.toFloat(), size.height / bitmap.height.toFloat())
-        val drawW = bitmap.width * scale
-        val drawH = bitmap.height * scale
+        val scale = minOf(size.width / layers.width.toFloat(), size.height / layers.height.toFloat())
+        val drawW = layers.width * scale
+        val drawH = layers.height * scale
         val offsetX = (size.width - drawW) * 0.5f
         val offsetY = (size.height - drawH) * 0.5f
         val dstOffset = IntOffset(offsetX.roundToInt(), offsetY.roundToInt())
         val dstSize = IntSize(drawW.roundToInt().coerceAtLeast(1), drawH.roundToInt().coerceAtLeast(1))
-        val bounds = Rect(offsetX, offsetY, offsetX + drawW, offsetY + drawH)
-        val soilLineY = offsetY + drawH * phase.soilY
-        val soilFeatherH = drawH * SOIL_FEATHER_FRACTION
         val poke = pokeAngle.value
 
-        // 1. Anchored static soil + lower trunk base
-        if (phase.wholeBodyAmpDeg > 0f) {
-            // Early/mid whole-body mode: keep soil mound below soilY 100% anchored
-            drawIntoCanvas { canvas ->
-                canvas.saveLayer(bounds, Paint())
-                drawImage(bitmap, dstOffset = dstOffset, dstSize = dstSize, colorFilter = colorFilter)
-                drawRect(
-                    brush =
-                        Brush.verticalGradient(
-                            0f to Color.Black,
-                            1f to Color.Transparent,
-                            startY = soilLineY - soilFeatherH,
-                            endY = soilLineY + soilFeatherH,
-                        ),
-                    topLeft = Offset(offsetX, offsetY),
-                    size = Size(drawW, (soilLineY + soilFeatherH - offsetY).coerceAtLeast(1f)),
-                    blendMode = BlendMode.DstOut,
-                )
-                canvas.restore()
-            }
-            // Whole stem + leaves above soilY rotate rigidly around soil-line base pivot (ZERO horizontal stretch!)
-            val baseWind = coherentWindSignal(timeSec, profile) * windScale
-            val bodyAngle = phase.wholeBodyAmpDeg * baseWind + poke * 0.65f
+        // 1. Anchored 100% static soil + trunk base (ZERO transform, ZERO sway!)
+        drawImage(layers.staticBase, dstOffset = dstOffset, dstSize = dstSize, colorFilter = colorFilter)
+
+        // 2. Early/mid moving stem above soilY (rigid rotation from soil-line pivot)
+        val baseWind = coherentWindSignal(timeSec, profile) * windScale
+        val bodyAngle = if (phase.wholeBodyAmpDeg > 0f) phase.wholeBodyAmpDeg * baseWind + poke * 0.65f else 0f
+        val movingStem = layers.movingStem
+        if (movingStem != null) {
             val bodyScaleY = 1f + (phase.wholeBodyBreathe - 1f) * (0.5f + 0.5f * sin(timeSec * 1.5f))
             val bodyPivot = Offset(offsetX + drawW * phase.wholeBodyPivotX, offsetY + drawH * phase.wholeBodyPivotY)
-            drawIntoCanvas { canvas ->
-                canvas.saveLayer(bounds, Paint())
-                withTransform({
-                    rotate(degrees = bodyAngle, pivot = bodyPivot)
-                    scale(scaleX = 1f, scaleY = bodyScaleY, pivot = bodyPivot)
-                }) {
-                    drawImage(bitmap, dstOffset = dstOffset, dstSize = dstSize, colorFilter = colorFilter)
-                    // Mask out soil mound below soilLineY so soil never moves
-                    drawRect(
-                        brush =
-                            Brush.verticalGradient(
-                                0f to Color.Transparent,
-                                1f to Color.Black,
-                                startY = soilLineY - soilFeatherH,
-                                endY = soilLineY + soilFeatherH,
-                            ),
-                        topLeft = Offset(offsetX, soilLineY - soilFeatherH),
-                        size = Size(drawW, (offsetY + drawH - (soilLineY - soilFeatherH)).coerceAtLeast(1f)),
-                        blendMode = BlendMode.DstOut,
+            withTransform({
+                rotate(degrees = bodyAngle, pivot = bodyPivot)
+                scale(scaleX = 1f, scaleY = bodyScaleY, pivot = bodyPivot)
+            }) {
+                drawImage(movingStem, dstOffset = dstOffset, dstSize = dstSize, colorFilter = colorFilter)
+            }
+        }
+
+        // 3. Pre-masked independent branch/leaf components (strictly above soilY, zero soil bleed!)
+        val pokeWeight = if (phase.wholeBodyAmpDeg > 0f) 0.35f else 1f
+        layers.components.forEach { layer ->
+            val comp = layer.component
+            val compWind = coherentWindSignal((timeSec - comp.lagSeconds).coerceAtLeast(0f), profile) * windScale
+            val compAngle = bodyAngle + comp.ampDeg * compWind + poke * pokeWeight
+            val compScaleY = 1f + (comp.breatheScale - 1f) * (0.5f + 0.5f * sin((timeSec - comp.lagSeconds) * 1.5f))
+            val compPivot = Offset(offsetX + drawW * comp.pivotX, offsetY + drawH * comp.pivotY)
+            withTransform({
+                rotate(degrees = compAngle, pivot = compPivot)
+                scale(scaleX = 1f, scaleY = compScaleY, pivot = compPivot)
+            }) {
+                drawImage(layer.bitmap, dstOffset = dstOffset, dstSize = dstSize, colorFilter = colorFilter)
+            }
+        }
+    }
+}
+
+private fun slicePlantLayers(
+    source: Bitmap,
+    phase: PlantPhaseMotion,
+): PreparedPlantLayers {
+    val w = source.width
+    val h = source.height
+    val soilY = h * phase.soilY
+    val feather = h * SOIL_FEATHER_FRACTION
+    val dstOut = PorterDuffXfermode(PorterDuff.Mode.DST_OUT)
+    val srcIn = PorterDuffXfermode(PorterDuff.Mode.SRC_IN)
+
+    fun eraseAboveSoil(canvas: AndroidCanvas) {
+        val paint =
+            AndroidPaint(AndroidPaint.ANTI_ALIAS_FLAG).apply {
+                xfermode = dstOut
+                shader =
+                    LinearGradient(
+                        0f,
+                        soilY - feather,
+                        0f,
+                        soilY + feather,
+                        AndroidColor.BLACK,
+                        AndroidColor.TRANSPARENT,
+                        Shader.TileMode.CLAMP,
                     )
-                    // Punch out any sub-components that will move slightly more on top
+            }
+        canvas.drawRect(0f, 0f, w.toFloat(), soilY + feather, paint)
+    }
+
+    fun eraseBelowSoil(canvas: AndroidCanvas) {
+        val paint =
+            AndroidPaint(AndroidPaint.ANTI_ALIAS_FLAG).apply {
+                xfermode = dstOut
+                shader =
+                    LinearGradient(
+                        0f,
+                        soilY - feather,
+                        0f,
+                        soilY + feather,
+                        AndroidColor.TRANSPARENT,
+                        AndroidColor.BLACK,
+                        Shader.TileMode.CLAMP,
+                    )
+            }
+        canvas.drawRect(0f, soilY - feather, w.toFloat(), h.toFloat(), paint)
+    }
+
+    fun ellipsePaint(
+        comp: PlantMotionComponent,
+        mode: PorterDuffXfermode?,
+    ): AndroidPaint {
+        val cx = w * comp.centerX
+        val cy = h * comp.centerY
+        val rx = (w * comp.radiusX).coerceAtLeast(1f)
+        val ry = (h * comp.radiusY).coerceAtLeast(1f)
+        val grad =
+            RadialGradient(
+                0f,
+                0f,
+                1f,
+                intArrayOf(AndroidColor.BLACK, AndroidColor.BLACK, AndroidColor.TRANSPARENT),
+                floatArrayOf(0f, MASK_INNER_STOP, 1f),
+                Shader.TileMode.CLAMP,
+            )
+        val matrix =
+            Matrix().apply {
+                postScale(rx, ry)
+                postTranslate(cx, cy)
+            }
+        grad.setLocalMatrix(matrix)
+        return AndroidPaint(AndroidPaint.ANTI_ALIAS_FLAG).apply {
+            shader = grad
+            xfermode = mode
+        }
+    }
+
+    // 1. Static base (soil + anchored trunk)
+    val baseBmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+    val baseCanvas = AndroidCanvas(baseBmp)
+    baseCanvas.drawBitmap(source, 0f, 0f, null)
+    if (phase.wholeBodyAmpDeg > 0f) {
+        eraseAboveSoil(baseCanvas)
+    } else {
+        phase.components.forEach { comp ->
+            baseCanvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), ellipsePaint(comp, dstOut))
+        }
+    }
+
+    // 2. Early/mid moving stem above soilY (optional)
+    val stemBmp =
+        if (phase.wholeBodyAmpDeg > 0f) {
+            Bitmap
+                .createBitmap(w, h, Bitmap.Config.ARGB_8888)
+                .also { bmp ->
+                    val c = AndroidCanvas(bmp)
+                    c.drawBitmap(source, 0f, 0f, null)
+                    eraseBelowSoil(c)
                     phase.components.forEach { comp ->
-                        drawFeatheredEllipse(offsetX, offsetY, drawW, drawH, comp, BlendMode.DstOut)
+                        c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), ellipsePaint(comp, dstOut))
                     }
-                }
-                canvas.restore()
-            }
-            // Sub-components inherit base bodyAngle + add their own small lagged flex (same wind direction!)
-            phase.components.forEach { comp ->
-                val compWind = coherentWindSignal((timeSec - comp.lagSeconds).coerceAtLeast(0f), profile) * windScale
-                val compAngle = bodyAngle + comp.ampDeg * compWind + poke * 0.35f
-                val compScaleY = 1f + (comp.breatheScale - 1f) * (0.5f + 0.5f * sin((timeSec - comp.lagSeconds) * 1.5f))
-                val compPivot = Offset(offsetX + drawW * comp.pivotX, offsetY + drawH * comp.pivotY)
-                drawComponentLayer(
-                    bitmap,
-                    dstOffset,
-                    dstSize,
-                    bounds,
-                    offsetX,
-                    offsetY,
-                    drawW,
-                    drawH,
-                    comp,
-                    compAngle,
-                    compScaleY,
-                    compPivot,
-                    colorFilter,
-                )
-            }
+                }.asImageBitmap()
         } else {
-            // Mature anchored-trunk mode: draw static trunk + soil with moving branch/leaf masks punched out
-            drawIntoCanvas { canvas ->
-                canvas.saveLayer(bounds, Paint())
-                drawImage(bitmap, dstOffset = dstOffset, dstSize = dstSize, colorFilter = colorFilter)
-                phase.components.forEach { comp ->
-                    drawFeatheredEllipse(offsetX, offsetY, drawW, drawH, comp, BlendMode.DstOut)
-                }
-                canvas.restore()
-            }
-            // Draw each independent branch/leaf cluster with small coherent lag (same wind direction, never opposite!)
-            phase.components.forEach { comp ->
-                val compWind = coherentWindSignal((timeSec - comp.lagSeconds).coerceAtLeast(0f), profile) * windScale
-                val compAngle = comp.ampDeg * compWind + poke
-                val compScaleY = 1f + (comp.breatheScale - 1f) * (0.5f + 0.5f * sin((timeSec - comp.lagSeconds) * 1.5f))
-                val compPivot = Offset(offsetX + drawW * comp.pivotX, offsetY + drawH * comp.pivotY)
-                drawComponentLayer(
-                    bitmap,
-                    dstOffset,
-                    dstSize,
-                    bounds,
-                    offsetX,
-                    offsetY,
-                    drawW,
-                    drawH,
-                    comp,
-                    compAngle,
-                    compScaleY,
-                    compPivot,
-                    colorFilter,
-                )
-            }
+            null
         }
-    }
-}
 
-private fun DrawScope.drawComponentLayer(
-    bitmap: ImageBitmap,
-    dstOffset: IntOffset,
-    dstSize: IntSize,
-    bounds: Rect,
-    offsetX: Float,
-    offsetY: Float,
-    drawW: Float,
-    drawH: Float,
-    comp: PlantMotionComponent,
-    angleDeg: Float,
-    scaleY: Float,
-    pivot: Offset,
-    colorFilter: ColorFilter?,
-) {
-    drawIntoCanvas { canvas ->
-        canvas.saveLayer(bounds, Paint())
-        withTransform({
-            rotate(degrees = angleDeg, pivot = pivot)
-            scale(scaleX = 1f, scaleY = scaleY, pivot = pivot)
-        }) {
-            drawImage(bitmap, dstOffset = dstOffset, dstSize = dstSize, colorFilter = colorFilter)
-            drawFeatheredEllipse(offsetX, offsetY, drawW, drawH, comp, BlendMode.DstIn)
+    // 3. Pre-masked independent components (SRC_IN onto fresh transparent alpha mask => ZERO pixels outside ellipse or below soilY!)
+    val compLayers =
+        phase.components.map { comp ->
+            val compBmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+            val c = AndroidCanvas(compBmp)
+            c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), ellipsePaint(comp, null))
+            eraseBelowSoil(c)
+            val srcInPaint = AndroidPaint(AndroidPaint.ANTI_ALIAS_FLAG).apply { xfermode = srcIn }
+            c.drawBitmap(source, 0f, 0f, srcInPaint)
+            PreparedComponentLayer(comp, compBmp.asImageBitmap())
         }
-        canvas.restore()
-    }
-}
 
-private fun DrawScope.drawFeatheredEllipse(
-    offsetX: Float,
-    offsetY: Float,
-    drawW: Float,
-    drawH: Float,
-    comp: PlantMotionComponent,
-    blendMode: BlendMode,
-) {
-    val cx = offsetX + drawW * comp.centerX
-    val cy = offsetY + drawH * comp.centerY
-    val rx = (drawW * comp.radiusX).coerceAtLeast(1f)
-    val ry = (drawH * comp.radiusY).coerceAtLeast(1f)
-    withTransform({
-        translate(left = cx, top = cy)
-        scale(scaleX = 1f, scaleY = ry / rx, pivot = Offset.Zero)
-    }) {
-        drawCircle(
-            brush =
-                Brush.radialGradient(
-                    0f to Color.Black,
-                    MASK_INNER_STOP to Color.Black,
-                    1f to Color.Transparent,
-                    center = Offset.Zero,
-                    radius = rx,
-                ),
-            radius = rx,
-            center = Offset.Zero,
-            blendMode = blendMode,
-        )
-    }
+    return PreparedPlantLayers(
+        width = w,
+        height = h,
+        staticBase = baseBmp.asImageBitmap(),
+        movingStem = stemBmp,
+        components = compLayers,
+    )
 }
 
 /**
