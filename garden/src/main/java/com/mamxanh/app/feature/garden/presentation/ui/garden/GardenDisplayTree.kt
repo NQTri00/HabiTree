@@ -8,6 +8,7 @@ data class GardenDisplayTree(
     val stageLabel: String,
     val dead: Boolean,
     val watered: Boolean,
+    val fertilized: Boolean = false,
     val stage: Int = 0,
     val stages: Int = 0,
 )

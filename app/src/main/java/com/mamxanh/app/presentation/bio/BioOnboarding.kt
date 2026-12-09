@@ -118,7 +118,7 @@ private fun buildOnboardingRouteContent(
                 category = state.category,
                 selectedCount = chosen.size,
                 selectedTitles = templates.filter { it.id in chosen }.map { it.title },
-                seedNames = (listOf("succulent", "monstera", "snake") + state.seed).associateWith(seedName),
+                seedNames = (listOf("snake", "aloe", "lavender") + state.seed).associateWith(seedName),
                 templateCount = byCategory.size,
                 remind = state.reminders,
             ),

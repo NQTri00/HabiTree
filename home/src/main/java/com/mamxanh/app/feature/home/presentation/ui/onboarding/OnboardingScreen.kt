@@ -74,7 +74,7 @@ import com.mamxanh.shared.localization.TextKey
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 when (step) {
                     0 -> {
-                        BioPlant("succulent", Modifier.fillMaxWidth().height(AppDimensions.Dp220))
+                        BioPlant("snake", Modifier.fillMaxWidth().height(AppDimensions.Dp220))
                         Bt(
                             stringResource(R.string.copy_mot_viec_nho_mot_mam_xanh_225e73),
                             Modifier.fillMaxWidth(),
@@ -127,7 +127,7 @@ import com.mamxanh.shared.localization.TextKey
                                 if (step ==
                                     1
                                 ) {
-                                    listOf("succulent", "monstera", "snake")
+                                    listOf("snake", "aloe", "lavender")
                                 } else {
                                     listOf(
                                         AppText.canonical(TextKey.CopyHocTapA51516),

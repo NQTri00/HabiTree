@@ -63,12 +63,14 @@ fun EncyclopediaScreen(
                 val completed = g.progress >= g.target
                 Row(
                     Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.spacedBy(AppDimensions.Dp8),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Bt(g.title, Modifier.weight(1f, fill = !completed), size = AppTypography.SIZE_14, bold = true)
-                    Bt("${g.progress}/${g.target}", size = AppTypography.SIZE_12)
-                    if (completed) Bi("check")
+                    Bt(g.title, Modifier.weight(1f), size = AppTypography.SIZE_14, bold = true)
+                    Bt("${g.progress}/${g.target}", size = AppTypography.SIZE_12, mono = true, tint = bp.muted)
+                    Box(Modifier.size(AppDimensions.Dp20), contentAlignment = Alignment.Center) {
+                        if (completed) Bi("check", size = AppIcons.SIZE_16)
+                    }
                 }
                 Bt(
                     when (g.reward) {

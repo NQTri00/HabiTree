@@ -22,7 +22,7 @@ object GameSchema {
         listOf("coins" to "0", "daily_bonus" to "", "water_ml" to "542").forEach { (key, value) ->
             connection.execute("INSERT INTO meta(k,v) VALUES(?,?)", listOf(key, value))
         }
-        listOf("succulent").forEach {
+        listOf("snake").forEach {
             connection.execute("INSERT INTO inventory(item,quantity) VALUES(?,1)", listOf(it))
         }
 

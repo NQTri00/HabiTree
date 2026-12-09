@@ -121,7 +121,7 @@ class EngagementEngine(
                             ActionResult(false, AppText.text(TextKey.CopyHuongDanDaHoanTatDungThuVienDeThemViecBeee35))
                         } else if (!a.skip &&
                             (
-                                a.seed !in listOf("succulent", "monstera", "snake") ||
+                                a.seed !in listOf("snake", "aloe", "lavender") ||
                                     a.templates.distinct().size !in 2..5 ||
                                     a.templates.any { id -> habitTemplates.none { it.id == id } }
                             )
@@ -132,7 +132,7 @@ class EngagementEngine(
                         } else {
                             if (!a.skip) {
                                 if (meta("free_seed_available") == "1" && num("SELECT COUNT(*) FROM trees") == 0L) {
-                                    exec("UPDATE inventory SET quantity=quantity-1 WHERE item='succulent' AND quantity>0")
+                                    exec("UPDATE inventory SET quantity=quantity-1 WHERE item='snake' AND quantity>0")
                                     exec("INSERT OR IGNORE INTO inventory VALUES(?,0)", a.seed)
                                     exec("UPDATE inventory SET quantity=quantity+1 WHERE item=?", a.seed)
                                     put("starter_species", a.seed)

@@ -85,23 +85,17 @@ data class Statistics(
 
 enum class TreeWateringResult { WATERED, ALREADY_WATERED, DEAD, CLOCK_CHANGED, TREE_NOT_FOUND }
 
-val catalog get() =
+private val fullAccessTestSpecies get() =
+    Species(
+        FULL_ACCESS_TEST_SPECIES_ID,
+        AppText.text(TextKey.CopySenDaNgocAba46f),
+        "🪴",
+        AppText.text(TextKey.CopyMongNuocCanhLaXepTangXinhXan371fcf),
+        0,
+    )
+
+private val productionCatalog get() =
     listOf(
-        Species(
-            "succulent",
-            AppText.text(TextKey.CopySenDaNgocAba46f),
-            "🪴",
-            AppText.text(TextKey.CopyMongNuocCanhLaXepTangXinhXan371fcf),
-            150,
-        ),
-        Species(
-            "monstera",
-            AppText.text(TextKey.CopyTrauBaLaXeF22d98),
-            "🌿",
-            AppText.text(TextKey.CopyLaXanhMuotMangKhongKhiTrongLanh7b7c5e),
-            200,
-        ),
-        Species("ficus", AppText.text(TextKey.CopyCayBangBupEb6814), "🌳", AppText.text(TextKey.CopyTanLaTronTriaDonAnhMatTroi6377c3), 500),
         Species("snake", AppText.text(TextKey.CopyLuoiHoXanh998396), "🎋", AppText.text(TextKey.CopyVuonThangManhMeVaKienCuongC241b5), 200),
         Species(
             "cactus",
@@ -129,3 +123,6 @@ val catalog get() =
             500,
         ),
     )
+
+val catalog get() =
+    if (fullAccessTestSpeciesEnabled) listOf(fullAccessTestSpecies) + productionCatalog else productionCatalog

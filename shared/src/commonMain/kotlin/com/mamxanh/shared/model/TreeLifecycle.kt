@@ -2,10 +2,21 @@ package com.mamxanh.shared.model
 
 import com.mamxanh.shared.localization.AppText
 import com.mamxanh.shared.localization.TextKey
+import kotlin.concurrent.Volatile
 
 const val HOUR_MS = 3_600_000L
 const val DAY_MS = 24 * HOUR_MS
 const val GROWTH_DAY_UNITS = 8 * HOUR_MS * 1000L
+const val FULL_ACCESS_TEST_SPECIES_ID = "succulent"
+const val FULL_ACCESS_TEST_GROWTH_MINUTES = 5L
+const val FULL_ACCESS_TEST_GROWTH_MILLIS = FULL_ACCESS_TEST_GROWTH_MINUTES * 60_000L
+
+/**
+ * Set to true ONLY by FullAccessApplication so the fast-growth test anchor species
+ * never appears anywhere outside the fullAccess build variant.
+ */
+@Volatile
+var fullAccessTestSpeciesEnabled: Boolean = false
 
 enum class TreeGrowthState { GROWING, MATURE, DEAD }
 
@@ -31,10 +42,13 @@ data class SpeciesLifecycleProfile(
     val requiredGrowthDays: Int,
     val salePrice: Int,
     val balanceVersion: Int = 3,
+    val customFinalUnits: Long? = null,
+    val customMinimumAgeMillis: Long? = null,
 ) {
-    val stageThresholds: List<Long> get() = UNIVERSAL_THRESHOLDS.take(stageCount)
-    val finalUnits get() = stageThresholds.last()
-    val minimumAgeMillis get() = UNIVERSAL_AGE_MILLIS[stageCount - 1]
+    val stageThresholds: List<Long>
+        get() = customFinalUnits?.let { listOf(0L, it) } ?: UNIVERSAL_THRESHOLDS.take(stageCount)
+    val finalUnits get() = customFinalUnits ?: stageThresholds.last()
+    val minimumAgeMillis get() = customMinimumAgeMillis ?: UNIVERSAL_AGE_MILLIS[stageCount - 1]
 }
 
 // Cumulative universal 1.4× schedule, rounded once from the common 14-day base.
@@ -69,11 +83,21 @@ private val UNIVERSAL_AGE_MILLIS =
         7715119104L,
         10911676905L,
     )
-val lifecycleProfiles =
+private val fullAccessTestProfile =
+    SpeciesLifecycleProfile(
+        id = FULL_ACCESS_TEST_SPECIES_ID,
+        tier = "Common",
+        seedPrice = 0,
+        stageCount = 1,
+        minimumAgeDays = 0,
+        requiredGrowthDays = 0,
+        salePrice = 0,
+        customFinalUnits = FULL_ACCESS_TEST_GROWTH_MILLIS * 1000L,
+        customMinimumAgeMillis = FULL_ACCESS_TEST_GROWTH_MILLIS,
+    )
+
+private val productionLifecycleProfiles =
     listOf(
-        SpeciesLifecycleProfile("succulent", "Common", 200, 6, 14, 14, 40),
-        SpeciesLifecycleProfile("monstera", "Common", 200, 6, 14, 14, 40),
-        SpeciesLifecycleProfile("ficus", "Rare", 900, 9, 44, 44, 180),
         SpeciesLifecycleProfile("snake", "Common", 200, 6, 14, 14, 40),
         SpeciesLifecycleProfile("cactus", "Common", 200, 6, 14, 14, 40),
         SpeciesLifecycleProfile("aloe", "Common", 200, 6, 14, 14, 40),
@@ -84,7 +108,13 @@ val lifecycleProfiles =
         SpeciesLifecycleProfile("mandarin", "Rare", 900, 9, 44, 44, 180),
     )
 
-fun lifecycleProfile(id: String) = lifecycleProfiles.first { it.id == id }
+val lifecycleProfiles: List<SpeciesLifecycleProfile>
+    get() = if (fullAccessTestSpeciesEnabled) listOf(fullAccessTestProfile) + productionLifecycleProfiles else productionLifecycleProfiles
+
+fun lifecycleProfile(id: String) =
+    lifecycleProfiles.firstOrNull { it.id == id }
+        ?: fullAccessTestProfile.takeIf { id == it.id }
+        ?: error("Unknown species: $id")
 
 enum class WateringCanTier(
     val itemId: String,

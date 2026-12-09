@@ -70,7 +70,7 @@ fun BioProductCard(
     inventory: Boolean = false,
     catalogStatus: String? = null,
     known: Boolean = true,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)? = null,
 ) {
     val encyclopedia = catalogStatus != null
     val id = item.id
@@ -94,9 +94,9 @@ fun BioProductCard(
                 ).background(backdrop, bioShape(AppRadii.VALUE_15)),
             contentAlignment = Alignment.Center,
         ) {
-            if (seed && !encyclopedia && !inventory) {
+            if (seed && !encyclopedia) {
                 BioSeedPreviewArtwork(id, Modifier.fillMaxSize())
-            } else if (seed && (!encyclopedia || known)) {
+            } else if (seed && known) {
                 BioPlant(id, Modifier.fillMaxSize().padding(AppDimensions.Dp6))
             } else if (seed) {
                 BioPlant(

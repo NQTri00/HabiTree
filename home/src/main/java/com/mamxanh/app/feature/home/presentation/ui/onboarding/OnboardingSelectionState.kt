@@ -40,7 +40,7 @@ class OnboardingSelectionState {
     }
 
     companion object {
-        const val DEFAULT_SEED = "succulent"
+        const val DEFAULT_SEED = "snake"
 
         fun defaultCategory() = AppText.canonical(TextKey.CopyHocTapA51516)
     }

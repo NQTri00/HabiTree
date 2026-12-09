@@ -114,15 +114,18 @@ fun treeStatus(
     val mature = s.state == TreeGrowthState.MATURE || s.maturedAt > 0
     val thresholds = p.stageThresholds
     val computed = thresholds.indexOfLast { it <= s.growthUnits }.coerceAtLeast(0)
-    val index = if (mature)p.stageCount - 1 else computed.coerceAtMost(p.stageCount - 2)
+    val maxGrowingIndex = (thresholds.size - 2).coerceAtLeast(0)
+    val index = if (mature) (p.stageCount - 1).coerceAtLeast(0) else computed.coerceAtMost(maxGrowingIndex)
     val fraction =
         if (mature) {
             1f
-        } else {
+        } else if (index + 1 < thresholds.size && thresholds[index + 1] > thresholds[index]) {
             (
                 (s.growthUnits - thresholds[index]).toDouble() /
                     (thresholds[index + 1] - thresholds[index])
             ).toFloat().coerceIn(0f, 1f)
+        } else {
+            0f
         }
     val cue =
         when {

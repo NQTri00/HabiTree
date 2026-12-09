@@ -45,7 +45,7 @@ class InventoryViewModel(
             "accessories" -> send(InventoryEvent.Accessory(action.id, action.target))
             "care" -> {
                 val product = careProducts.firstOrNull { it.id == action.id } ?: return
-                if (product.permanent) equip(action.id) else send(InventoryEvent.FertilizerHelp)
+                if (product.permanent) equip(action.id)
             }
         }
     }

@@ -47,6 +47,7 @@ internal fun gardenRouteContent(
                             stageLabel = treeState(it),
                             dead = it.s("state") == "dead",
                             watered = it.b("watered"),
+                            fertilized = it.s("fertilized").isNotBlank(),
                             stage = it.i("stage"),
                             stages = world.species(it.s("species")).i("stages"),
                         )

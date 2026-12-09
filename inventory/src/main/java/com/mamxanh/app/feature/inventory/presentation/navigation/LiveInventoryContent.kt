@@ -25,7 +25,8 @@ fun liveInventoryContent(
             if (state.tab == "accessories") {
                 BioAccessoryCard(item.id, item.name, item.price, true, equippedAccessory(item.id), modifier, use)
             } else {
-                BioProductCard(item, modifier, state.count(item.id), state.equippedCan, inventory = true, onClick = use)
+                val clickAction = if (state.tab == "care" && !item.permanent) null else use
+                BioProductCard(item, modifier, state.count(item.id), state.equippedCan, inventory = true, onClick = clickAction)
             }
         },
         loading = state.loading,

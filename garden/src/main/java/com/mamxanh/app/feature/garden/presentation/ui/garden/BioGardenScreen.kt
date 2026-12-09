@@ -1,7 +1,9 @@
 package com.mamxanh.app.feature.garden.presentation.ui.garden
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -139,6 +141,37 @@ fun BioGardenScreen(
                                 stages = t.stages,
                                 animated = false,
                             )
+                            if (!t.dead && (t.watered || t.fertilized)) {
+                                Column(
+                                    Modifier
+                                        .align(Alignment.TopEnd)
+                                        .padding(AppDimensions.Dp6),
+                                    verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp4),
+                                ) {
+                                    if (t.watered) {
+                                        Box(
+                                            Modifier
+                                                .size(AppDimensions.Dp24)
+                                                .background(AppColors.White.copy(alpha = AppOpacity.VALUE_9), CircleShape)
+                                                .border(AppDimensions.Dp1, AppColors.White, CircleShape),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            Bi("water", size = AppIcons.SIZE_14, tint = bp.deep)
+                                        }
+                                    }
+                                    if (t.fertilized) {
+                                        Box(
+                                            Modifier
+                                                .size(AppDimensions.Dp24)
+                                                .background(bp.accent.copy(alpha = AppOpacity.VALUE_75), CircleShape)
+                                                .border(AppDimensions.Dp1, AppColors.White, CircleShape),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            Bi("fertilizer", size = AppIcons.SIZE_14, tint = bp.deep)
+                                        }
+                                    }
+                                }
+                            }
                         } else {
                             Bi("plus", size = GardenTokens.EMPTY_PLOT_ICON_SIZE)
                         }
@@ -173,18 +206,6 @@ fun BioGardenScreen(
                         Spacer(Modifier.height(GardenTokens.PlotProgressTopGap))
                         BioProgress(t.progress / 100f, Modifier.clearAndSetSemantics { })
                         Bt(growthLabel, Modifier.clearAndSetSemantics { }, size = GardenTokens.PLOT_METADATA_SIZE, tint = bp.muted)
-                        Spacer(Modifier.height(GardenTokens.PlotWaterStatusTopGap))
-                        Bt(
-                            if (t.dead) {
-                                stringResource(R.string.copy_kho_heo_bf546a)
-                            } else if (t.watered) {
-                                stringResource(R.string.copy_da_tuoi_de2042)
-                            } else {
-                                stringResource(R.string.copy_can_tuoi_a0957f)
-                            },
-                            size = GardenTokens.PLOT_METADATA_SIZE,
-                            tint = bp.muted,
-                        )
                     } else {
                         Bt(
                             if (locked) {

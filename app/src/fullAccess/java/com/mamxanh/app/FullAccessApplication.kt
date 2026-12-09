@@ -3,7 +3,9 @@ package com.mamxanh.app
 import com.mamxanh.app.data.local.NewGardenInitializer
 import com.mamxanh.shared.data.sql.GameSqlConnection
 import com.mamxanh.shared.localization.AppText
+import com.mamxanh.shared.model.FULL_ACCESS_TEST_SPECIES_ID
 import com.mamxanh.shared.model.HOUR_MS
+import com.mamxanh.shared.model.fullAccessTestSpeciesEnabled
 import com.mamxanh.shared.model.lifecycleProfiles
 import com.mamxanh.shared.time.SystemGameClock
 import com.mamxanh.shared.time.treeDateAt
@@ -11,7 +13,13 @@ import com.mamxanh.shared.time.treeDateAt
 class FullAccessApplication :
     MamXanhApplication(),
     NewGardenInitializer {
+    override fun onCreate() {
+        fullAccessTestSpeciesEnabled = true
+        super.onCreate()
+    }
+
     override fun initializeNewGarden(connection: GameSqlConnection) {
+        fullAccessTestSpeciesEnabled = true
         val clock = SystemGameClock()
         val now = clock.now()
         val zone = clock.zone()
@@ -24,16 +32,21 @@ class FullAccessApplication :
         )
         connection.execute("UPDATE meta SET v='1' WHERE k='onboarded'")
         connection.execute("UPDATE meta SET v='0' WHERE k='free_seed_available'")
-        connection.execute("DELETE FROM inventory WHERE item='succulent'")
+        connection.execute("DELETE FROM inventory WHERE item='snake'")
+        connection.execute(
+            "INSERT OR REPLACE INTO inventory(item,quantity) VALUES(?,3)",
+            listOf(FULL_ACCESS_TEST_SPECIES_ID),
+        )
 
-        val occupiedSections = (lifecycleProfiles.size + PLOTS_PER_SECTION - 1) / PLOTS_PER_SECTION
+        val animatedProfiles = lifecycleProfiles.filterNot { it.id == FULL_ACCESS_TEST_SPECIES_ID }
+        val occupiedSections = ((animatedProfiles.size + 1) + PLOTS_PER_SECTION - 1) / PLOTS_PER_SECTION
         connection.execute("UPDATE garden_sections SET unlocked=1 WHERE id<=?", listOf(occupiedSections))
         connection.execute(
             "UPDATE garden_plots SET unlocked=1 WHERE id<=?",
             listOf(occupiedSections * PLOTS_PER_SECTION),
         )
 
-        lifecycleProfiles.forEachIndexed { index, profile ->
+        animatedProfiles.forEachIndexed { index, profile ->
             val plotId = index + 1
             val plantedAt = now - profile.minimumAgeMillis
             connection.execute(
