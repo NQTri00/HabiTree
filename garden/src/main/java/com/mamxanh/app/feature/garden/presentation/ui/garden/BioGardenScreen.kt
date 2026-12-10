@@ -24,17 +24,14 @@ import com.mamxanh.core.ui.R
 
 private object GardenTokens {
     val CareActionGap = AppDimensions.Dp10
-    val PlotNumberInset = AppDimensions.Dp6
-    val EmptyPlotArtworkHeight = AppDimensions.Dp110
+    val PlotNumberBottomGap = AppDimensions.Dp6
     val PlotArtworkHeight = AppDimensions.Dp120
     val PlotOutlineRadius = AppDimensions.Dp14
     val PlotOutlineWidth = AppDimensions.Dp1
     val PlotOutlineDash = AppDimensions.Dp3
     val PlotOutlineGap = AppDimensions.Dp3
-    val PlotNameTopGap = AppDimensions.Dp25
-    val VacantPlotNameTopGap = AppDimensions.Dp14
+    val PlotNameTopGap = AppDimensions.Dp10
     val PlotProgressTopGap = AppDimensions.Dp6
-    val PlotWaterStatusTopGap = AppDimensions.Dp16
     const val EMPTY_PLOT_ALPHA = AppOpacity.VALUE_5
     const val PLOT_CARD_PADDING = AppSpacing.VALUE_12
     const val PLOT_ARTWORK_RADIUS = AppRadii.VALUE_14
@@ -119,116 +116,106 @@ fun BioGardenScreen(
             padding = GardenTokens.PLOT_CARD_PADDING,
             onClick = { onAction(GardenAction.Plot(entry)) },
         ) {
-            Box {
-                Column {
-                    if (t == null) {
-                        Spacer(Modifier.weight(1f))
-                    }
-                    Box(
-                        Modifier
-                            .fillMaxWidth()
-                            .height(
-                                if (emptyPlot) GardenTokens.EmptyPlotArtworkHeight else GardenTokens.PlotArtworkHeight,
-                            ).background(if (locked)AppColors.Transparent else bp.soft, bioShape(GardenTokens.PLOT_ARTWORK_RADIUS)),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        if (t != null) {
-                            BioPlant(
-                                species = t.species,
-                                modifier = Modifier.fillMaxSize().padding(AppDimensions.Dp6),
-                                dead = t.dead,
-                                stage = t.stage,
-                                stages = t.stages,
-                                animated = false,
-                            )
-                            if (!t.dead && (t.watered || t.fertilized)) {
-                                Column(
-                                    Modifier
-                                        .align(Alignment.TopEnd)
-                                        .padding(AppDimensions.Dp6),
-                                    verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp4),
-                                ) {
-                                    if (t.watered) {
-                                        Box(
-                                            Modifier
-                                                .size(AppDimensions.Dp24)
-                                                .background(AppColors.White.copy(alpha = AppOpacity.VALUE_9), CircleShape)
-                                                .border(AppDimensions.Dp1, AppColors.White, CircleShape),
-                                            contentAlignment = Alignment.Center,
-                                        ) {
-                                            Bi("water", size = AppIcons.SIZE_14, tint = bp.deep)
-                                        }
+            Column {
+                Bt(
+                    if (locked) " " else String.format("%02d", plot),
+                    size = GardenTokens.PLOT_NUMBER_SIZE,
+                    tint = bp.muted,
+                    mono = true,
+                )
+                Spacer(Modifier.height(GardenTokens.PlotNumberBottomGap))
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(GardenTokens.PlotArtworkHeight)
+                        .background(if (locked) AppColors.Transparent else bp.soft, bioShape(GardenTokens.PLOT_ARTWORK_RADIUS)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (t != null) {
+                        BioPlant(
+                            species = t.species,
+                            modifier = Modifier.fillMaxSize().padding(AppDimensions.Dp6),
+                            dead = t.dead,
+                            stage = t.stage,
+                            stages = t.stages,
+                            animated = false,
+                        )
+                        if (!t.dead && (t.watered || t.fertilized)) {
+                            Column(
+                                Modifier
+                                    .align(Alignment.TopEnd)
+                                    .padding(AppDimensions.Dp6),
+                                verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp4),
+                            ) {
+                                if (t.watered) {
+                                    Box(
+                                        Modifier
+                                            .size(AppDimensions.Dp24)
+                                            .background(AppColors.White.copy(alpha = AppOpacity.VALUE_9), CircleShape)
+                                            .border(AppDimensions.Dp1, AppColors.White, CircleShape),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Bi("water", size = AppIcons.SIZE_14, tint = bp.deep)
                                     }
-                                    if (t.fertilized) {
-                                        Box(
-                                            Modifier
-                                                .size(AppDimensions.Dp24)
-                                                .background(bp.accent.copy(alpha = AppOpacity.VALUE_75), CircleShape)
-                                                .border(AppDimensions.Dp1, AppColors.White, CircleShape),
-                                            contentAlignment = Alignment.Center,
-                                        ) {
-                                            Bi("fertilizer", size = AppIcons.SIZE_14, tint = bp.deep)
-                                        }
+                                }
+                                if (t.fertilized) {
+                                    Box(
+                                        Modifier
+                                            .size(AppDimensions.Dp24)
+                                            .background(bp.accent.copy(alpha = AppOpacity.VALUE_75), CircleShape)
+                                            .border(AppDimensions.Dp1, AppColors.White, CircleShape),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Bi("fertilizer", size = AppIcons.SIZE_14, tint = bp.deep)
                                     }
                                 }
                             }
-                        } else {
-                            Bi("plus", size = GardenTokens.EMPTY_PLOT_ICON_SIZE)
                         }
-                        if (emptyPlot) {
-                            Canvas(Modifier.fillMaxSize()) {
-                                drawRoundRect(
-                                    plotLine,
-                                    cornerRadius = CornerRadius(GardenTokens.PlotOutlineRadius.toPx()),
-                                    style =
-                                        Stroke(
-                                            GardenTokens.PlotOutlineWidth.toPx(),
-                                            pathEffect =
-                                                PathEffect.dashPathEffect(
-                                                    floatArrayOf(GardenTokens.PlotOutlineDash.toPx(), GardenTokens.PlotOutlineGap.toPx()),
-                                                ),
-                                        ),
-                                )
-                            }
-                        }
-                    }
-                    Spacer(Modifier.height(if (t == null) GardenTokens.VacantPlotNameTopGap else GardenTokens.PlotNameTopGap))
-                    val name =
-                        when {
-                            t != null -> t.name
-                            locked -> stringResource(R.string.copy_them_o_trong_9979ac)
-                            else -> stringResource(R.string.copy_gieo_cay_31adde)
-                        }
-                    Bt(name, size = GardenTokens.PLOT_NAME_SIZE, semi = true)
-                    if (t !=
-                        null
-                    ) {
-                        Spacer(Modifier.height(GardenTokens.PlotProgressTopGap))
-                        BioProgress(t.progress / 100f, Modifier.clearAndSetSemantics { })
-                        Bt(growthLabel, Modifier.clearAndSetSemantics { }, size = GardenTokens.PLOT_METADATA_SIZE, tint = bp.muted)
                     } else {
-                        Bt(
-                            if (locked) {
-                                stringResource(
-                                    R.string.copy_0_xu_251e68,
-                                    entry.price ?: 0,
-                                )
-                            } else {
-                                stringResource(R.string.copy_mot_khoi_dau_moi_280995)
-                            },
-                            size = GardenTokens.PLOT_METADATA_SIZE,
-                            tint = bp.muted,
-                        )
-                        Spacer(Modifier.weight(1f))
+                        Bi("plus", size = GardenTokens.EMPTY_PLOT_ICON_SIZE)
+                    }
+                    if (emptyPlot) {
+                        Canvas(Modifier.fillMaxSize()) {
+                            drawRoundRect(
+                                plotLine,
+                                cornerRadius = CornerRadius(GardenTokens.PlotOutlineRadius.toPx()),
+                                style =
+                                    Stroke(
+                                        GardenTokens.PlotOutlineWidth.toPx(),
+                                        pathEffect =
+                                            PathEffect.dashPathEffect(
+                                                floatArrayOf(GardenTokens.PlotOutlineDash.toPx(), GardenTokens.PlotOutlineGap.toPx()),
+                                            ),
+                                    ),
+                            )
+                        }
                     }
                 }
-                if (!locked) {
+                Spacer(Modifier.height(GardenTokens.PlotNameTopGap))
+                val name =
+                    when {
+                        t != null -> t.name
+                        locked -> stringResource(R.string.copy_them_o_trong_9979ac)
+                        else -> stringResource(R.string.copy_gieo_cay_31adde)
+                    }
+                Bt(name, size = GardenTokens.PLOT_NAME_SIZE, semi = true)
+                Spacer(Modifier.height(GardenTokens.PlotProgressTopGap))
+                if (t != null) {
+                    BioProgress(t.progress / 100f, Modifier.clearAndSetSemantics { })
+                    Spacer(Modifier.height(AppDimensions.Dp4))
+                    Bt(growthLabel, Modifier.clearAndSetSemantics { }, size = GardenTokens.PLOT_METADATA_SIZE, tint = bp.muted)
+                } else {
                     Bt(
-                        String.format("%02d", plot),
-                        Modifier.align(Alignment.TopStart).padding(GardenTokens.PlotNumberInset),
-                        size = GardenTokens.PLOT_NUMBER_SIZE,
+                        if (locked) {
+                            stringResource(
+                                R.string.copy_0_xu_251e68,
+                                entry.price ?: 0,
+                            )
+                        } else {
+                            stringResource(R.string.copy_mot_khoi_dau_moi_280995)
+                        },
+                        size = GardenTokens.PLOT_METADATA_SIZE,
                         tint = bp.muted,
-                        mono = true,
                     )
                 }
             }

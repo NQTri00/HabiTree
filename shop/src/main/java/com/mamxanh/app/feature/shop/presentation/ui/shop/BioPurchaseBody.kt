@@ -6,9 +6,15 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -18,6 +24,15 @@ import com.mamxanh.app.core.components.design.*
 import com.mamxanh.core.ui.R
 
 private const val QUANTITY_BUTTON_SYMBOL_SIZE = 20
+private const val MAX_QUANTITY_DIGITS = 2
+private const val MIN_PURCHASE_QUANTITY = 1
+private const val MAX_PURCHASE_QUANTITY = 99
+
+fun parsePurchaseQuantityInput(raw: String): Int? {
+    val digits = raw.filter(Char::isDigit)
+    if (digits.isEmpty()) return null
+    return digits.toIntOrNull()?.coerceIn(MIN_PURCHASE_QUANTITY, MAX_PURCHASE_QUANTITY)
+}
 
 @Composable
 fun BioPurchaseBody(
@@ -140,6 +155,12 @@ fun BioPurchaseQuantity(
     busy: Boolean,
     onQuantity: (Int) -> Unit,
 ) {
+    var draft by remember { mutableStateOf(quantity.toString()) }
+    var lastExternal by remember { mutableIntStateOf(quantity) }
+    if (quantity != lastExternal) {
+        draft = quantity.toString()
+        lastExternal = quantity
+    }
     Row(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(AppDimensions.Dp25, Alignment.CenterHorizontally),
@@ -148,14 +169,26 @@ fun BioPurchaseQuantity(
         PurchaseQuantityButton(
             symbol = "\u2212",
             label = stringResource(R.string.shop_decrease_quantity),
-            enabled = quantity > 1 && !busy,
+            enabled = quantity > MIN_PURCHASE_QUANTITY && !busy,
             onClick = { onQuantity(quantity - 1) },
         )
         BioField(
             "",
-            quantity.toString(),
-            { onQuantity(it.toIntOrNull() ?: 1) },
-            Modifier.width(AppDimensions.Dp65),
+            draft,
+            { raw ->
+                val digits = raw.filter(Char::isDigit).take(MAX_QUANTITY_DIGITS)
+                draft = digits
+                val parsed = parsePurchaseQuantityInput(digits)
+                if (parsed != null) {
+                    lastExternal = parsed
+                    onQuantity(parsed)
+                }
+            },
+            Modifier.width(AppDimensions.Dp65).onFocusChanged { focusState ->
+                if (!focusState.isFocused && draft.isEmpty()) {
+                    draft = quantity.toString()
+                }
+            },
             number = true,
             centered = true,
             accessibilityLabel = stringResource(R.string.shop_purchase_quantity),
@@ -164,7 +197,7 @@ fun BioPurchaseQuantity(
         PurchaseQuantityButton(
             symbol = "+",
             label = stringResource(R.string.shop_increase_quantity),
-            enabled = quantity < 99 && !busy,
+            enabled = quantity < MAX_PURCHASE_QUANTITY && !busy,
             onClick = { onQuantity(quantity + 1) },
         )
     }

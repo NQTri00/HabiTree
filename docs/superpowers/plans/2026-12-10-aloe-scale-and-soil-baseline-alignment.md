@@ -18,4 +18,4 @@
   2. Multi-frame pixel-diff motion heatmap for `aloe` (all 6 stages at `t=0`, `peak+`, `peak-`) proving zero soil sway, zero detached static tips, and clean leaf flex.
   3. Headless Edge web screenshot of Garden/Encyclopedia showing aligned aloe alongside other plants.
 - [x] **1.4:** Run `tools/localization` tests (`18/18 OK`), single-worker Gradle `ktlintFormat`, `ktlintCheck`, `verifyArchitecture`, `:core-domain:test`, `:core-data:test`, `:app:testDebugUnitTest`, `:shared:testAndroidHostTest`, `:app:lintDebug`, `:app:assembleDebug`, `:app:assembleFullAccess`, `apksigner`, `zipalign`, and stop idle Gradle daemon.
-- [ ] **1.5:** Commit & push on `y-tuong/quangtri`, publish the new GitHub release with both verified APKs via `curl.exe --http1.1`, delete superseded release `android-unified-plant-assets-1cf8306` + tag, and confirm `REMAINING_COUNT=1`.
+- [x] **1.5:** Commit & push on `y-tuong/quangtri`, publish the new GitHub release with both verified APKs via `curl.exe --http1.1`, delete superseded release `android-unified-plant-assets-1cf8306` + tag, and confirm `REMAINING_COUNT=1`.
