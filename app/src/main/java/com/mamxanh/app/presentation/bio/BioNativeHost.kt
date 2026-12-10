@@ -30,12 +30,13 @@ import org.koin.compose.koinInject
     val home = koinViewModel<HomeViewModel>()
     val homeState by home.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val initiallyOnboarded = remember(storage) { storage.gameStatus().onboarded }
     val ui =
         rememberSaveable(saver = BioController.Saver) {
-            BioController()
+            BioController(initialRoute = resolveInitialRoute(initiallyOnboarded))
         }
     var world by remember {
-        mutableStateOf(loadingNativeWorld())
+        mutableStateOf(loadingNativeWorld(onboarded = initiallyOnboarded))
     }
     val backupModel = backupViewModel()
     val backupState by backupModel.state.collectAsStateWithLifecycle()
