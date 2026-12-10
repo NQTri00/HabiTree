@@ -1,5 +1,8 @@
 package com.mamxanh.app.presentation.bio
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
@@ -12,6 +15,7 @@ import androidx.compose.ui.draw.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -39,28 +43,53 @@ import com.mamxanh.core.ui.R
     BioTheme(world.treeSpecies(treeId).orEmpty(), content)
 }
 
+private const val THEME_TRANSITION_MS = 1_000
+
 @Composable internal fun BioTheme(
     speciesId: String,
     content: @Composable () -> Unit,
 ) {
-    val palette = bioPaletteForSpecies(speciesId)
+    val target = bioPaletteForSpecies(speciesId)
+    val inspection = LocalInspectionMode.current
+    var fromPalette by remember { mutableStateOf(target) }
+    var toPalette by remember { mutableStateOf(target) }
+    val progress = remember { Animatable(1f) }
+    LaunchedEffect(target, inspection) {
+        if (inspection) {
+            fromPalette = target
+            toPalette = target
+            progress.snapTo(1f)
+        } else if (target != toPalette) {
+            fromPalette = lerpBioPalette(fromPalette, toPalette, progress.value)
+            toPalette = target
+            progress.snapTo(0f)
+            progress.animateTo(
+                targetValue = 1f,
+                animationSpec = tween(durationMillis = THEME_TRANSITION_MS, easing = FastOutSlowInEasing),
+            )
+        }
+    }
+    val palette = lerpBioPalette(fromPalette, toPalette, progress.value)
     val monoFont = rememberBioMonoFont()
+    val colorScheme =
+        remember(target) {
+            lightColorScheme(
+                primary = target.deep,
+                onPrimary = AppColors.White,
+                primaryContainer = target.accent,
+                onPrimaryContainer = target.ink,
+                background = target.bg,
+                surface = target.surface,
+                onSurface = target.ink,
+                outline = target.line,
+            )
+        }
     CompositionLocalProvider(LocalBioPalette provides palette, LocalBioMonoFont provides monoFont) {
         MaterialTheme(
-            colorScheme =
-                lightColorScheme(
-                    primary = palette.deep,
-                    onPrimary = AppColors.White,
-                    primaryContainer = palette.accent,
-                    onPrimaryContainer = palette.ink,
-                    background = palette.bg,
-                    surface = palette.surface,
-                    onSurface = palette.ink,
-                    outline = palette.line,
-                ),
+            colorScheme = colorScheme,
             typography = GardenTypography,
         ) {
-            val touchIndication = remember(palette.deep) { BioTouchIndication(palette.deep) }
+            val touchIndication = remember(target.deep) { BioTouchIndication(target.deep) }
             CompositionLocalProvider(LocalIndication provides touchIndication, content = content)
         }
     }

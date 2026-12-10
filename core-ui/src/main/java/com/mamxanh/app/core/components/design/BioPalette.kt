@@ -12,6 +12,7 @@ import androidx.compose.ui.text.font.*
 import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.*
 
+@Immutable
 data class BioPalette(
     val accent: Color,
     val soft: Color,
@@ -20,18 +21,40 @@ data class BioPalette(
     val muted: Color,
     val line: Color,
     val hue: Float = AppThemeEffects.DEFAULT_HUE,
+    val controlOverride: Color? = null,
 ) {
     val ink = AppColors.Ink
     val surface = AppColors.Surface
-    val control get() =
-        Color(
-            androidx.core.graphics.ColorUtils
-                .HSLToColor(floatArrayOf(hue, AppThemeEffects.CONTROL_SATURATION, AppThemeEffects.CONTROL_LIGHTNESS)),
-        )
+    val control: Color =
+        controlOverride
+            ?: Color(
+                androidx.core.graphics.ColorUtils
+                    .HSLToColor(floatArrayOf(hue, AppThemeEffects.CONTROL_SATURATION, AppThemeEffects.CONTROL_LIGHTNESS)),
+            )
+}
+
+fun lerpBioPalette(
+    start: BioPalette,
+    stop: BioPalette,
+    fraction: Float,
+): BioPalette {
+    val t = fraction.coerceIn(0f, 1f)
+    if (t <= 0f) return start
+    if (t >= 1f) return stop
+    return BioPalette(
+        accent = lerp(start.accent, stop.accent, t),
+        soft = lerp(start.soft, stop.soft, t),
+        bg = lerp(start.bg, stop.bg, t),
+        deep = lerp(start.deep, stop.deep, t),
+        muted = lerp(start.muted, stop.muted, t),
+        line = lerp(start.line, stop.line, t),
+        hue = start.hue + (stop.hue - start.hue) * t,
+        controlOverride = lerp(start.control, stop.control, t),
+    )
 }
 
 val LocalBioPalette =
-    staticCompositionLocalOf {
+    compositionLocalOf {
         BioPalette(
             AppColors.SwatchFFF4C7D8,
             AppColors.SwatchFFF6E3EB,
